@@ -1,10 +1,19 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { notes, categories, ALL, coverOf } from '../../lib/notes.js';
+import NoteCard from '../../components/holo/NoteCard.astro';
+import { notes, categories, coverOf } from '../../lib/notes.js';
 import { asset } from '../../lib/url.js';
-import { pad2, fmtSlash, hueFor } from '../../lib/format.js';
+import { pad2, fmtSlash } from '../../lib/format.js';
 
-const countOf = (c) => (c === ALL ? notes.length : notes.filter((n) => n.category === c).length);
+/* 镭射花纹：每张卡换一种，凑成一套「卡牌」的感觉 */
+const PRESETS = ['bursts', 'shards', 'stars', 'swirl', 'glitter', 'cosmos'];
+
+/* 箔的浓度：现在是拿每篇笔记自己的封面图当卡面，镭射直接画在照片上。
+   ⚠ 静止时组件只给 20%（awake），悬停才涨到 100% —— 这里的数是
+   「hover 时的强度」：0.85 在静止时也有 0.17，图片上能看出一层镭射；
+   纯渐变兜底卡没有照片托底，压到 0.5，不然花纹会糊成贴纸。 */
+const HOLO_INTENSITY = 0.85;
+const FALLBACK_INTENSITY = 0.5;
 ---
 <Base title="Blog · IRinsho" hero="笔记" heroKicker="BLOG / 04" heroSub="学习路上掉下来的碎片。" heroImage="media/images/note.webp">
   <div class="blog-bar">
@@ -22,46 +31,37 @@ const countOf = (c) => (c === ALL ? notes.length : notes.filter((n) => n.categor
     <span class="blog-count" id="notesCount">{pad2(notes.length)} SIGNALS</span>
   </div>
 
+  {/* 每张卡 = 一张镭射卡（React Bits 的 HoloCard）：
+      这篇笔记自己的封面图直接当「卡面」喂给 WebGL，箔画在图片上；
+      没有封面才退回生成的海报。序号/标题那一层再压上去。
+      <a> 留在外层：键盘焦点、新标签页打开、右键复制链接都还是普通链接。 */}
   <div class="blog-grid" id="blogGrid">
-    {notes.map((n, i) => (
-      <a
-        class="post"
-        data-fam={i % 3}
-        href={asset('notes/' + n.id + '/')}
-        data-category={n.category}
-        data-search={[n.title, n.summary, n.category, (n.tags || []).join(' ')].join(' ').toLowerCase()}
-      >
-        {/* 画框：SYNAPSE 下是「上宽下窄的阶梯切角」那块媒体区，
-            悬停时长高并让封面浮现；KISARA 下还是原来的封面图。 */}
-        {n.cover ? (
-          <div class="post-cover">
-            <img src={asset(coverOf(n.cover))} alt={n.title} loading="lazy" />
-            <span class="cover-tag">{n.category || 'NOTE'}</span>
-          </div>
-        ) : (
-          <div class="post-cover post-cover--gen" style={`--h:${hueFor(n.category || n.title)}`}>
-            <b>{pad2(i + 1)}</b>
-            <span class="cover-tag">{n.category || 'NOTE'}</span>
-          </div>
-        )}
-
-        <div class="post-body">
-          <span class="post-no" aria-hidden="true">{pad2(i + 1)}</span>
-          <span class="post-arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-              stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8" /></svg>
-          </span>
-
-          <div class="post-meta">
-            <span class="pm-idx">{pad2(i + 1)} SIGNAL</span>
-            <span class="pm-cat">{n.category || '未分类'}</span>
-            <time>{fmtSlash(n.date)}</time>
-          </div>
-          <h3 class="post-title">{n.pinned ? '📌 ' : ''}{n.title}</h3>
-          {n.summary && <p class="post-sum">{n.summary}</p>}
-        </div>
-      </a>
-    ))}
+    {notes.map((n, i) => {
+      const fam = i % 3;
+      const cover = coverOf(n.cover);
+      const art = cover ? asset(cover) : asset(`assets/holo/poster-fill-${fam}.svg`);
+      return (
+        <a
+          class="note-card"
+          href={asset('notes/' + n.id + '/')}
+          data-category={n.category}
+          data-search={[n.title, n.summary, n.category, (n.tags || []).join(' ')].join(' ').toLowerCase()}
+        >
+          <NoteCard
+            image={art}
+            alt={`${n.pinned ? '📌 ' : ''}${n.title}${n.category ? ' · ' + n.category : ''}`}
+            no={pad2(i + 1)}
+            title={n.title}
+            category={n.category}
+            date={fmtSlash(n.date)}
+            summary={n.summary}
+            pinned={Boolean(n.pinned)}
+            preset={PRESETS[i % PRESETS.length]}
+            intensity={cover ? HOLO_INTENSITY : FALLBACK_INTENSITY}
+          />
+        </a>
+      );
+    })}
   </div>
 
   <p class="empty" id="notesEmpty" hidden>
@@ -73,6 +73,12 @@ const countOf = (c) => (c === ALL ? notes.length : notes.filter((n) => n.categor
       还没有笔记。用 Obsidian 打开 <code>blog/</code> 文件夹写一篇，然后运行 <code>npm run sync</code>。
     </p>
   )}
+
+  <script>
+    /* 镭射卡的行为层（零依赖 Web Component）：只给卡片「上箔」，
+       卡面文字全部是上面那段服务端渲染好的静态 HTML。 */
+    import '../../components/holo/holo-card.js';
+  </script>
 
   <script>
     /* =========================================================
@@ -94,6 +100,9 @@ const countOf = (c) => (c === ALL ? notes.length : notes.filter((n) => n.categor
      *     全部被筛掉时页面只剩一根分类栏和一片空白，
      *     看起来就像"坏了"。现在有一行明确的空状态 + 清除按钮，
      *     计数也在同一帧更新。
+     *
+     *  ⚠ 卡片外层是 .note-card（不是原来的 .post）：卡片的视觉全在
+     *     HoloCard 里，外层 <a> 只负责链接和筛选，不带主题的旧样式。
      * ======================================================= */
     const grid = document.getElementById('blogGrid');
     const input = document.getElementById('notesSearch');
@@ -101,7 +110,7 @@ const countOf = (c) => (c === ALL ? notes.length : notes.filter((n) => n.categor
     const filters = document.getElementById('blogFilters');
     const emptyEl = document.getElementById('notesEmpty');
     const resetEl = document.getElementById('notesReset');
-    const cards = grid ? Array.from(grid.querySelectorAll('.post')) : [];
+    const cards = grid ? Array.from(grid.querySelectorAll('.note-card')) : [];
     let cat = '全部';
 
     // URL 里带 ?cat= 时也认（方便把"某个分类"直接分享出去）
@@ -196,7 +205,7 @@ const countOf = (c) => (c === ALL ? notes.length : notes.filter((n) => n.categor
           document.querySelectorAll('#blogFilters button').forEach((b, i) => {
             b.classList.toggle('active', i === 0);
           });
-          const cardsNow = document.querySelectorAll('#blogGrid .post');
+          const cardsNow = document.querySelectorAll('#blogGrid .note-card');
           cardsNow.forEach((el) => { el.hidden = false; });
           const c = document.getElementById('notesCount');
           if (c) { c.textContent = String(cardsNow.length).padStart(2, '0') + ' SIGNALS'; c.dataset.zero = ''; }

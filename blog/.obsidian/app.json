@@ -4,5 +4,12 @@
   "promptDelete": false,
   "newLinkFormat": "shortest",
   "trashOption": "none",
-  "attachmentFolderPath": "attachments"
+  "attachmentFolderPath": "attachments",
+  "pdfExportSettings": {
+    "includeName": true,
+    "pageSize": "A4",
+    "landscape": false,
+    "margin": "0",
+    "downscalePercent": 100
+  }
 }

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 404" width="600" height="808">
+<defs>
+<linearGradient id="sheet" gradientUnits="userSpaceOnUse" x1="109.59" y1="-37.96" x2="190.41" y2="162.1">
+<stop offset="0" stop-color="#eef4fa"/>
+<stop offset="0.34" stop-color="#c2d0de"/>
+<stop offset="0.7" stop-color="#93a6bd"/>
+<stop offset="1" stop-color="#6b7f97"/>
+</linearGradient>
+<radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(237.3 6.8) scale(320.1 97.87)">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.75"/>
+<stop offset="0.58" stop-color="#ffffff" stop-opacity="0"/>
+</radialGradient>
+<clipPath id="sheetClip"><path d="M4.5 19.7 A15.2 15.2 0 0 1 19.7 4.5 H280.3 A15.2 15.2 0 0 1 295.5 19.7 V104.44 A15.2 15.2 0 0 1 280.3 119.64 H181.73 A11.36 11.36 0 0 1 170.37 108.28 V105.2 A11.36 11.36 0 0 0 159.01 93.84 H4.5 Z"/></clipPath>
+</defs>
+<rect width="300" height="404" fill="#101216"/>
+<g clip-path="url(#sheetClip)">
+<rect x="4.5" y="4.5" width="291" height="115.14" fill="url(#sheet)"/>
+<rect x="4.5" y="4.5" width="291" height="115.14" fill="url(#glow)"/>
+</g>
+</svg>

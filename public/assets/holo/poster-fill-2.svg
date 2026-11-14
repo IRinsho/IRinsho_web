@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 404" width="600" height="808">
+<defs>
+<linearGradient id="sheet" gradientUnits="userSpaceOnUse" x1="58.79" y1="-23.75" x2="241.21" y2="427.75">
+<stop offset="0" stop-color="#eef4fa"/>
+<stop offset="0.34" stop-color="#c2d0de"/>
+<stop offset="0.7" stop-color="#93a6bd"/>
+<stop offset="1" stop-color="#6b7f97"/>
+</linearGradient>
+<radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(240 8.08) scale(330 343.4)">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.75"/>
+<stop offset="0.58" stop-color="#ffffff" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<rect width="300" height="404" fill="url(#sheet)"/>
+<rect width="300" height="404" fill="url(#glow)"/>
+</svg>
