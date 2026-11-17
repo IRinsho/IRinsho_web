@@ -526,38 +526,22 @@ ME 页（`/me/`）上那个「进入友链」的方块，网址由 `src/data/con
 | 动效 | 触发条件 | 实现方式 | 怎么开 / 关 | 位置 |
 | --- | --- | --- | --- | --- |
 | **页面切换过渡** | 点导航换页 | `ClientRouter`（Astro 内置的 View Transitions）+ `::view-transition-old/new(root)` 淡入淡出 | 自动全站生效。顶栏 / 页脚用 `view-transition-name` 固定，换页时**外壳不动、只有内容在换** | `src/layouts/Base.astro` 的 `<ClientRouter />`、`style.css` 的 `view-transition` 段 |
-| **滚动浮现** | 元素滚进视野 | `IntersectionObserver`：脚本成功运行时才给 `<html>` 加 `.reveal`，元素滚到哪块哪块浮现（带 0~55ms 的错位延迟） | 自动。**脚本挂了 / 禁 JS → 全部内容默认可见**，不会白屏 | `Base.astro` 的 `startReveal()` |
-| **自定义鼠标** | 移动指针 | 一个贴住指针的点 + 一个带阻尼跟随的圈（lerp 0.18），悬停在链接 / 卡片上时圈放大并显示 `OPEN` | **仅桌面**（`hover: hover and pointer: fine`）。只有元素建好后才加 `.has-cursor` 隐藏系统光标；脚本失败会**自动恢复系统光标** | `Base.astro` 的 `initCursor()` |
 | **导航滑动指示条** | 鼠标划过顶栏 / 点导航 | 一条玫红指示条跟着光标滑动，点击时立刻归位 | 自动；脚本没跑就只是普通的悬停变色 | `Base.astro` 的 `startNavIndicator()` |
-| **卡片 / 图片悬停** | 鼠标悬停 | 相册 / 视频卡片：上浮 3px + 边框变玫红 + 播放键放大（笔记卡换成了下面那条镭射卡） | 纯 CSS，不用开关 | `style.css` 的 `.post` / `.photo-card` / `.video-card` 段 |
-| **笔记卡：镭射箔（HoloCard）** | 鼠标在卡上移动 | 每篇笔记的封面图直接当卡面，WebGL 着色器把镭射画在照片上；序号 / 分类 / 日期 / 标题是服务端渲染的 DOM，压在箔层**之上**，底下垫了渐变保证可读 | 指针离开就停，不跑常驻动画。想一直微微漂移：给 `<holo-card>` 加 `idle="true"`；箔的浓度改 `notes/index.astro` 的 `HOLO_INTENSITY` / `FALLBACK_INTENSITY` | `src/components/holo/`（`holo-card.js` / `NoteCard.astro` / `HoloCard.css` / `NoteCard.css`） |
+| **卡片 / 图片悬停** | 鼠标悬停 | 相册 / 视频卡片的边框、高光和播放键反馈 | 纯 CSS | `style.css` 的相册及视频样式 |
+| **笔记液态轮播** | 拖动、水平滚轮或方向键 | OGL 双通道玻璃折射、虹彩和惯性滚动；点击任意封面直接进入笔记，Enter 打开当前笔记 | 系统减少动态效果时禁用折射动态和自动播放；无 WebGL 时显示真实图片链接 | `src/components/flex/` |
 | **友链页进场编排** | 打开 `/links/` | 纯 CSS 动画，顺序：标题 → 正文 → 玻璃面板 → 轨道图形 → 列表逐行 → 底部 | 纯 CSS，**不依赖脚本**，一定会播完并停在可见状态 | `style.css` 的 `routeIn` / `routePanelIn` / `routeRowIn` / `routeOrbIn` |
 | **友链页背景动效** | 打开 `/links/` | 背景图 Ken Burns 缓慢推近横移（46s 一个来回）+ 渐变层「呼吸」（13s）+ 两条大弧线 140s / 180s 反向旋转 | 纯 CSS 循环 | `style.css` 的 `routeKenBurns` / `routeGlow` / `routeArcSpin` |
 
-换页之后脚本会重新初始化：`astro:page-load` 上挂着 `bootMotion()`，
-把滚动浮现、鼠标圈、导航指示条**各重启一遍**（三个函数内部都有幂等保护）。
-这一步是必须的 —— 否则换页后旧 DOM 被换掉、鼠标圈没了而 `.has-cursor` 还留着，
-就会出现「一个光标都看不见」的状态。
+客户端换页后，`Base.astro` 会重新绑定当前页面的菜单和导航指示条，并清理旧监听；笔记浏览器由 Astro React 岛负责挂载与卸载。
 
-### 笔记卡的结构（想改卡片外观先看这段）
+### 笔记页面结构
 
-一张笔记卡 = 三层，从下往上：
+- `src/components/flex/NotesExplorer.jsx`：页头、搜索分类、轮播控制和当前笔记信息。
+- `src/components/flex/FlexCarousel.jsx`：液态折射、拖动和封面点击；点击任意可见封面直接进入对应文章，不再放大预览。纵向滚轮正常滚动页面。
+- `src/components/notes/`：文章内页样式及复制链接、数学、图表脚本，按页面生命周期初始化并清理。
+- 封面优先使用 `coverOf()` 选择的 WebP 缩略图；没有封面时使用 `public/assets/holo/poster-fill-0/1/2.svg`。无 JavaScript 或 WebGL 仍保留可阅读的真实链接。
 
-1. **卡面图**：每篇笔记自己的 `cover`（`coverOf()` 会优先换成 `media/notes/thumbs/`
-   里的 webp）。这张图就是整张卡，镭射直接铺在图上，所以看起来是「照片本身在反光」，
-   而不是在平涂色块上盖一层膜。没有封面的笔记用
-   `public/assets/holo/poster-fill-0/1/2.svg` 的满版渐变兜底。
-   （旧的 `poster-0/1/2.svg` 带阶梯切角，是上一版卡面，留着备用。）
-2. **镭射箔**：`holo-card.js` 用 WebGL 把卡面图当纹理，按指针倾角算光泽；
-   浏览器对同页 WebGL 上下文有上限（Chrome 16 个），所以组件自己做了个池子：
-   只保留最近露面的 10 张，超出的主动 `loseContext`，退化成「只有卡面图」的卡。
-3. **卡面文字**：`NoteCard.astro` 里服务端渲染的 HTML（大号序号 / 分类 / 日期 / 标题 / 摘要），
-   在箔之上，底下垫一层由深到透明的渐变，保证任何封面图上字都读得清。
-   所以**不跑 JS 也能看到完整的卡**，只是没有镭射。
-
-卡面比例固定 300 : 404。想换兜底渐变的配色，改
-`tools/make-holo-posters.mjs` 里的 `FAMILIES`，然后
-`node tools/make-holo-posters.mjs` 重新生成。
+轮播使用 portrait 卡面比例，尺寸和折射参数集中在 `NotesExplorer.jsx`。回退封面配色由 `tools/make-holo-posters.mjs` 生成，该工具只输出三张现用满版渐变图。
 
 ### 系统开了「减少动态效果」会怎样
 

@@ -19,10 +19,11 @@ const items = notes.map((note, index) => {
     dateLabel: fmtSlash(note.date),
     summary: note.summary || '',
     pinned: Boolean(note.pinned),
+    tags: (note.tags || []).map(String),
     search: [note.title, note.summary, note.category, ...(note.tags || [])].filter(Boolean).join(' ')
   };
 });
 ---
-<Base title="Blog · IRinsho" hero="笔记" heroKicker="BLOG / 04" heroSub="学习路上掉下来的碎片。" heroImage="media/images/note.webp">
+<Base title="笔记残片 · IRinsho" description="学习、代码与灵感的记录，翻阅 IRinsho 的笔记。">
   <NotesExplorer items={items} categories={categories} client:load />
 </Base>

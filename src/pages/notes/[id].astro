@@ -1,156 +1,72 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { notes } from '../../lib/notes.js';
-import { renderMarkdown, escapeHtml, buildLinkIndex } from '../../lib/markdown.js';
+import { notes, coverOf } from '../../lib/notes.js';
+import { renderMarkdown, buildLinkIndex } from '../../lib/markdown.js';
 import { asset } from '../../lib/url.js';
 import { fmtSlash } from '../../lib/format.js';
+import '../../components/notes/reading.css';
 
 export function getStaticPaths() {
-  return notes.map((n) => ({ params: { id: n.id }, props: { note: n } }));
+  return notes.map((note) => ({ params: { id: note.id }, props: { note } }));
 }
 
 const { note } = Astro.props;
-
-// 双链 [[笔记名]] 需要「名字 → 笔记」的索引；Dataview 需要全部笔记
+const index = notes.findIndex((item) => item.id === note.id);
+const previous = index > 0 ? notes[index - 1] : null;
+const next = index >= 0 && index < notes.length - 1 ? notes[index + 1] : null;
 const linkIndex = buildLinkIndex(notes);
 const notesBase = asset('notes/');
-
-// 正文里形如 media/notes/xxx.png 的相对路径，要补上 base 前缀，
-// 否则在 /notes/xxx/ 这一层会 404
 function withBase(html) {
-  return html.replace(/(src|href)="(?!https?:|\/\/|\/|#|mailto:)([^"]+)"/g,
-    (m, attr, url) => attr + '="' + asset(url) + '"');
+  return html.replace(/(src|href)="(?!https?:|\/\/|\/#|\/|#|mailto:)([^"]+)"/g,
+    (m, attr, url) => `${attr}="${asset(url)}"`);
 }
-
-const header =
-  '<div class="eyebrow">' +
-    '<span class="eyebrow-num">' + escapeHtml(note.category || 'NOTE') + '</span>' +
-    '<span class="eyebrow-line"></span>' +
-    '<span class="eyebrow-text">' + escapeHtml(fmtSlash(note.date)) + '</span>' +
-  '</div>' +
-  '<h1>' + escapeHtml(note.title) + '</h1>' +
-  (note.summary ? '<blockquote><p>' + escapeHtml(note.summary) + '</p></blockquote>' : '');
-
-/* ⚠ 标签以前是 <span class="chip">，长得能点、实际是死的 ——
-   用户反馈的"分类标签点不了"就是这里。现在是真的链接：
-   点一下回到笔记列表并自动按这个标签过滤（列表页读 ?q=，见 notes/index.astro）。
-   tag 里可能有空格 / 特殊字符，一律 encodeURIComponent。 */
-const tagsHtml = (note.tags && note.tags.length)
-  ? '<div class="chips">' +
-    note.tags.map((t) => {
-      const tag = String(t).trim();
-      return '<a class="chip chip--link" href="' + asset('notes/') + '?q=' +
-        encodeURIComponent(tag) + '" title="看所有带「' + escapeHtml(tag) + '」的笔记">#' +
-        escapeHtml(tag) + '</a>';
-    }).join('') +
-    '</div>'
-  : '';
-
-const bodyHtml = header + withBase(renderMarkdown(note.content || '', {
-  notes, linkIndex, base: notesBase
-})) + tagsHtml;
-const crumb = [note.category, fmtSlash(note.date), note.title].filter(Boolean).join('  /  ');
-
-// 正文里有没有需要客户端渲染的东西（数学公式 / Mermaid 图表）——
-// 没有就不加载那两个 CDN 脚本，省流量
+const contentHtml = withBase(renderMarkdown(note.content || '', { notes, linkIndex, base: notesBase }));
+const toc = [...contentHtml.matchAll(/<h([23]) id="([^"]+)">([\s\S]*?)<\/h\1>/g)]
+  .slice(0, 8).map((match) => ({
+    level: match[1], id: match[2],
+    label: match[3].replace(/<[^>]+>/g, '').replace(/&(amp|lt|gt|quot|#39);/g,
+      (_, entity) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[entity])
+  }));
 const hasMath = /\$[^$\n]+\$|\$\$[\s\S]+?\$\$/.test(note.content || '');
 const hasMermaid = /```+\s*mermaid/i.test(note.content || '');
+const cover = coverOf(note.cover);
+const crumb = [note.category, fmtSlash(note.date)].filter(Boolean).join(' / ');
 ---
 <Base title={`${note.title} · IRinsho`} description={note.summary} image={note.cover || ''}>
-  {hasMath && (
-    <>
-      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-      <script is:inline defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-      <script is:inline defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-    </>
-  )}
-  <div class="post-bar">
-    <a class="post-back" href={asset('notes/')}><span>←</span>返回列表</a>
-    <span class="post-crumb">{crumb}</span>
-    <button class="icon-btn" id="copyLinkBtn" title="复制这篇的链接">🔗</button>
+  {hasMath && <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />}
+  <div class="note-reading" data-note-reading data-math={String(hasMath)} data-mermaid={String(hasMermaid)}>
+    <div class="note-reading__bar">
+      <a class="note-reading__back" href={asset('notes/')} aria-label="返回笔记列表">← <span>返回列表</span></a>
+      <span class="note-reading__crumb">{crumb}</span>
+      <button class="note-reading__copy" type="button" data-note-copy aria-label="复制文章链接">复制链接</button>
+    </div>
+
+    <header class:list={['note-reading__hero', { 'note-reading__hero--plain': !cover }]}>
+      <div>
+        <div class="note-reading__kicker">{note.category || 'NOTE'}</div>
+        <h1>{note.title}</h1>
+        {note.summary && <p class="note-reading__summary">{note.summary}</p>}
+        <div class="note-reading__meta">
+          <time datetime={note.date || undefined}>{fmtSlash(note.date)}</time>
+          {note.pinned && <span>精选</span>}
+          <span>约 {Math.max(1, Math.ceil(String(note.content || '').length / 500))} 分钟阅读</span>
+        </div>
+      </div>
+      {cover && <figure class="note-reading__cover"><img src={asset(cover)} alt={`${note.title}封面`} loading="eager" /></figure>}
+    </header>
+
+    <div class="note-reading__body-wrap">
+      {toc.length > 0 && <nav class="note-reading__toc" aria-label="文章目录"><strong>本文目录</strong>{toc.map((item) => <a href={`#${item.id}`} class={`toc-level-${item.level}`}>{item.label}</a>)}</nav>}
+      <article class="note-reading__content markdown" data-note-content aria-label="文章正文" set:html={contentHtml} />
+    </div>
+
+    {note.tags?.length > 0 && <nav class="note-reading__tags" aria-label="文章标签">{note.tags.map((tag) => <a class="note-reading__tag" href={`${asset('notes/')}?q=${encodeURIComponent(String(tag).trim())}`}>#{tag}</a>)}</nav>}
+
+    <nav class="note-reading__nav" aria-label="相邻文章">
+      {previous ? <a href={asset(`notes/${previous.id}/`)}><small>← 上一篇</small><span>{previous.title}</span></a> : <span />}
+      {next ? <a href={asset(`notes/${next.id}/`)}><small>下一篇 →</small><span>{next.title}</span></a> : <span />}
+    </nav>
+    <div class="note-reading__toast" data-note-toast role="status" aria-live="polite" hidden></div>
   </div>
-
-  <article class="markdown" set:html={bodyHtml} />
-
-  <div class="toast" id="toast" hidden></div>
-
-  <!-- 把「正文里有没有公式 / 图表」告诉下面的脚本（避免无脑加载 CDN） -->
-  <script is:inline define:vars={{ hasMath, hasMermaid }}>
-    window.__MD_FLAGS__ = { math: hasMath, mermaid: hasMermaid };
-  </script>
-
-  <script>
-    const btn = document.getElementById('copyLinkBtn');
-    const toast = document.getElementById('toast');
-
-    function show(msg) {
-      toast.textContent = msg;
-      toast.hidden = false;
-      setTimeout(() => { toast.hidden = true; }, 2800);
-    }
-
-    if (btn) {
-      btn.addEventListener('click', () => {
-        const url = location.href;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(url).then(
-            () => show('链接已复制'),
-            () => show(url)
-          );
-        } else {
-          show(url);
-        }
-      });
-    }
-
-    /* ---------- 数学公式（KaTeX）+ Mermaid 图表 ----------
-       两个库都从 CDN 按需加载，且只有正文里真的用到时才下载。
-       加载失败不影响正文阅读，只在控制台留一条提示。 */
-    const FLAGS = window.__MD_FLAGS__ || {};
-    const HAS_MATH = !!FLAGS.math;
-    const HAS_MERMAID = !!FLAGS.mermaid;
-
-    function loadScript(src) {
-      return new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = src;
-        s.onload = resolve;
-        s.onerror = () => reject(new Error('加载失败：' + src));
-        document.head.appendChild(s);
-      });
-    }
-
-    function renderMath() {
-      if (typeof window.renderMathInElement !== 'function') return;
-      try {
-        window.renderMathInElement(document.querySelector('.markdown'), {
-          delimiters: [
-            { left: '$$', right: '$$', display: true },
-            { left: '$', right: '$', display: false }
-          ],
-          throwOnError: false,
-          ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
-        });
-      } catch (e) {
-        console.warn('[数学公式渲染失败]', e);
-      }
-    }
-
-    if (HAS_MATH) {
-      const waitKatex = () => {
-        if (typeof window.renderMathInElement === 'function') renderMath();
-        else setTimeout(waitKatex, 200);
-      };
-      waitKatex();
-    }
-
-    if (HAS_MERMAID) {
-      loadScript('https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js')
-        .then(() => {
-          window.mermaid.initialize({ startOnLoad: false, theme: 'dark', securityLevel: 'loose' });
-          return window.mermaid.run({ querySelector: '.mermaid' });
-        })
-        .catch((e) => console.warn('[Mermaid 渲染失败]', e.message));
-    }
-  </script>
+  <script src="../../components/notes/reading.js"></script>
 </Base>

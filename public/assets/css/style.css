@@ -132,26 +132,6 @@ button, input { font: inherit; color: inherit; }
 }
 .empty { color: var(--ink-3); text-align: center; padding: 70px 0; letter-spacing: .1em; font-size: 13.5px; }
 .empty code { font-family: var(--font-mono); color: var(--rose); }
-/* 筛到什么都没有时的那一行：别只留一片空白（那看起来就像"坏了"） */
-.empty-reset {
-  display: inline-block;
-  margin-left: 10px;
-  padding: 3px 12px;
-  border: 1px solid var(--rose-dim);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--rose-2);
-  font: inherit;
-  font-size: 12px;
-  letter-spacing: .08em;
-  cursor: pointer;
-  transition: background .2s ease, border-color .2s ease, color .2s ease;
-}
-@media (hover: hover) {
-  .empty-reset:hover { background: var(--rose-dim); border-color: var(--rose); color: #fff; }
-}
-/* 计数归零时染成玫红，让"筛掉了"这件事在数字上也能看见 */
-.blog-count[data-zero='1'] { color: var(--rose); }
 
 .icon-btn {
   width: 36px; height: 36px;
@@ -596,194 +576,6 @@ body[data-view='me'] .footer { color: var(--paper-ink-2); border-top-color: var(
 .vc-meta { font-size: 11px; letter-spacing: .12em; color: var(--ink-3); font-family: var(--font-mono); }
 
 /* =========================================================
- *  Blog（笔记列表）
- * ======================================================= */
-.blog-bar {
-  display: flex; align-items: center; gap: 26px;
-  padding-bottom: 16px; margin-bottom: 28px;
-  border-bottom: 1px solid var(--line);
-  flex-wrap: wrap;
-}
-.blog-search {
-  flex: 1 1 320px;
-  display: flex; align-items: center; gap: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  padding: 11px 18px;
-  transition: border-color .25s;
-}
-.blog-search:focus-within { border-color: var(--rose); }
-.blog-search svg { width: 15px; height: 15px; fill: none; stroke: var(--ink-3); stroke-width: 2; flex: none; }
-.blog-search input {
-  flex: 1; min-width: 0;
-  background: none; border: none; outline: none;
-  letter-spacing: .12em; font-size: 12.5px; color: var(--ink);
-}
-.blog-search input::placeholder { color: var(--ink-3); letter-spacing: .14em; }
-.blog-filters { display: flex; gap: 22px; flex-wrap: wrap; }
-.blog-filters button {
-  background: none; border: none; cursor: pointer;
-  padding: 4px 0; position: relative;
-  font-size: 12.5px; letter-spacing: .12em; color: var(--ink-3);
-  transition: color .2s;
-}
-.blog-filters button::after {
-  content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
-  height: 1px; background: var(--rose);
-  transform: scaleX(0); transform-origin: left; transition: transform .25s;
-}
-.blog-filters button:hover { color: var(--ink-2); }
-.blog-filters button.active { color: #fff; }
-.blog-filters button.active::after { transform: scaleX(1); }
-.blog-count { font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; color: var(--ink-3); }
-
-.blog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px 26px; }
-.post { display: block; }
-.post-cover {
-  position: relative;
-  /* ⚠ 没有封面图时用 4/3 占位（生成底图本来就是这个比例）；
-     有封面图时由下面的 img 撑开 → 按图片自身比例显示，不裁不拉 */
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: #10132a;
-}
-.post-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .55s ease, filter .4s; }
-
-/* 有真实封面图时：容器跟着图片比例走（不再裁成 4/3）。
-   放在上面两条规则之后，靠 :has() 只在「真有 img」时生效 —— 
-   生成底图（.post-cover--gen）不受影响，仍是 4/3。 */
-/* ---------- 漫画封面式：统一竖版 2:3 ----------
-   上一版按图片原比例显示，结果是同一行三张高度各不相同、下面的
-   标题行参差不齐（"没对齐"）。漫画封面本来就是**统一开本**，
-   所以这里改回固定比例：图片裁切填满画框，一行三张一样高 → 自然对齐。 */
-.post-cover,
-.post-cover:has(img) {
-  position: relative;
-  aspect-ratio: 2 / 3;          /* 竖版开本，接近漫画单行本 */
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: #10132a;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, .34);
-  transition: transform .38s cubic-bezier(.22, .61, .36, 1), box-shadow .38s ease, border-color .3s ease;
-}
-
-/* 图片一律填满画框（这就是"漫画封面"的做法：裁切，不留白） */
-.post-cover img,
-.post-cover:has(img) img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  filter: none;                 /* 清掉上一版的降饱和 */
-  -webkit-mask-image: none;     /* 清掉上一版的底部渐隐 */
-  mask-image: none;
-  transition: transform .5s cubic-bezier(.22, .61, .36, 1), filter .4s ease;
-}
-
-/* 漫画感：默认轻微压暗压色（像印出来的），悬停"掀起来"并恢复通透 */
-.post-cover img,
-.post-cover:has(img) img { filter: saturate(.94) contrast(1.02) brightness(.97); }
-.post:hover .post-cover,
-.post:focus-visible .post-cover {
-  transform: translateY(-5px) rotate(-.35deg);       /* 微微掀起，像拿起一本 */
-  box-shadow: 0 20px 44px rgba(0, 0, 0, .52);
-  border-color: var(--rose-dim);
-}
-.post:hover .post-cover img,
-.post:hover .post-cover:has(img) img,
-.post:focus-visible .post-cover img {
-  filter: saturate(1.08) contrast(1.04) brightness(1.02);
-  transform: scale(1.06);
-}
-
-/* 画框内圈高光：漫画封面那种"有厚度"的边。
-   ⚠ 用 ::before 而不是 ::after —— 原本的 .post-cover::after 是网点纹
-   （halftone 圆点，本身就是漫画质感的一部分），不能被我这条覆盖掉。 */
-.post-cover::before {
-  content: '';
-  position: absolute; inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07),
-              inset 0 -34px 46px -30px rgba(6, 8, 18, .8);
-  pointer-events: none;
-  z-index: 2;
-}
-
-/* 行内卡片各自贴合内容高度（统一开本后其实已经齐了，这条是保险） */
-.blog-grid { align-items: start; }
-.post:hover .post-cover img { transform: scale(1.05); }
-.post-cover::after {
-  content: ''; position: absolute; inset: 0;
-  background-image: radial-gradient(rgba(6, 8, 18, .55) 1px, transparent 1px);
-  background-size: 4px 4px; opacity: .28; mix-blend-mode: multiply;
-}
-.post-cover--gen {
-  display: grid; place-items: center;
-  background:
-    radial-gradient(120% 90% at 20% 15%, rgba(255, 255, 255, .12), transparent 60%),
-    linear-gradient(140deg, hsl(var(--h) 42% 20%), hsl(var(--h) 55% 31%) 60%, hsl(calc(var(--h) + 35) 48% 24%));
-}
-.post-cover--gen b {
-  position: relative; z-index: 1;
-  font-family: var(--font-serif); font-size: 54px; font-style: italic;
-  color: rgba(255, 255, 255, .28); letter-spacing: .04em;
-}
-.post-cover .cover-tag {
-  position: absolute; right: 10px; bottom: 8px; z-index: 2;
-  font-size: 9.5px; letter-spacing: .18em;
-  color: rgba(255, 255, 255, .85);
-}
-.post-meta {
-  display: flex; align-items: center; gap: 14px;
-  margin-top: 14px;
-  font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em;
-  color: var(--ink-3);
-}
-.post-meta .pm-cat { color: var(--rose); }
-.post-meta time { margin-left: auto; }
-.post-title {
-  margin: 10px 0 0;
-  font-family: var(--font-serif);
-  font-size: 20px; font-weight: 700; line-height: 1.55;
-  letter-spacing: .02em;
-  transition: color .2s;
-}
-.post:hover .post-title { color: var(--rose); }
-.post-sum { margin: 8px 0 0; color: var(--ink-2); font-size: 12.5px; line-height: 1.8;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-
-/* 新结构：卡片正文包了一层 .post-body，里面多了大号序号和箭头。
-   KISARA 保持原样 —— 这层用 display:contents 等于不存在，
-   meta / 标题 / 摘要还是 .post 的直接子元素。序号和箭头只在
-   SYNAPSE 下出现（见 theme.css ⑩）。 */
-.post-body { display: contents; }
-.post-no, .post-arrow { display: none; }
-
-/* =========================================================
- *  Blog 阅读页
- * ======================================================= */
-.post-bar {
-  display: flex; align-items: center; gap: 18px;
-  padding-bottom: 14px; margin-bottom: 34px;
-  border-bottom: 1px solid var(--line);
-}
-.post-back {
-  display: flex; align-items: center; gap: 9px;
-  font-size: 12.5px; letter-spacing: .14em; color: var(--ink-2);
-  transition: color .2s;
-}
-.post-back:hover { color: var(--rose); }
-.post-back span { color: var(--rose); }
-.post-crumb {
-  flex: 1;
-  font-size: 11px; letter-spacing: .16em; color: var(--ink-3);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-
-/* =========================================================
  *  Markdown 正文
  * ======================================================= */
 .markdown { font-size: 15px; }
@@ -848,20 +640,6 @@ body[data-view='me'] .footer { color: var(--paper-ink-2); border-top-color: var(
 .markdown blockquote p { margin: 6px 0; }
 
 /* =========================================================
- *  滚动浮现动效（由 Base.astro 里的 IntersectionObserver 驱动）
- *  ---------------------------------------------------------
- *  默认**全部可见** —— JS 挂了、被禁用、或系统开了「减少动态效果」时
- *  页面照常完整显示，绝不会白屏。
- *  只有脚本成功运行时才会给 <html> 加 .reveal，这时才先隐藏、滚到再浮现。
- *  ⚠ 这份选择器清单要和 Base.astro 里 startReveal() 的 targets 保持一致。
- *    .gallery-item 目前没有页面在用（相册走的是 .photo-card），
- *    但脚本的浮现目标 + 鼠标热区里都留着它，所以这里也跟着留。
- *  ⚠ .gate-inner > *（首屏舞台里的字）**故意不在这里**：
- *    它们的入场由下面 .gate-kicker / .gate-title / .gate-sub / .gate-scroll
- *    自己的一段 CSS 动画负责（纯 CSS，不依赖任何 JS）。
- * ======================================================= */
-
-/* =========================================================
  *  滚动进度（替代原来的 IntersectionObserver 浮现）
  *  ---------------------------------------------------------
  *  用户要求"主页也像 ME 页那样滑动渐显"。所以这里换成 ME 页同一套：
@@ -908,27 +686,9 @@ body[data-view='me'] .footer { color: var(--paper-ink-2); border-top-color: var(
   }
 }
 
-/* =========================================================
- *  自定义鼠标：**已整体删除**
- *  ---------------------------------------------------------
- *  参考站 yuimi-chaya.github.io（Kisara 主题）在四个首页 CSS 里
- *  `cursor: none` 出现 **0 次** —— 它一直用系统光标。
- *
- *  删掉的理由（也是用户的原话"不跟手、看着廉价"）：
- *    · 系统光标是零延迟的，任何自定义光标都赢不了它 —— 手感上永远差一点
- *    · 圈会在链接/卡片上放大变色、显示 OPEN，等于满屏都在喊"这里可以点"，
- *      把内容本身的注意力抢走了
- *    · backdrop-filter + 磁吸偏移 + 每帧写 CSS 变量，白烧一批合成
- *
- *  原来这里的规则是：html.has-cursor{ cursor:none }（全局隐藏系统光标）、
- *  .cur-dot / .cur-ring / .cur-label 三件套、以及触屏与 reduced-motion
- *  的降级。现在**一条都不留** —— 连带旧缓存里可能残留的 DOM 也不会
- *  再隐藏光标（那是最坏的情况：一个光标都没有）。
- * ======================================================= */
-
 /* 系统开了「减少动态效果」→ 关掉所有入场/循环动画，位移归零 */
 @media (prefers-reduced-motion: reduce) {
-  .markdown > *, .post-bar, .post, .gallery-item, .video-card, .panel {
+  .markdown > *, .gallery-item, .video-card, .panel {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
@@ -955,45 +715,6 @@ body[data-view='me'] .footer { color: var(--paper-ink-2); border-top-color: var(
   transition: border-color .3s ease, background .3s ease;
 }
 
-/* 列表页卡片：悬停上浮（入场浮现交给 html.reveal 那套） */
-.post {
-  transition: transform .3s cubic-bezier(.22, .61, .36, 1), box-shadow .3s ease, border-color .3s ease;
-}
-.post:hover {
-  transform: translateY(-3px);
-  border-color: var(--rose-dim);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, .34);
-}
-
-/* ---------- 笔记列表页（/notes/）的细节动效 ---------- */
-/* 悬停：封面缓慢放大（图片和「生成封面」都一样对待） */
-.post .post-cover { overflow: hidden; }
-.post .post-cover img {
-  transition: transform .55s cubic-bezier(.22, .61, .36, 1), filter .55s ease;
-}
-.post:hover .post-cover img { transform: scale(1.055); }
-.post-cover--gen {
-  transition: transform .55s cubic-bezier(.22, .61, .36, 1), filter .55s ease;
-}
-.post:hover .post-cover--gen { transform: scale(1.045); filter: saturate(1.18); }
-
-/* 悬停：标题下划线从左扫出 */
-.post-title { position: relative; display: inline-block; }
-.post-title::after {
-  content: '';
-  position: absolute; left: 0; bottom: -4px;
-  width: 100%; height: 1px;
-  background: var(--rose);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform .42s cubic-bezier(.22, .61, .36, 1);
-}
-.post:hover .post-title::after { transform: scaleX(1); }
-
-/* 悬停：编号（01/02/…）轻微右移 + 变亮 */
-.post .cover-tag { transition: transform .4s ease, color .4s ease; }
-.post:hover .cover-tag { transform: translateX(3px); color: var(--rose); }
-
 /* 分类筛选按钮：切换时颜色/底色平滑过渡 */
 .tab, .filter, .chip {
   transition: background .25s ease, color .25s ease, border-color .25s ease, transform .18s ease;
@@ -1002,7 +723,6 @@ body[data-view='me'] .footer { color: var(--paper-ink-2); border-top-color: var(
 
 /* 减少动效时一并关闭 */
 @media (prefers-reduced-motion: reduce) {
-  .post .post-cover img, .post-cover--gen, .post-title::after, .post .cover-tag,
   .tab, .filter, .chip { transition: none !important; transform: none !important; }
 }
 
@@ -1768,30 +1488,11 @@ html.u-entered .gate-bg {
   .gate-ambient { display: none; }
 }
 
-/* =========================================================
- *  可玩性动效：**已整体删除**
- *  ---------------------------------------------------------
- *  这一段原来放着四套"会玩"的效果：卡片 3D 倾斜、卡面光晕跟随、
- *  点击涟漪、粒子爆发。参考站 yuimi-chaya.github.io（Kisara 主题）
- *  在四个首页 CSS 里一次都没用：
- *    · `perspective(` / `rotateX(` → 0 次
- *    · 点击涟漪 / 粒子爆发 → 完全没有
- *  它卡片唯一的悬停反馈是 `transition: border-color .16s ease-out`。
- *
- *  删掉的理由：
- *    · 3D 倾斜 + 光晕让每张卡片都在自己动，一屏五张卡就是五份注意力；
- *      而且倾斜写的是 transform，和滚动浮现/悬停位移挤在同一个属性上
- *    · 涟漪在每次点导航/链接时都炸一圈玫红，和页面切换过渡抢戏
- *    · 自定义光标（.cur-*）也一并删了，见上面那一段
- *  卡片的悬停反馈现在只剩"轻微上浮 + 描边变色"，见下面「卡片悬停」。
- * ======================================================= */
-
 /* ---------- 卡片悬停：轻微上浮 + 描边变色（对齐参考站的克制写法） ----------
    参考站是 `transition: border-color .16s ease-out`；这里保留一点点位移，
    因为纯变色在深色底上不够明确。位移用 translate（不是 transform），
    这样它和滚动驱动动画的 translate 是同一个通道、写法一致，
    而 transform 这个属性彻底空出来给别的东西用。 */
-.post,
 .gallery-item,
 .video-card,
 .panel,
@@ -1803,7 +1504,6 @@ html.u-entered .gate-bg {
               box-shadow .28s ease;
 }
 @media (hover: hover) {
-  .post:hover,
   .gallery-item:hover,
   .video-card:hover,
   .panel:hover,
@@ -1815,28 +1515,9 @@ html.u-entered .gate-bg {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .post, .gallery-item, .video-card, .panel, .link-card, .photo-card {
+  .gallery-item, .video-card, .panel, .link-card, .photo-card {
     transition: none !important;
     translate: none !important;
-  }
-}
-
-/* ---------- 滚动驱动动画：只剩接缝条(seam) ----------
-   首屏那三层（背景/文字/粒子）以前也挂在这里，问题是：
-   `animation: gateParallaxBg linear both` 是一句**简写**，
-   它会把上面 .gate-bg 那条入场动画（gateBgIn）整条覆盖掉 ——
-   所以在支持 animation-timeline 的浏览器（Chrome / Edge / 新版 Safari）
-   里，首屏根本没有入场动画，一进去就是"啪"地全出现。
-   现在首屏的滚动位移改由 JS 写 --gate-ty / --gate-ty-dust，
-   入场动画独占了 animation 这个属性，两边不再抢。
-   面板区的 scrollLift 也一并去掉：它和 html.reveal 的浮现（opacity +
-   transform）同时作用在同一批卡片上，等于一次入场叠了两套位移。 */
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    /* 首屏的三层视差（原来在这里）已经移交 JS：见上面 .gate-bg / .gate-inner
-       / .gate-particles 的 --gate-ty 说明。面板区的 scrollLift 同样已删除。
-       这个 @supports 块留给以后想加的原生滚动驱动效果。 */
   }
 }
 
@@ -3283,7 +2964,6 @@ html.u-entered .gate-bg {
   .photo-grid { column-count: 2; }
   .me-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 34px; }
   .me-sidenav { display: none; }
-  .blog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 900px) {
@@ -3333,12 +3013,6 @@ html.u-entered .gate-bg {
   .chapter::before { margin: 0 12px 0 2px; }
   .photo-grid { column-count: 1; }
   .video-grid { grid-template-columns: 1fr; }
-  .blog-grid { grid-template-columns: 1fr; }
-  .blog-bar { gap: 14px; }
-  /* 手机上搜索框独占一行，旁边挤着分类会很难点 */
-  .blog-search { flex: 1 1 100%; }
-  .blog-filters { gap: 14px; flex-wrap: wrap; }
-  .blog-count { margin-left: auto; }
   .me-grid { grid-template-columns: 1fr; gap: 30px; min-height: 0; }
   .me-decor { font-size: 42px; bottom: 46px; }
   .me-links { grid-template-columns: 1fr; gap: 16px; }
@@ -3515,11 +3189,10 @@ html.u-entered .gate-bg {
   .p-name { font-size: 19px; }
   .panel-home .p-name { font-size: 25px; }
   .thumb-gen b { font-size: 19px; }
-  .blog-search { flex: 1 1 100%; }
 }
 
 @media print {
-  .topbar, .footer, .blog-bar, .post-bar, .lightbox, .modal, .toast, .filters { display: none !important; }
+  .topbar, .footer, .lightbox, .modal, .toast, .filters { display: none !important; }
   body { background: #fff; color: #000; }
 }
 
@@ -3534,14 +3207,7 @@ html.u-entered .gate-bg {
  *    .me-links|.me-friend) / .me-sidenav a / .me-foot
  *    .me-links a > .ml-arrow / .me-friend > .mf-arrow / .mf-text
  *
- *  【和全局「滚动浮现」系统的关系：不冲突，也没有叠两层】
- *    Base.astro 的 startReveal() 只观察
- *      .markdown > * / .post-bar / .post / .gallery-item /
- *      .video-card / .panel / .finale / .gate-inner > *
- *    style.css 里 html.reveal 那一组同名选择器也是这几个。
- *    ME 页的元素（.me-*）**一个都不在其中** —— 它们从来没被浮现系统
- *    隐藏过（所以 ME 页此前是"没有任何进场动效"的），这里补上第一层，
- *    不是第二层；两边不会争同一个 opacity/transform。
+ *  ME 页元素使用独立的进场动画，不与全局卡片浮现共用选择器。
  *
  *  【fill-mode 只用 backwards，绝不用 forwards/both】
  *    动画结束后元素回到自己声明的样式（transform: none / filter: none），
