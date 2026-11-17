@@ -24,7 +24,7 @@ const {
   summary = '',
   pinned = false,
   preset = 'bursts',
-  intensity = 0.32
+  intensity = 0.85
 } = Astro.props;
 ---
 <holo-card
@@ -32,18 +32,18 @@ const {
   image={image}
   preset={preset}
   intensity={intensity}
-  scale="2.1"
-  edge-sparkle="0.35"
-  frame="3.2"
-  glare="0.3"
-  radius="26"
-  tilt-max="13"
-  hover-scale="1.045"
-  idle="false"
+  scale="1"
+  edge-sparkle="0.8"
+  frame="4"
+  glare="0.5"
+  radius="14"
+  tilt-max="14"
+  hover-scale="1.04"
+  idle="true"
   width="100%"
   role="img"
   aria-label={alt}
-  style={`--hc-w:100%;--hc-radius:26px`}
+  style={`--hc-w:100%;--hc-radius:14px`}
 >
   <span class="holo-card__shadow" aria-hidden="true"></span>
   <div class="holo-card__rotor">

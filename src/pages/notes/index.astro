@@ -6,12 +6,10 @@ import { asset } from '../../lib/url.js';
 import { pad2, fmtSlash } from '../../lib/format.js';
 
 /* 镭射花纹：每张卡换一种，凑成一套「卡牌」的感觉 */
-const PRESETS = ['bursts', 'shards', 'stars', 'swirl', 'glitter', 'cosmos'];
+const PRESETS = ['bursts', 'stars', 'shards', 'cosmos', 'rainbow', 'swirl', 'glitter', 'gold'];
 
-/* 箔的浓度：现在是拿每篇笔记自己的封面图当卡面，镭射直接画在照片上。
-   ⚠ 静止时组件只给 20%（awake），悬停才涨到 100% —— 这里的数是
-   「hover 时的强度」：0.85 在静止时也有 0.17，图片上能看出一层镭射；
-   纯渐变兜底卡没有照片托底，压到 0.5，不然花纹会糊成贴纸。 */
+/* 使用原版 0.85 镭射强度，桌面闲置时缓慢流动光线。
+   无封面的渐变海报降低强度，保留底图层次和标题可读性。 */
 const HOLO_INTENSITY = 0.85;
 const FALLBACK_INTENSITY = 0.5;
 ---

@@ -394,10 +394,10 @@ class HoloCardElement extends HTMLElement {
     return ['image', 'preset', 'intensity', 'scale', 'edge-sparkle', 'frame', 'glare', 'foil-color', 'radius', 'tilt-max', 'hover-scale', 'idle'];
   }
 
-  attributeChangedCallback() {
+  attributeChangedCallback(name) {
     if (!this._live) return;
     this._settings();
-    this._art();
+    if (name === 'image') this._art();
     this._wake();
   }
 
@@ -595,6 +595,36 @@ class HoloCardElement extends HTMLElement {
     this.addEventListener('pointerdown', track, { signal });
     this.addEventListener('pointerleave', leave, { signal });
     this.addEventListener('pointercancel', leave, { signal });
+    this.addEventListener('pointerup', (e) => {
+      if (e.pointerType === 'touch') leave();
+    }, { signal });
+    const link = this.closest('a');
+    link?.addEventListener('focus', () => {
+      this._pointer = { x: 0.68, y: 0.32, inside: true };
+      this._ensureGL();
+      this._wake();
+    }, { signal });
+    link?.addEventListener('blur', leave, { signal });
+    canvas.addEventListener('webglcontextlost', (e) => {
+      // preventDefault 允许被池子回收的上下文稍后恢复。
+      e.preventDefault();
+      cancelAnimationFrame(this._raf);
+      this._raf = 0;
+      this._textureReady = false;
+      this.removeAttribute('data-ready');
+    }, { signal });
+    canvas.addEventListener('webglcontextrestored', () => {
+      this._restoring = false;
+      if (this._alive) this._buildGLResources(this._gl);
+    }, { signal });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        cancelAnimationFrame(this._raf);
+        this._raf = 0;
+      } else if (this._visible) {
+        this._wake();
+      }
+    }, { signal });
     this.addEventListener('click', () => this._toggle(), { signal });
     this.addEventListener('keydown', (e) => {
       if (!this._flippable || (e.key !== 'Enter' && e.key !== ' ')) return;
@@ -630,17 +660,9 @@ class HoloCardElement extends HTMLElement {
       touchLive(this);
       if (this._restoring) return;
       this._restoring = true;
-      const onRestored = () => {
-        this._restoring = false;
-        this._buildGLResources(canvas.getContext('webgl2'));
-      };
-      canvas.addEventListener('webglcontextrestored', onRestored, { once: true });
       const lose = held.getExtension('WEBGL_lose_context');
       if (lose) lose.restoreContext();
-      else {
-        canvas.removeEventListener('webglcontextrestored', onRestored);
-        this._restoring = false;
-      }
+      else this._restoring = false;
       return;
     }
 
@@ -813,7 +835,7 @@ class HoloCardElement extends HTMLElement {
   }
 
   _wake() {
-    if (this._raf || !this._alive) return;
+    if (this._raf || !this._alive || !this._visible || document.hidden) return;
     this._calm = 0;
     this._last = performance.now();
     this._raf = requestAnimationFrame((now) => this._tick(now));

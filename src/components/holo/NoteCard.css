@@ -8,9 +8,9 @@
  *    · 大号序号缩到 18cqw，压在图片左上角当水印，别抢封面。
  * ======================================================= */
 
-/* 比例和海报（300×404）一致：图片解码前后卡高不跳 */
+/* 固定卡牌比例，封面使用居中裁切，加载前后网格高度稳定。 */
 .holo-card.note-hc {
-  aspect-ratio: 300 / 404;
+  aspect-ratio: 63 / 88;
   container-type: inline-size;
 }
 
@@ -127,7 +127,7 @@
 .note-card {
   display: block;
   position: relative;
-  border-radius: 26px;
+  border-radius: 14px;
   outline: none;
   text-decoration: none;
 }
