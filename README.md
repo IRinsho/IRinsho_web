@@ -528,7 +528,7 @@ ME 页（`/me/`）上那个「进入友链」的方块，网址由 `src/data/con
 | **页面切换过渡** | 点导航换页 | `ClientRouter`（Astro 内置的 View Transitions）+ `::view-transition-old/new(root)` 淡入淡出 | 自动全站生效。顶栏 / 页脚用 `view-transition-name` 固定，换页时**外壳不动、只有内容在换** | `src/layouts/Base.astro` 的 `<ClientRouter />`、`style.css` 的 `view-transition` 段 |
 | **导航滑动指示条** | 鼠标划过顶栏 / 点导航 | 一条玫红指示条跟着光标滑动，点击时立刻归位 | 自动；脚本没跑就只是普通的悬停变色 | `Base.astro` 的 `startNavIndicator()` |
 | **卡片 / 图片悬停** | 鼠标悬停 | 相册 / 视频卡片的边框、高光和播放键反馈 | 纯 CSS | `style.css` 的相册及视频样式 |
-| **笔记液态轮播** | 拖动、水平滚轮或方向键 | OGL 双通道玻璃折射、虹彩和惯性滚动；点击任意封面直接进入笔记，Enter 打开当前笔记 | 系统减少动态效果时禁用折射动态和自动播放；无 WebGL 时显示真实图片链接 | `src/components/flex/` |
+| **笔记漂浮墙** | 自动交错漂移，指针悬停、键盘聚焦 | React + CSS 三维透视、景深渐隐和悬停抬升；所有封面均为原生文章链接 | 可手动暂停，离屏或后台停止；手机、键盘及减少动态模式显示完整静态墙 | `src/components/notes/DriftWall.jsx` |
 | **友链页进场编排** | 打开 `/links/` | 纯 CSS 动画，顺序：标题 → 正文 → 玻璃面板 → 轨道图形 → 列表逐行 → 底部 | 纯 CSS，**不依赖脚本**，一定会播完并停在可见状态 | `style.css` 的 `routeIn` / `routePanelIn` / `routeRowIn` / `routeOrbIn` |
 | **友链页背景动效** | 打开 `/links/` | 背景图 Ken Burns 缓慢推近横移（46s 一个来回）+ 渐变层「呼吸」（13s）+ 两条大弧线 140s / 180s 反向旋转 | 纯 CSS 循环 | `style.css` 的 `routeKenBurns` / `routeGlow` / `routeArcSpin` |
 
@@ -536,12 +536,12 @@ ME 页（`/me/`）上那个「进入友链」的方块，网址由 `src/data/con
 
 ### 笔记页面结构
 
-- `src/components/flex/NotesExplorer.jsx`：页头、搜索分类、轮播控制和当前笔记信息。
-- `src/components/flex/FlexCarousel.jsx`：液态折射、拖动和封面点击；点击任意可见封面直接进入对应文章，不再放大预览。纵向滚轮正常滚动页面。
-- `src/components/notes/`：文章内页样式及复制链接、数学、图表脚本，按页面生命周期初始化并清理。
-- 封面优先使用 `coverOf()` 选择的 WebP 缩略图；没有封面时使用 `public/assets/holo/poster-fill-0/1/2.svg`。无 JavaScript 或 WebGL 仍保留可阅读的真实链接。
+- `src/components/notes/NotesExplorer.jsx`：页头、搜索分类、漂浮暂停控制和笔记速览。
+- `src/components/notes/DriftWall.jsx`：交错漂浮的封面墙、三维视差与悬停抬升；所有链接在当前页直接打开文章，支持浏览器原生修饰键。无需 WebGL 或额外动画依赖。
+- `src/components/notes/reading.js`、`reading.css`：文章内页样式及复制链接、数学、图表脚本，按页面生命周期初始化并清理。
+- 封面优先使用 `coverOf()` 选择的 WebP 缩略图；没有封面时使用 `public/assets/holo/poster-fill-0/1/2.svg`。无 JavaScript 仍保留每篇笔记唯一的真实链接。
 
-轮播使用 portrait 卡面比例，尺寸和折射参数集中在 `NotesExplorer.jsx`。回退封面配色由 `tools/make-holo-posters.mjs` 生成，该工具只输出三张现用满版渐变图。
+漂浮墙默认五列、每张封面 200×132，参数集中在 `NotesExplorer.jsx`；悬停暂停，另有手动暂停按钮。手机、键盘及系统减少动态效果模式使用可完整浏览的静态墙。回退封面配色由 `tools/make-holo-posters.mjs` 生成，该工具只输出三张现用满版渐变图。
 
 ### 系统开了「减少动态效果」会怎样
 

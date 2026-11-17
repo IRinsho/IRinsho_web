@@ -4,8 +4,8 @@ import { filterNotes, noteFilterUrl, readNoteFilters } from '../src/lib/note-fil
 
 const categories = ['全部', 'C语言', 'AE插件'];
 const items = [
-  { id: 'one', src: '/same.webp', category: 'C语言', search: '数组 二维 C语言 tag:loop' },
-  { id: 'two', src: '/same.webp', category: 'AE插件', search: 'AE 输入法 自动切换' }
+  { id: 'one', image: '/same.webp', category: 'C语言', search: '数组 二维 C语言 tag:loop' },
+  { id: 'two', image: '/same.webp', category: 'AE插件', search: 'AE 输入法 自动切换' }
 ];
 
 test('deep links keep query case and discard an invalid category', () => {

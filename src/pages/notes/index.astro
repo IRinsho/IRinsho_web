@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import NotesExplorer from '../../components/flex/NotesExplorer.jsx';
+import NotesExplorer from '../../components/notes/NotesExplorer.jsx';
 import { notes, categories, coverOf } from '../../lib/notes.js';
 import { asset } from '../../lib/url.js';
 import { fmtSlash } from '../../lib/format.js';
@@ -9,10 +9,9 @@ const items = notes.map((note, index) => {
   const cover = coverOf(note.cover);
   return {
     id: note.id,
-    src: cover ? asset(cover) : asset(`assets/holo/poster-fill-${index % 3}.svg`),
+    image: cover ? asset(cover) : asset(`assets/holo/poster-fill-${index % 3}.svg`),
     alt: `${note.title}的笔记封面`,
     title: note.title,
-    subtitle: [note.category || '未分类', fmtSlash(note.date)].join(' · '),
     href: asset('notes/' + note.id + '/'),
     category: note.category || '',
     date: note.date,
