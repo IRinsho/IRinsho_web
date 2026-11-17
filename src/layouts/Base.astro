@@ -409,26 +409,35 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#12142a';
 </div>
 
 <script>
-  /* 窄屏的下拉菜单 —— 必须是「可重复调用且幂等」的：
-     开了页面过渡后脚本会在 DOMContentLoaded 和 astro:page-load 各跑一次，
-     如果这里直接 addEventListener，就会挂上两个 click，
-     一次点击被 toggle 两下（开→关）——表现就是"只有第一次点得动"。
-     所以用 dataset.menuBound 挡住重复绑定。 */
+  /* 菜单和导航绑定随页面生命周期清理，首次重复初始化也不会叠加监听。 */
+  // Bindings tied to the current page are cancelled before a swap or re-init.
+  let pageBindings = new AbortController();
+  document.addEventListener('astro:before-swap', () => pageBindings.abort());
+
   function initMenu() {
     const menuBtn = document.getElementById('menuToggle');
     const tabs = document.querySelector('.tabs');
-    if (!menuBtn || !tabs || menuBtn.dataset.menuBound === '1') return;
-    menuBtn.dataset.menuBound = '1';
-
+    if (!menuBtn || !tabs) return;
+    const { signal } = pageBindings;
+    menuBtn.setAttribute('aria-expanded', String(tabs.classList.contains('open')));
+    const close = () => {
+      tabs.classList.remove('open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    };
     menuBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      tabs.classList.toggle('open');
-    });
+      const open = tabs.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', String(open));
+    }, { signal });
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('.tabs') && !e.target.closest('#menuToggle')) {
-        tabs.classList.remove('open');
+      if (e.target instanceof Element && !e.target.closest('.tabs, #menuToggle')) close();
+    }, { signal });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && tabs.classList.contains('open')) {
+        close();
+        menuBtn.focus();
       }
-    });
+    }, { signal });
   }
 
   /* =========================================================
@@ -506,6 +515,7 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#12142a';
   function startNavIndicator() {
     const nav = document.getElementById('navTabs');
     if (!nav || prefersReduced) return;
+    const { signal } = pageBindings;
 
     let bar = nav.querySelector('.nav-ind');
     if (!bar) {
@@ -528,20 +538,20 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#12142a';
     };
 
     // 初始位置（等字体排好，避免宽度量错）
-    const start = () => moveTo(active || nav.querySelector('.tab'), true);
+    const start = () => { if (!signal.aborted) moveTo(active || nav.querySelector('.tab'), true); };
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(start);
     else setTimeout(start, 120);
 
     nav.addEventListener('mouseover', (e) => {
       const t = e.target.closest('.tab');
       if (t) moveTo(t);
-    });
-    nav.addEventListener('mouseleave', () => moveTo(active, true));
+    }, { signal });
+    nav.addEventListener('mouseleave', () => moveTo(active, true), { signal });
     nav.addEventListener('click', (e) => {
       const t = e.target.closest('.tab');
       if (t) moveTo(t, true);
-    });
-    window.addEventListener('resize', () => moveTo(active, true), { passive: true });
+    }, { signal });
+    window.addEventListener('resize', () => moveTo(active, true), { passive: true, signal });
   }
 
   /* =========================================================
@@ -1026,6 +1036,8 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#12142a';
    *    滚动浮现改成 CSS 变量驱动，不需要每次换页重新注册。）
    * ======================================================= */
   function bootMotion() {
+    pageBindings.abort();
+    pageBindings = new AbortController();
     /* ⚠ 这里**不再自行决定**开场状态 —— 那是 head 里内联脚本的事
        （见 <head> 里那段长注释）。之前这里也改 class，两处互踩，
        实测出现过"开场还没播就被改成已进入、纸当场消失"。
