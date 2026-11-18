@@ -35,7 +35,7 @@ async function main() {
       return;
     }
 
-    const staticPaths = ['/', '/photos/', '/videos/', '/notes/', '/me/', '/links/'];
+    const staticPaths = ['/', '/recent/', '/photos/', '/videos/', '/notes/', '/me/', '/links/'];
     const notes = (await import('../src/data/notes.generated.js')).default || [];
     const notePaths = notes.map((n) => `/notes/${encodeURI(n.id)}/`);
 

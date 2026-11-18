@@ -1,0 +1,44 @@
+---
+interface JourneyLink { href: string; label: string }
+interface Props { previous?: JourneyLink; next?: JourneyLink; step: number; intro?: string }
+const { previous, next, step, intro = '' } = Astro.props;
+---
+<home-journey class="home-journey" data-step={step}>
+  {intro && <p class="home-journey__intro">{intro}</p>}
+  <nav class="home-journey__links" aria-label="连续浏览页面">
+    {previous ? <a href={previous.href} data-journey-link data-journey-previous class="home-journey__link"><span aria-hidden="true">↑</span><span><small>上一页</small>{previous.label}</span></a> : <span />}
+    <span class="home-journey__step" aria-label={`第 ${step} 页`}>{String(step).padStart(2, '0')}</span>
+    {next ? <a href={next.href} data-journey-link data-journey-next class="home-journey__link home-journey__link--next"><span><small>下一页</small>{next.label}</span><span aria-hidden="true">↓</span></a> : <span />}
+  </nav>
+</home-journey>
+<script>
+  import { navigate } from 'astro:transitions/client';
+  import { mountJourney } from '../lib/home-journey.js';
+  class HomeJourney extends HTMLElement {
+    cleanup: (() => void) | null = null;
+    connectedCallback() { this.cleanup?.(); this.cleanup = mountJourney(this, navigate); }
+    disconnectedCallback() { this.cleanup?.(); this.cleanup = null; }
+  }
+  if (!customElements.get('home-journey')) customElements.define('home-journey', HomeJourney);
+</script>
+<style>
+  .home-journey { display:block; max-width:1200px; margin:0 auto; padding:24px 30px 30px; color:var(--ink,#ecedf6); }
+  :global(body[data-view='me']) .home-journey { --ink:var(--paper-ink,#241a20); --ink-2:var(--paper-ink-2,#8b7681); --line:var(--paper-line,#38273525); --rose-2:var(--paper-rose,#c8395f); }
+  .home-journey__intro { margin:0 0 18px; color:var(--ink-2,#9298b8); font-size:12px; text-align:center; }
+  .home-journey__links { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:20px; align-items:center; padding-top:20px; border-top:1px solid var(--line,#ffffff24); }
+  .home-journey__link { display:inline-flex; gap:14px; align-items:center; justify-self:start; min-height:48px; color:inherit; text-decoration:none; font-size:14px; }
+  .home-journey__link--next { justify-self:end; text-align:right; }
+  .home-journey__link > span:first-child:not(:only-child), .home-journey__link > span:last-child { min-width:0; }
+  .home-journey__link small { display:block; color:var(--ink-2,#9298b8); font-size:10px; letter-spacing:.1em; margin-bottom:4px; }
+  .home-journey__link:hover { color:var(--rose-2,#f2749a); }
+  .home-journey__link:focus-visible { outline:2px solid currentColor; outline-offset:6px; border-radius:4px; }
+  .home-journey__step { font:11px var(--font-mono,monospace); opacity:.45; }
+  :global(#main.hj-leaving) { opacity:0; transform:translateY(-8px); transition:opacity 180ms ease,transform 180ms ease; }
+  :global(#main.hj-entering) { animation:home-journey-enter 260ms ease both; }
+  @keyframes home-journey-enter { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+  @media(max-width:600px) { .home-journey { padding:20px 22px 26px; } .home-journey__links { gap:12px; } .home-journey__link { font-size:12px; gap:8px; } }
+  @media(prefers-reduced-motion:reduce) {
+    :global(#main.hj-leaving) { opacity:1; transform:none; transition:none; }
+    :global(#main.hj-entering) { animation:none; }
+  }
+</style>

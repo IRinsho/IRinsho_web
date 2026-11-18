@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import LatestSignals from '../components/LatestSignals.astro';
+import HomeJourney from '../components/HomeJourney.astro';
+import { asset } from '../lib/url.js';
+---
+<Base title="最近笔记 · IRinsho" description="最近写下的学习笔记与灵感记录。">
+  <div class="recent-page">
+    <LatestSignals />
+    <HomeJourney step={2} previous={{ href: asset(''), label: '首页' }} next={{ href: asset('me/'), label: '我的页面' }} />
+  </div>
+</Base>
+<style is:global>
+  #main:has(> .recent-page) { max-width:none; margin:0; padding:0; }
+  .recent-page { --ink:#241a20; --ink-2:#8b7681; --line:#38273525; --rose-2:#c8395f; color:var(--ink); background:#f7f3ee; min-height:calc(100svh - var(--nav-h,62px)); }
+</style>

@@ -31,7 +31,7 @@ const view = path === '/' || path === ''
   ? 'home'
   : /^\/photos/.test(path) ? 'photos'
   : /^\/videos/.test(path) ? 'videos'
-  : /^\/notes/.test(path) ? 'notes'
+  : /^\/(notes|recent)(\/|$)/.test(path) ? 'notes'
   : /^\/me/.test(path) ? 'me'
   : 'home';
 
@@ -946,6 +946,7 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#12142a';
 
       const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
       if (!a) return;
+      if (a.hasAttribute('data-journey-link') || a.hasAttribute('data-card-swap-link')) return;
       if (a.target === '_blank' || a.hasAttribute('download')) return;
 
       const href = a.getAttribute('href');

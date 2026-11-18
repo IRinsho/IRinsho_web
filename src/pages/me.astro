@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import config from '../data/config.js';
 import { asset } from '../lib/url.js';
+import HomeJourney from '../components/HomeJourney.astro';
 
 const me = config.me || {};
 const sidenav = me.sidenav || [];
@@ -75,6 +76,8 @@ const linkIcon = '<path d="M10.5 13.5a5 5 0 0 0 7 0l2.5-2.5a5 5 0 0 0-7-7l-1 1"/
     <span>{me.footLeft}</span>
     <span>{me.footRight}</span>
   </div>
+
+  <HomeJourney step={3} previous={{ href: asset('recent/'), label: '最近笔记' }} />
 
   <div class="toast" id="toast" hidden></div>
 
