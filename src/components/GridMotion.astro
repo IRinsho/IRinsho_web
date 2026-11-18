@@ -1,72 +1,83 @@
 ---
+interface Props { images?: string[] }
 const { images = [] } = Astro.props;
 const artwork = [...new Set(images.filter(src => typeof src === 'string' && src))].slice(0, 12);
 const tiles = artwork.map(src => ({ src, text: '' }));
-tiles.splice(Math.min(3, tiles.length), 0, { src: '', text: 'IMAGE / VIDEO' });
-tiles.splice(Math.min(8, tiles.length), 0, { src: '', text: 'NOTES / LIFE' });
-// The server-rendered collage stays visible without JavaScript.
-const rows = Array.from({ length: 4 }, (_, r) => Array.from({ length: 6 }, (_, i) => tiles[(r * 4 + i) % tiles.length]));
+// A little typography gives a small, real photo library room to breathe.
+tiles.splice(Math.min(2, tiles.length), 0, { src: '', text: '日常，留档。' });
+tiles.push({ src: '', text: 'KEEP / COLLECTING' });
+const sequenceLength = Math.ceil(6 / tiles.length) * tiles.length;
+const rows = Array.from({ length: 4 }, (_, r) => Array.from({ length: sequenceLength }, (_, i) => tiles[(r * 2 + i) % tiles.length]));
 ---
-<archive-motion class="archive-motion">
+<archive-motion class="archive-motion" aria-label="本地照片组成的动态拼贴">
   <div class="archive-motion-window" aria-hidden="true">
     <div class="archive-motion-plane">
       {rows.map(row => <div class="archive-motion-row">{row.map(tile =>
-        <div class="archive-motion-tile">{tile.src
-          ? <img src={tile.src} alt="" width="270" height="203" decoding="async" draggable="false" />
+        <div class:list={['archive-motion-tile', { 'archive-motion-tile--type': !tile.src }]}>{tile.src
+          ? <img src={tile.src} alt="" width="270" height="190" decoding="async" draggable="false" />
           : <span>{tile.text}</span>}</div>
       )}</div>)}
     </div>
   </div>
-  <button type="button" class="archive-motion-pause" aria-pressed="false" hidden>暂停动态</button>
+  <button type="button" class="archive-motion-pause" aria-pressed="false" hidden><span aria-hidden="true">Ⅱ</span> 暂停动态</button>
 </archive-motion>
 <script>
-  import { clamp, wrap, driftStep, rowParallax, tileLayout } from '../lib/grid-motion.js';
+  import { clamp, wrap, driftStep, rowParallax, tileLayout, damp } from '../lib/grid-motion.js';
 
   class ArchiveMotion extends HTMLElement {
     dispose: (() => void) | null = null;
     connectedCallback() {
       this.dispose?.();
       const plane = this.querySelector<HTMLElement>('.archive-motion-plane');
+      const viewport = plane?.parentElement ?? this;
       const button = this.querySelector<HTMLButtonElement>('button');
       if (!plane || !button) return;
       const rows = Array.from(plane.querySelectorAll<HTMLElement>('.archive-motion-row'));
+      if (!rows.length) return;
       const originals = rows.map(row => Array.from(row.children).map(tile => tile.cloneNode(true)));
       const ac = new AbortController();
       const { signal } = ac;
       const reduce = matchMedia('(prefers-reduced-motion: reduce)');
       const compact = matchMedia('(max-width: 760px), (pointer: coarse)');
-      const paces = [1, .86, 1.12, .94], inertias = [.42, .32, .26, .22];
+      const paces = [1, .78, 1.08, .88], inertias = [.48, .36, .58, .42];
       let raf = 0, previous = 0, visible = false, paused = false, dirty = true;
-      let layout = null;
-      let offsets = [0, 0, 0, 0], shifts = [0, 0, 0, 0];
-      let tileLists: HTMLElement[][] = [];
+      let layout = tileLayout({ width: 0, height: 0 });
+      let offsets = [0, 0, 0, 0], shifts = [0, 0, 0, 0], vertical = 0;
+      type TileLight = { tile: HTMLElement; value: number; written: number };
+      let tileLights: TileLight[][] = [];
+      const litTiles = new Set<TileLight>();
       const pointer = { x: 0, y: 0, active: false };
+      const clearSpot = () => {
+        // Reset once on exit; an idle collage never walks or writes every tile.
+        litTiles.forEach(light => {
+          if (light.written > 0) light.tile.style.setProperty('--spot', '0');
+          light.value = 0; light.written = 0;
+        });
+        litTiles.clear();
+      };
       const isStatic = () => reduce.matches || compact.matches;
       const allowed = () => this.isConnected && visible && !document.hidden && !paused && !isStatic();
       const stop = () => { cancelAnimationFrame(raf); raf = 0; previous = 0; };
       const size = () => {
         dirty = false;
         const count = compact.matches ? 3 : 4;
-        layout = tileLayout({ width: this.clientWidth, height: this.clientHeight, rows: count });
-        const copies = layout.count * 3;
+        layout = tileLayout({ width: viewport.clientWidth, height: viewport.clientHeight, rows: count, sequenceLength: originals[0].length });
         plane.style.setProperty('--gm-w', `${layout.planeWidth}px`);
         plane.style.setProperty('--gm-h', `${layout.planeHeight}px`);
         plane.style.setProperty('--gm-tile-w', `${layout.tileWidth}px`);
         plane.style.setProperty('--gm-tile-h', `${layout.tileHeight}px`);
-        tileLists = rows.map((row, r) => {
+        vertical = 0;
+        clearSpot();
+        plane.style.setProperty('--gm-y', '0px');
+        tileLights = rows.map((row, r) => {
           row.hidden = r >= count;
           row.style.top = `${r * (layout.tileHeight + 16)}px`;
-          row.replaceChildren(...Array.from({ length: copies }, (_, i) => originals[r][i % layout.count % originals[r].length].cloneNode(true)));
-          const tiles = Array.from(row.children) as HTMLElement[];
-          // Only the central copy is initially visible; defer the remote copies.
-          tiles.forEach((tile, i) => {
-            const image = tile.querySelector('img');
-            if (image) image.loading = i >= layout.count && i < layout.count * 2 ? 'eager' : 'lazy';
-          });
-          offsets[r] = r * layout.step * .37;
+          // Three identical periods cover both sides of the wrap point, including the gap.
+          row.replaceChildren(...Array.from({ length: layout.count * 3 }, (_, i) => originals[r][i % originals[r].length].cloneNode(true)));
+          offsets[r] = r * layout.step * .46;
           shifts[r] = 0;
           row.style.transform = `translate3d(${-layout.period + wrap(offsets[r], layout.period)}px,0,0)`;
-          return tiles;
+          return Array.from(row.children).map(tile => ({ tile: tile as HTMLElement, value: 0, written: 0 }));
         });
       };
       const frame = (now: number) => {
@@ -75,28 +86,35 @@ const rows = Array.from({ length: 4 }, (_, r) => Array.from({ length: 6 }, (_, i
         if (dirty) size();
         const dt = previous ? Math.min(.05, (now - previous) / 1000) : 0;
         previous = now;
-        const rect = this.getBoundingClientRect();
+        const rect = viewport.getBoundingClientRect();
+        const nx = pointer.active ? clamp((pointer.x - rect.left - rect.width / 2) / Math.max(1, rect.width / 2), -1, 1) : 0;
+        const ny = pointer.active ? clamp((pointer.y - rect.top - rect.height / 2) / Math.max(1, rect.height / 2), -1, 1) : 0;
+        vertical = damp(vertical, ny * 12, dt, .65);
+        plane.style.setProperty('--gm-y', `${vertical.toFixed(2)}px`);
+        const angle = -8 * Math.PI / 180;
         const px = pointer.x - rect.left - rect.width / 2;
-        const py = pointer.y - rect.top - rect.height / 2;
-        const angle = -10 * Math.PI / 180;
+        const py = pointer.y - rect.top - rect.height / 2 - vertical;
         const flatX = px * Math.cos(angle) + py * Math.sin(angle);
         const flatY = -px * Math.sin(angle) + py * Math.cos(angle);
-        const nudge = pointer.active ? clamp(px / Math.max(1, rect.width / 2), -1, 1) : 0;
-        const reach = 1.7 * Math.max(layout.tileWidth, layout.tileHeight);
+        const reach = Math.max(layout.tileWidth, layout.tileHeight) * 1.55;
         rows.forEach((row, r) => {
-          offsets[r] = driftStep(offsets[r], 18 * paces[r], r % 2 ? 'right' : 'left', dt, layout.period);
-          const target = rowParallax(r, nudge, .3, layout.step);
-          shifts[r] += (target - shifts[r]) * (1 - Math.exp(-dt / inertias[r]));
+          offsets[r] = driftStep(offsets[r], 14 * paces[r], r % 2 ? 'right' : 'left', dt, layout.period);
+          shifts[r] = damp(shifts[r], rowParallax(r, nx, .22, layout.step), dt, inertias[r]);
           const x = -layout.period + wrap(offsets[r] + shifts[r], layout.period);
           row.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
+          if (!pointer.active) return;
           const cy = r * (layout.tileHeight + 16) + layout.tileHeight / 2 - layout.planeHeight / 2;
-          tileLists[r].forEach((tile, i) => {
+          tileLights[r].forEach((light, i) => {
             const cx = x + i * layout.step + layout.tileWidth / 2 - layout.planeWidth / 2;
             const distance = Math.hypot(cx - flatX, cy - flatY) / reach;
-            const t = clamp((distance - .25) / .75, 0, 1);
-            const spot = pointer.active ? 1 - t * t * (3 - 2 * t) : 0;
-            const value = spot.toFixed(2);
-            if (tile.dataset.spot !== value) { tile.dataset.spot = value; tile.style.setProperty('--spot', value); }
+            const t = clamp((distance - .15) / .85, 0, 1);
+            const target = 1 - t * t * (3 - 2 * t);
+            light.value = damp(light.value, target, dt, .22);
+            if (light.value > 0) litTiles.add(light);
+            if (Math.abs(light.value - light.written) > .004) {
+              light.written = light.value;
+              light.tile.style.setProperty('--spot', light.value.toFixed(4));
+            }
           });
         });
         raf = requestAnimationFrame(frame);
@@ -108,33 +126,34 @@ const rows = Array.from({ length: 4 }, (_, r) => Array.from({ length: 6 }, (_, i
         if (dirty) size();
         if (isStatic()) {
           pointer.active = false;
-          tileLists.flat().forEach(tile => { tile.style.removeProperty('--spot'); delete tile.dataset.spot; });
+          plane.style.setProperty('--gm-y', '0px');
         }
+        if (!allowed()) { pointer.active = false; clearSpot(); }
         if (allowed()) raf = requestAnimationFrame(frame);
       };
       button.addEventListener('click', () => {
         paused = !paused;
         button.setAttribute('aria-pressed', String(paused));
-        button.textContent = paused ? '继续动态' : '暂停动态';
+        button.textContent = paused ? '▷ 继续动态' : 'Ⅱ 暂停动态';
         sync();
       }, { signal });
       this.addEventListener('pointermove', (event: PointerEvent) => {
         if (!allowed() || event.pointerType === 'touch') return;
         pointer.x = event.clientX; pointer.y = event.clientY; pointer.active = true;
       }, { passive: true, signal });
-      this.addEventListener('pointerleave', () => { pointer.active = false; }, { signal });
+      this.addEventListener('pointerleave', () => { pointer.active = false; clearSpot(); }, { signal });
       const resized = new ResizeObserver(() => { dirty = true; sync(); });
-      resized.observe(this);
+      resized.observe(viewport);
       const intersection = new IntersectionObserver(entries => { visible = entries.some(entry => entry.isIntersecting); sync(); });
       intersection.observe(this);
       const modeChange = () => { dirty = true; sync(); };
       reduce.addEventListener('change', modeChange, { signal });
       compact.addEventListener('change', modeChange, { signal });
       document.addEventListener('visibilitychange', () => { pointer.active = false; sync(); }, { signal });
-      window.addEventListener('blur', () => { pointer.active = false; }, { signal });
+      window.addEventListener('blur', () => { pointer.active = false; clearSpot(); }, { signal });
       sync();
       this.dispose = () => {
-        stop(); ac.abort(); resized.disconnect(); intersection.disconnect();
+        stop(); clearSpot(); ac.abort(); resized.disconnect(); intersection.disconnect();
         rows.forEach((row, r) => row.replaceChildren(...originals[r].map(tile => tile.cloneNode(true))));
       };
     }
@@ -143,31 +162,42 @@ const rows = Array.from({ length: 4 }, (_, r) => Array.from({ length: 6 }, (_, i
   if (!customElements.get('archive-motion')) customElements.define('archive-motion', ArchiveMotion);
 </script>
 <style>
-  .archive-motion { display:block; position:relative; height:100%; min-width:0; overflow:hidden; }
-  .archive-motion-window { position:absolute; inset:0; overflow:hidden; mask-image:linear-gradient(90deg,transparent,#000 22%,#000 80%,transparent),linear-gradient(0deg,transparent,#000 20%,#000 80%,transparent); mask-composite:intersect; -webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 80%,transparent),linear-gradient(0deg,transparent,#000 20%,#000 80%,transparent); -webkit-mask-composite:source-in; }
-  .archive-motion-plane { --gm-w:1100px; --gm-h:800px; --gm-tile-w:250px; --gm-tile-h:188px; position:absolute; top:50%; left:50%; width:var(--gm-w); height:var(--gm-h); transform:translate(-50%,-50%) rotate(-10deg); }
+  .archive-motion { display:block; position:relative; height:100%; min-width:0; overflow:hidden; isolation:isolate; }
+  .archive-motion-window { position:absolute; inset:24px 0 28px; overflow:hidden;
+    --gm-feather-x:linear-gradient(90deg,transparent 0%,rgb(0 0 0 / .06) 3%,rgb(0 0 0 / .25) 6%,rgb(0 0 0 / .55) 10%,rgb(0 0 0 / .85) 14%,#000 20%,#000 78%,rgb(0 0 0 / .88) 84%,rgb(0 0 0 / .58) 90%,rgb(0 0 0 / .23) 95%,rgb(0 0 0 / .04) 98%,transparent 100%);
+    --gm-feather-y:linear-gradient(0deg,transparent 0%,rgb(0 0 0 / .05) 3%,rgb(0 0 0 / .23) 6%,rgb(0 0 0 / .55) 10%,rgb(0 0 0 / .86) 15%,#000 22%,#000 76%,rgb(0 0 0 / .9) 82%,rgb(0 0 0 / .6) 88%,rgb(0 0 0 / .22) 94%,rgb(0 0 0 / .04) 98%,transparent 100%);
+    -webkit-mask-image:var(--gm-feather-x),var(--gm-feather-y);
+    -webkit-mask-composite:source-in;
+    mask-image:var(--gm-feather-x),var(--gm-feather-y);
+    mask-composite:intersect;
+  }
+  .archive-motion-plane { --gm-w:1100px; --gm-h:680px; --gm-tile-w:225px; --gm-tile-h:158px; position:absolute; top:50%; left:50%; width:var(--gm-w); height:var(--gm-h); transform:translate(-50%,-50%) translate3d(0,var(--gm-y,0px),0) rotate(-8deg); }
   .archive-motion-row { position:absolute; top:0; left:0; display:flex; gap:16px; width:max-content; will-change:transform; }
-  .archive-motion-row:nth-child(2) { top:204px; transform:translateX(-90px); }
-  .archive-motion-row:nth-child(3) { top:408px; transform:translateX(-30px); }
-  .archive-motion-row:nth-child(4) { top:612px; transform:translateX(-140px); }
-  .archive-motion-tile { display:flex; align-items:center; justify-content:center; flex:none; width:var(--gm-tile-w); height:var(--gm-tile-h); overflow:hidden; border-radius:14px; background:color-mix(in srgb,var(--archive-bg,#12142a),white 8%); box-shadow:inset 0 0 0 1px #ffffff10; opacity:calc(.65 + .35 * var(--spot,0)); transition:opacity .2s ease; }
-  .archive-motion-tile img { width:100%; height:100%; object-fit:cover; pointer-events:none; user-select:none; }
-  .archive-motion-tile > span { padding:20px; font:12px var(--font-mono); letter-spacing:.16em; color:var(--archive-accent); }
+  .archive-motion-row:nth-child(2) { top:174px; transform:translateX(-104px); }
+  .archive-motion-row:nth-child(3) { top:348px; transform:translateX(-30px); }
+  .archive-motion-row:nth-child(4) { top:522px; transform:translateX(-138px); }
+  .archive-motion-tile { display:flex; align-items:center; justify-content:center; flex:none; width:var(--gm-tile-w); height:var(--gm-tile-h); overflow:hidden; border:1px solid var(--line); border-radius:12px; background:var(--bg-2); filter:brightness(calc(1 + var(--spot,0) * .065)); transition:filter .22s ease; }
+  .archive-motion-tile img { width:100%; height:100%; object-fit:cover; pointer-events:none; user-select:none; opacity:calc(.92 + var(--spot,0) * .06); transition:opacity .22s ease; }
+  .archive-motion-tile--type { background:linear-gradient(145deg,var(--rose-dim),var(--bg-2)); }
+  .archive-motion-tile > span { padding:20px; font:400 clamp(12px,1.6vw,22px)/1.8 var(--font-serif); letter-spacing:.1em; color:var(--rose-2); text-align:center; }
   .archive-motion-row[hidden] { display:none; }
-  .archive-motion-pause { min-height:44px; position:absolute; bottom:20px; right:24px; border:1px solid #ffffff30; background:var(--archive-bg); color:inherit; border-radius:8px; padding:10px 16px; cursor:pointer; font:12px var(--font-sans); }
+  .archive-motion-pause { display:flex; align-items:center; gap:8px; min-height:44px; position:absolute; bottom:46px; right:34px; border:1px solid var(--line); background:var(--bg); color:var(--ink-2); border-radius:var(--radius-pill); padding:8px 13px; cursor:pointer; font:10px/1.5 var(--font-sans); }
   .archive-motion-pause[hidden] { display:none; }
-  .archive-motion-pause:hover { border-color:var(--archive-accent); }
+  .archive-motion-pause:hover { color:var(--ink); border-color:var(--rose-2); }
+  .archive-motion-pause:focus-visible { outline:2px solid var(--rose-2); outline-offset:4px; }
   .is-static .archive-motion-row { will-change:auto; }
   @media(max-width:760px) {
-    .archive-motion { height:320px; }
-    .archive-motion-plane { --gm-h:520px; --gm-tile-w:210px; --gm-tile-h:158px; }
-    .archive-motion-row:nth-child(2) { top:174px; }
-    .archive-motion-row:nth-child(3) { top:348px; }
+    .archive-motion-plane { --gm-h:480px; --gm-tile-w:212px; --gm-tile-h:149px; }
+    .archive-motion-row:nth-child(2) { top:165px; }
+    .archive-motion-row:nth-child(3) { top:330px; }
     .archive-motion-row:nth-child(4) { display:none; }
+    .archive-motion-tile { border-radius:9px; }
+    .archive-motion-tile > span { font-size:15px; }
+    .archive-motion-window { inset:18px 0 20px; }
   }
   @media(max-width:760px), (pointer:coarse), (prefers-reduced-motion:reduce) {
     .archive-motion-row { will-change:auto; }
-    .archive-motion-tile { transition:none; }
+    .archive-motion-tile,.archive-motion-tile img { transition:none; }
     .archive-motion-pause { display:none; }
   }
 </style>

@@ -25,15 +25,15 @@ export default function RecentNotes({ items, allHref }) {
       {items.length ? <>
         <div className="recent-notes__stack">
           <CardSwap ref={stack} items={items} width={460} height={340} cardDistance={60} verticalDistance={70}
-            depth={90} skewAmount={6} visibleCards={4} delay={4000} theme="light" paused={paused} onChange={changed} />
+            depth={90} skewAmount={6} visibleCards={4} delay={4000} paused={paused} onChange={changed} />
         </div>
         <div className="recent-notes__controls" role="group" aria-label="笔记卡组控制">
-          <span className="recent-notes__count" aria-live="polite">{String(index + 1).padStart(2, '0')} <span>/ {String(items.length).padStart(2, '0')}</span></span>
+          <span className="recent-notes__count">{String(index + 1).padStart(2, '0')} <span>/ {String(items.length).padStart(2, '0')}</span></span>
           <button type="button" disabled={items.length < 2} onClick={() => stack.current?.prev()} aria-label="上一张笔记">←</button>
-          <button type="button" onClick={() => setPaused(value => !value)} aria-pressed={paused}>{paused ? '继续轮换' : '暂停轮换'}</button>
+          {items.length > 1 && <button type="button" onClick={() => setPaused(value => !value)} aria-pressed={paused}>{paused ? '继续轮换' : '暂停轮换'}</button>}
           <button type="button" disabled={items.length < 2} onClick={() => stack.current?.next()} aria-label="下一张笔记">→</button>
         </div>
-        <p className="recent-notes__hint">拖动切换卡片 · 点击标题或封面阅读</p>
+        <p className="recent-notes__hint">左右拖动或按方向键切换 · 点击封面阅读</p>
       </> : <p className="recent-notes__empty">还没有发布的笔记。</p>}
     </div>
   </section>;

@@ -1,33 +1,39 @@
-.recent-notes { --recent-accent:#c8395f; display:grid; grid-template-columns:minmax(260px,.8fr) minmax(0,1.2fr); gap:36px; align-items:center; min-height:calc(100svh - var(--nav-h,62px) - 150px); max-width:1240px; margin:auto; padding:32px 38px; color:#241a20; background:#f7f3ee; }
-html[data-theme='synapse'] .recent-notes { --recent-accent:#7441bc; }
-.recent-notes__eyebrow { font:11px/1.8 var(--font-mono); letter-spacing:.16em; color:var(--recent-accent); }
-.recent-notes h1 { margin:16px 0 18px; font:500 clamp(38px,4.5vw,64px)/1.2 var(--font-serif); letter-spacing:-.04em; }
+.recent-notes { --recent-accent:var(--rose-2); display:grid; grid-template-columns:minmax(260px,.85fr) minmax(0,1.15fr); gap:clamp(28px,5vw,76px); align-items:center; min-height:calc(100svh - var(--nav-h,62px) - 150px); max-width:1280px; margin:auto; padding:56px 40px 40px; color:var(--ink); }
+.recent-notes__eyebrow { display:flex; align-items:center; gap:12px; font:10px/1.8 var(--font-mono); letter-spacing:.2em; color:var(--recent-accent); }
+.recent-notes__eyebrow::before { content:''; width:28px; height:1px; background:currentColor; }
+.recent-notes h1 { margin:20px 0 16px; font:500 clamp(38px,4.5vw,62px)/1.2 var(--font-serif); letter-spacing:-.04em; }
 .recent-notes h1 > span { color:var(--recent-accent); }
-.recent-notes__lead { margin:0 0 28px; font-size:17px; line-height:1.8; color:#756572; }
-.recent-notes__detail { padding:22px 0; border-top:1px solid #38273524; }
-.recent-notes__meta { display:flex; flex-wrap:wrap; gap:14px; margin:0 0 12px; font:11px var(--font-mono); color:#8b7681; }
-.recent-notes h2 { margin:0 0 12px; font:500 clamp(19px,2vw,26px)/1.5 var(--font-serif); overflow-wrap:anywhere; }
-.recent-notes__detail > p:not(.recent-notes__meta) { font-size:13px; line-height:1.8; color:#756572; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+.recent-notes__lead { margin:0 0 32px; font-size:16px; line-height:1.9; color:var(--ink-2); }
+.recent-notes__detail { padding:24px 0 12px; border-top:1px solid var(--line); min-height:232px; }
+.recent-notes__meta { display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin:0 0 14px; font:10px var(--font-mono); color:var(--ink-2); }
+.recent-notes__meta > span { color:var(--recent-accent); }
+.recent-notes h2 { margin:0 0 12px; font:500 clamp(19px,2vw,25px)/1.6 var(--font-serif); overflow-wrap:anywhere; }
+.recent-notes__detail > p:not(.recent-notes__meta) { font-size:13px; line-height:1.9; color:var(--ink-2); display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
 .recent-notes a { color:inherit; text-decoration:none; }
 .recent-notes a:hover { color:var(--recent-accent); }
-.recent-notes__read { display:inline-flex; gap:24px; align-items:center; margin-top:8px; padding:8px 0; border-bottom:1px solid var(--recent-accent); font-size:13px; }
-.recent-notes__all { display:inline-block; margin-top:16px; color:var(--recent-accent) !important; font-size:12px; }
-.recent-notes__showcase { min-width:0; }
-.recent-notes__stack { height:clamp(360px,43vw,550px); min-width:0; }
+.recent-notes__read { display:inline-flex; gap:28px; align-items:center; margin-top:8px; padding:8px 0; border-bottom:1px solid var(--recent-accent); font-size:12px; }
+.recent-notes__all { display:inline-block; margin-top:16px; color:var(--ink-2) !important; font-size:11px; }
+.recent-notes__all:hover { color:var(--recent-accent) !important; }
+.recent-notes__showcase { min-width:0; position:relative; }
+.recent-notes__stack { height:clamp(360px,39vw,510px); min-width:0; }
 .recent-notes__stack:has(> .card-swap:not(.card-swap--ready)) { height:auto; }
-.recent-notes__controls { display:flex; justify-content:center; align-items:center; gap:10px; }
-.recent-notes__controls button { border:1px solid #38273530; border-radius:8px; min-width:44px; min-height:44px; padding:8px 12px; background:transparent; color:inherit; font-size:12px; cursor:pointer; }
-.recent-notes__controls button:hover { border-color:var(--recent-accent); }
+.recent-notes__controls { display:flex; justify-content:center; align-items:center; gap:8px; margin-top:12px; }
+.recent-notes__controls button { border:1px solid var(--line); border-radius:50%; min-width:42px; min-height:42px; padding:8px 12px; background:var(--bg-2); color:var(--ink-2); font-size:12px; cursor:pointer; transition:color .2s,border-color .2s; }
+.recent-notes__controls button[aria-pressed] { border-radius:24px; padding-inline:18px; font-size:11px; }
+.recent-notes__controls button:hover { color:var(--ink); border-color:var(--recent-accent); }
 .recent-notes__controls button:disabled { opacity:.3; cursor:default; }
-.recent-notes__count { margin-right:12px; font:17px var(--font-mono); }
-.recent-notes__count > span { font-size:12px; opacity:.45; }
-.recent-notes__hint { text-align:center; font-size:10px; color:#8b7681; margin:14px 0 0; }
+.recent-notes__count { margin-right:18px; font:17px var(--font-mono); }
+.recent-notes__count > span { font-size:11px; color:var(--ink-3); }
+.recent-notes__hint { text-align:center; font-size:10px; color:var(--ink-3); margin:16px 0 0; letter-spacing:.03em; }
 .recent-notes :is(a,button):focus-visible { outline:2px solid var(--recent-accent); outline-offset:5px; }
 @media(max-width:760px) {
-  .recent-notes { grid-template-columns:1fr; padding:30px 24px; gap:8px; min-height:0; }
-  .recent-notes__lead { margin-bottom:16px; font-size:14px; }
+  .recent-notes { grid-template-columns:1fr; padding:36px 24px 26px; gap:0; min-height:0; }
+  .recent-notes h1 { margin-top:16px; }
+  .recent-notes__lead { margin-bottom:22px; font-size:14px; }
   .recent-notes__lead br { display:none; }
-  .recent-notes__detail { padding:16px 0; }
-  .recent-notes__stack { height:360px; }
-  .recent-notes__showcase { grid-row:2; }
+  .recent-notes__detail { padding:20px 0 8px; min-height:0; }
+  .recent-notes__stack { height:clamp(265px,82vw,350px); }
+  .recent-notes__stack .card-swap--ready { min-height:0; }
+  .recent-notes__controls { margin-top:0; }
 }
+@media(prefers-reduced-motion:reduce) { .recent-notes__controls button { transition:none; } }
