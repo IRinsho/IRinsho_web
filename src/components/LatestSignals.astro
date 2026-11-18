@@ -18,9 +18,9 @@
  *    所以这一段不是「外来的皮」，是本站纸面主题在首页的延伸。
  * ======================================================= */
 
-import { notes, coverOf } from '../lib/notes.js';
+import { notes } from '../lib/notes.js';
 import { asset } from '../lib/url.js';
-import { pad2, fmtSlash, hueFor } from '../lib/format.js';
+import { pad2, fmtSlash } from '../lib/format.js';
 
 /* 取最近三篇。
    ⚠ 这里**不能**直接用 lib/notes.js 导出的 notes —— 它为了列表页的观感
@@ -60,8 +60,8 @@ const total = pad2(notes.length);
 
   <div class="paper-inner">
     <header class="paper-head">
-      <p class="paper-eyebrow">RECENT TRANSMISSIONS / {total}</p>
-      <h2 class="paper-title" id="latestSignalsTitle">最近信号<i>.</i></h2>
+      <p class="paper-eyebrow">RECENT NOTES / {total}</p>
+      <h2 class="paper-title" id="latestSignalsTitle">最近笔记<i>.</i></h2>
       <a class="paper-more" href={asset('notes/')}>
         <span>查看全部</span><b aria-hidden="true">↗</b>
       </a>
@@ -76,24 +76,6 @@ const total = pad2(notes.length);
             style={`--i:${i}`}
             data-fam={i}
           >
-            {/* SYNAPSE：卡顶抬起的那条「标签页」，写分类名（参考站的品牌位）。
-                KISARA 下 display:none，分类仍然由下面的 .paper-cat 承担。 */}
-            <span class="paper-tab">
-              <i aria-hidden="true"></i>{n.category || '未分类'}
-            </span>
-
-            <figure class="paper-cover">
-              {n.cover ? (
-                <img src={asset(coverOf(n.cover))} alt="" loading="lazy" decoding="async" />
-              ) : (
-                /* 没封面就用类目色相生成一张「印刷底」，和列表页同一套算法 */
-                <span class="paper-cover-gen" style={`--h:${hueFor(n.category || n.title)}`}>
-                  <b>{pad2(i + 1)}</b>
-                </span>
-              )}
-            </figure>
-
-            {/* 文字统一收在右列：封面独占左列，其余内容在右列里自然堆叠 */}
             <div class="paper-body">
               <p class="paper-meta">
                 <span class="paper-cat">{n.category || '未分类'}</span>
@@ -106,12 +88,10 @@ const total = pad2(notes.length);
               {excerptOf(n) && <p class="paper-excerpt">{excerptOf(n)}</p>}
 
               <span class="paper-read">
-                READ SIGNAL <i aria-hidden="true">↗</i>
+                阅读笔记 <i aria-hidden="true">↗</i>
               </span>
             </div>
 
-            {/* 三颗点：位置即第几张（参考站卡底那一排） */}
-            <span class="paper-dots" aria-hidden="true"><i></i><i></i><i></i></span>
           </a>
         ))}
       </div>
@@ -122,3 +102,16 @@ const total = pad2(notes.length);
     )}
   </div>
 </section>
+
+<style is:global>
+.archive-home .paper-band { background:var(--archive-paper); color:var(--archive-ink); margin:0; padding:72px 30px; border-radius:0; transform:none; opacity:1; }
+.archive-home .paper-inner { max-width:1200px; margin:auto; }
+.archive-home .paper-shelf { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; }
+.archive-home .paper-card { display:block; padding:26px 0; min-height:0; border:0; border-top:1px solid #38273540; border-radius:0; background:none; box-shadow:none; transform:none; opacity:1; color:var(--archive-ink); }
+.archive-home .paper-card::before, .archive-home .paper-card::after { display:none; }
+.archive-home .paper-body { padding:0; }
+.archive-home .paper-card-title { font-size:22px; line-height:1.5; color:var(--archive-ink); }
+.archive-home .paper-excerpt { color:var(--archive-ink); opacity:.75; }
+.archive-home .paper-read { margin-top:24px; }
+@media(max-width:760px) { .archive-home .paper-band { padding:48px 24px; } .archive-home .paper-shelf { grid-template-columns:1fr; gap:8px; } }
+</style>
