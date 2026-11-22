@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "c语言学习/string.md",
+                "file": "未命名.md",
                 "mode": "preview",
                 "source": true,
                 "backlinks": true,
@@ -28,7 +28,7 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "string"
+              "title": "未命名"
             }
           }
         ]
@@ -184,7 +184,7 @@
             "state": {
               "type": "file-properties",
               "state": {
-                "file": "c语言学习/string.md"
+                "file": "未命名.md"
               },
               "icon": "lucide-info",
               "title": "笔记属性"
@@ -195,7 +195,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 388.833251953125
+    "width": 388.1666259765625
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -212,6 +212,11 @@
   },
   "active": "82ec2bc844b87f93",
   "lastOpenFiles": [
+    "c语言学习/循环右移问题.md",
+    "未命名.md",
+    "c语言学习/插入 数字.md",
+    "c语言学习/strxxx.md",
+    "c语言学习/练习.md",
     "c语言学习/c语言练习总结.md",
     "c语言学习/一元二次方程求解.md",
     "c语言学习/特殊换行代码.md",
@@ -224,7 +229,6 @@
     "c语言学习/求最大公约数以及最小公倍数.md",
     "c语言学习/判断素数.md",
     "c语言学习/冒泡排顺序.md",
-    "c语言学习/练习.md",
     "c语言学习/今年还有多少天.md",
     "c语言学习/将所有字符按照字典顺序排列.md",
     "c语言学习/给定一个日期，输出这个日期是该年的第几天。.md",
@@ -232,16 +236,12 @@
     "c语言学习/二维数组.md",
     "c语言学习/读入所有字符串，并删掉末尾换行符.md",
     "C语言指针入门练习题.md",
-    "c语言学习/string.md",
     "AI实现AE输入法自动切换.md",
     "Maya.md",
-    "_模板.md",
     "attachments/p1.png",
     "attachments/p2.png",
     "attachments/p3.png",
-    "c语言学习/如何实现把每一位上的数独立输出出来（for循环）既 C语言中手动遍历字符串的经典写法/如何实现把每一位上的数独立输出出来（for循环）既 C 语言中手动遍历字符串的经典写法.md",
     "c语言学习/如何实现把每一位上的数独立输出出来（for循环）既 C语言中手动遍历字符串的经典写法/Pasted image 20260922164034.png",
-    "_怎么用.md",
     "c语言学习/代码截图/Pasted image 20260922172233.png",
     "c语言学习/代码截图/Pasted image 20260922171616.png",
     "c语言学习/代码截图/Pasted image 20260922171131.png",

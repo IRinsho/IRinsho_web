@@ -1,126 +1,226 @@
 ---
-import Base from '../layouts/Base.astro';
-import config from '../data/config.js';
-import { photos } from '../lib/photos.js';
-import { asset } from '../lib/url.js';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import Base from '../layouts/Base.astro';
 import GridMotion from '../components/GridMotion.astro';
-import HomeJourney from '../components/HomeJourney.astro';
+import config from '../data/config.js';
+import videos from '../data/videos.js';
+import { photos } from '../lib/photos.js';
+import { recentNotes } from '../lib/recent-notes.js';
+import { asset } from '../lib/url.js';
 
-// Only use photographs already present in the owner's local library.
-const artwork = [...new Set(photos.map(photo => photo.src).filter(src =>
-  typeof src === 'string' && !/^(?:[a-z]+:)?\/\//i.test(src) &&
-  existsSync(join(process.cwd(), 'public', src.replace(/^\/+/, '')))
-))].slice(0, 12);
-const entries = [
-  { no: '01', title: '相册', en: 'PHOTOGRAPHS', description: '把日常装进画面', href: 'photos/' },
-  { no: '02', title: '影像', en: 'MOVING IMAGES', description: '让片刻再停留一会', href: 'videos/' },
-  { no: '03', title: '我的', en: 'ABOUT ME', description: '关于这个空间与我', href: 'me/' },
-];
+const hasLocalImage = (src) => typeof src === 'string' && !!src &&
+  !/^(?:[a-z]+:)?\/\//i.test(src) && existsSync(join(process.cwd(), 'public', src.replace(/^\/+/, '')));
+const availablePhotos = photos.filter(photo => hasLocalImage(photo.src));
+const cover = availablePhotos.find(photo => photo.file === config.homeCover) || availablePhotos[0];
+const companionPhotos = availablePhotos.filter(photo => photo.src !== cover?.src);
+const galleryPreview = companionPhotos[0] || cover;
+const videoPreview = videos.filter(video => hasLocalImage(video.poster))
+  .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))[0];
+const [latest, ...otherNotes] = recentNotes(3);
 ---
-<Base title={`${config.name} · 个人档案`} description={config.homeMotto} isHome={true}>
+<Base title={`${config.name} · 个人档案`} description={config.homeMotto} image={cover?.src} isHome={true}>
   <div class="archive-home">
-    <section class="archive-hero" aria-labelledby="archive-title">
+    <section class:list={['archive-hero', { 'archive-hero--text': !cover }]} aria-labelledby="archive-title">
       <div class="archive-intro">
-        <p class="archive-eyebrow"><span aria-hidden="true"></span> A PERSONAL ARCHIVE</p>
         <h1 id="archive-title">{config.homeTitle || config.name}<span aria-hidden="true">.</span></h1>
-        <p class="archive-motto">{config.homeMotto}</p>
-        <p class="archive-description">把日常拍成照片，把学到的东西写成笔记。</p>
+        <p>把日常拍成照片，把学到的东西写成笔记。</p>
         <div class="archive-actions">
-          <a class="archive-primary" href={asset('recent/')} data-journey-link>翻开最近笔记 <span aria-hidden="true">↗</span></a>
-          <a class="archive-secondary" href={asset('photos/')}>随便看看 <span aria-hidden="true">→</span></a>
+          <a class="archive-primary" href="#latest-updates">看最近更新 <span aria-hidden="true">↓</span></a>
+          <a class="archive-link" href={asset('photos/')}>去相册 <span aria-hidden="true">↗</span></a>
         </div>
-        <p class="archive-footnote"><span aria-hidden="true">01 —</span> 记录没有终点，喜欢的都可以留下。</p>
       </div>
-      <div class="archive-visual">
-        <div class="archive-visual-heading" aria-hidden="true"><span>日常的切片</span><span>SELECTED FRAGMENTS / {String(artwork.length).padStart(2, '0')}</span></div>
-        <GridMotion images={artwork.map(asset)} />
-        <p class="archive-visual-caption" aria-hidden="true"><span>那些值得留住的瞬间</span><span>COLLECTING MOMENTS ↗</span></p>
-      </div>
+      {cover && (
+        <div class:list={['archive-visual', { 'archive-visual--solo': companionPhotos.length === 0 }]}>
+          <figure class="archive-cover">
+            <div class="archive-cover-frame">
+              <img src={asset(cover.src)} alt={cover.desc || cover.title} width={cover.w || undefined} height={cover.h || undefined}
+                fetchpriority="high" decoding="async" style={{ objectPosition: config.homeCoverPosition }} />
+            </div>
+            <figcaption>{cover.title}<span>{cover.album}</span></figcaption>
+          </figure>
+          {companionPhotos.length > 0 && (
+            <div class="archive-companions"><GridMotion images={companionPhotos.slice(0, 4).map(photo => asset(photo.src))} /></div>
+          )}
+        </div>
+      )}
     </section>
-    <nav class="archive-directory" aria-label="探索个人档案">
-      {entries.map(entry => <a class="archive-entry" href={asset(entry.href)}>
-        <span class="archive-entry-no" aria-hidden="true">{entry.no}</span>
-        <span class="archive-entry-copy"><span class="archive-entry-title">{entry.title}<small>{entry.en}</small></span><span class="archive-entry-description">{entry.description}</span></span>
-        <span class="archive-entry-arrow" aria-hidden="true">↗</span>
-      </a>)}
-    </nav>
-    <HomeJourney step={1} next={{ href: asset('recent/'), label: '最近笔记' }} />
+
+    <section class="archive-updates" aria-labelledby="latest-updates">
+      <header class="archive-section-head">
+        <h2 id="latest-updates" tabindex="-1">最近写下的</h2>
+        <a class="archive-link" href={asset('notes/')}>全部笔记 <span aria-hidden="true">↗</span></a>
+      </header>
+      {latest ? (
+        <div class:list={['archive-notes', { 'archive-notes--solo': otherNotes.length === 0 }]}>
+          <article>
+            <a class="archive-feature" href={latest.href}>
+              <div class="archive-note-image"><img src={latest.image} alt="" loading="lazy" decoding="async" /></div>
+              <div class="archive-note-copy">
+                <p class="archive-meta">{latest.category}{latest.date && <time datetime={latest.date}>{latest.dateLabel}</time>}</p>
+                <h3>{latest.title}</h3>
+                {latest.summary && <p class="archive-summary">{latest.summary}</p>}
+              </div>
+              <span class="archive-arrow" aria-hidden="true">↗</span>
+            </a>
+          </article>
+          {otherNotes.length > 0 && (
+            <ul class="archive-note-list">
+              {otherNotes.map(note => <li>
+                <a href={note.href}>
+                  {note.date && <time class="archive-meta" datetime={note.date}>{note.dateLabel}</time>}
+                  <span>{note.title}</span>
+                  <span class="archive-arrow" aria-hidden="true">↗</span>
+                </a>
+              </li>)}
+            </ul>
+          )}
+        </div>
+      ) : <p class="archive-summary">还没有公开笔记。</p>}
+      <a class="archive-link archive-recent-link" href={asset('recent/')}>翻阅最近笔记 <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <div class="archive-media">
+      <a class="archive-media-entry" href={asset('photos/')}>
+        <div class="archive-media-image">
+          {galleryPreview && <img src={asset(galleryPreview.src)} alt="" loading="lazy" decoding="async" />}
+        </div>
+        <div class="archive-media-caption">
+          <h2>相册</h2>
+          {galleryPreview && <span>{galleryPreview.title}</span>}
+          <span class="archive-arrow" aria-hidden="true">↗</span>
+        </div>
+      </a>
+      <a class="archive-media-entry" href={asset('videos/')}>
+        <div class="archive-media-image">
+          {videoPreview && <img src={asset(videoPreview.poster)} alt="" loading="lazy" decoding="async" />}
+        </div>
+        <div class="archive-media-caption">
+          <h2>影像</h2>
+          {videoPreview && <span>{videoPreview.title}{videoPreview.duration && ` · ${videoPreview.duration}`}</span>}
+          <span class="archive-arrow" aria-hidden="true">↗</span>
+        </div>
+      </a>
+    </div>
+
+    <aside class="archive-about" aria-label="关于我">
+      <p>{config.me?.bio}</p>
+      <a class="archive-link" href={asset('me/')}>关于我 <span aria-hidden="true">↗</span></a>
+    </aside>
   </div>
 </Base>
 
-<style is:global>
-  #main:has(> .archive-home) { max-width:none; margin:0; padding:0; }
-  .archive-home { --archive-gutter:clamp(28px,5vw,76px); color:var(--ink); background:var(--bg); overflow:hidden; }
-  .archive-home a { color:inherit; text-decoration:none; }
-  .archive-home :is(a,button):focus-visible { outline:2px solid var(--rose-2); outline-offset:5px; }
-  .archive-hero { display:grid; grid-template-columns:minmax(0,.83fr) minmax(0,1.17fr); align-items:center; width:min(1440px,100%); margin:0 auto; min-height:0; padding:clamp(24px,4vh,48px) var(--archive-gutter) 24px; }
-  .archive-intro { padding:16px 0; position:relative; z-index:1; }
-  .archive-eyebrow { display:flex; align-items:center; gap:12px; margin:0 0 32px; font:10px/1.8 var(--font-mono); letter-spacing:.16em; color:var(--ink-2); }
-  .archive-eyebrow > span { width:6px; height:6px; border-radius:50%; background:var(--rose-2); box-shadow:0 0 18px var(--rose-dim); }
-  .archive-intro h1 { font:500 clamp(64px,7.2vw,104px)/1.08 var(--font-serif); letter-spacing:-.065em; margin:0 0 26px; overflow-wrap:anywhere; }
-  .archive-intro h1 > span { color:var(--rose-2); }
-  .archive-motto { font:400 clamp(22px,2.25vw,30px)/1.65 var(--font-serif); max-width:12em; margin:0; letter-spacing:.035em; text-wrap:balance; }
-  .archive-description { margin:20px 0 0; font-size:13px; line-height:1.95; color:var(--ink-2); letter-spacing:.045em; }
-  .archive-actions { display:flex; align-items:center; gap:24px; flex-wrap:wrap; margin-top:32px; font-size:12px; }
-  .archive-actions a { display:inline-flex; align-items:center; justify-content:space-between; gap:24px; min-height:46px; transition:background .2s ease,color .2s ease,border-color .2s ease; }
-  .archive-actions .archive-primary { background:var(--rose-2); color:var(--bg); padding:12px 20px; border:1px solid var(--rose-2); border-radius:var(--radius-sm); font-weight:600; }
-  .archive-secondary { border-bottom:1px solid var(--line); }
-  .archive-footnote { display:flex; align-items:center; gap:12px; margin:44px 0 0; color:var(--ink-2); font-size:10px; letter-spacing:.05em; }
-  .archive-footnote > span { font-family:var(--font-mono); color:var(--rose-2); }
-  .archive-visual { position:relative; min-width:0; height:clamp(420px,calc(100svh - var(--nav-h) - 158px),570px); }
-  .archive-visual-heading,.archive-visual-caption { position:absolute; z-index:1; right:8px; left:28px; display:flex; justify-content:space-between; gap:16px; color:var(--ink-2); font:9px/1.7 var(--font-mono); letter-spacing:.09em; pointer-events:none; }
-  .archive-visual-heading { top:0; }
-  .archive-visual-heading > span:first-child { color:var(--rose-2); font-family:var(--font-sans); font-size:11px; letter-spacing:.2em; }
-  .archive-visual-caption { bottom:0; margin:0; }
-  .archive-directory { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:min(calc(1440px - 2 * var(--archive-gutter)),calc(100% - 2 * var(--archive-gutter))); margin:0 auto; border-block:1px solid var(--line); background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 26%,var(--bg)),var(--bg)); }
-  .archive-entry { display:flex; align-items:center; gap:20px; margin:22px 0; padding:4px 28px; min-height:62px; }
-
-  .archive-entry + .archive-entry { border-left:1px solid var(--line); }
-  .archive-entry-no { align-self:flex-start; padding-top:5px; color:var(--rose-2); font:10px/1.8 var(--font-mono); }
-  .archive-entry-copy { flex:1; min-width:0; }
-  .archive-entry-title { display:flex; align-items:baseline; gap:14px; font:500 20px/1.6 var(--font-serif); }
-  .archive-entry-title small { color:var(--ink-2); font:8px/1.6 var(--font-mono); letter-spacing:.1em; }
-  .archive-entry-description { display:block; margin-top:5px; color:var(--ink-2); font-size:11px; letter-spacing:.04em; }
-  .archive-entry-arrow { color:var(--ink-2); transition:transform .2s ease,color .2s ease; }
-  .archive-home .home-journey { max-width:1440px; padding:10px var(--archive-gutter) 24px; }
-  .archive-home .home-journey__links { border-top:0; padding-top:8px; }
-  @media(hover:hover) {
-    .archive-actions .archive-primary:hover { background:var(--ink); border-color:var(--ink); }
-    .archive-secondary:hover { color:var(--rose-2); border-color:var(--rose-2); }
-    .archive-entry:hover .archive-entry-title { color:var(--rose-2); }
-    .archive-entry:hover .archive-entry-arrow { color:var(--rose-2); transform:translate(3px,-3px); }
+<style>
+  :global(#main):has(> .archive-home) { max-width: none; margin: 0; padding: 0; }
+  .archive-home {
+    --archive-gutter: clamp(24px, 5vw, 76px);
+    --archive-divider: 1px solid var(--line);
+    width: min(100%, 1440px);
+    margin-inline: auto;
+    padding-inline: var(--archive-gutter);
+    color: var(--ink);
   }
-  @media(max-width:1000px) {
-    .archive-hero { grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); }
-    .archive-intro h1 { font-size:clamp(58px,8vw,80px); }
-    .archive-visual-heading,.archive-visual-caption { left:18px; right:8px; }
-    .archive-visual-heading > span:last-child,.archive-visual-caption > span:last-child { display:none; }
-    .archive-entry { gap:14px; padding-inline:20px; }
-    .archive-entry-title { gap:8px; flex-wrap:wrap; }
-    .archive-entry-title small { font-size:7px; }
+  .archive-home a { color: inherit; text-decoration: none; }
+  .archive-home a:focus-visible { outline: 2px solid var(--rose-2); outline-offset: 4px; }
+  .archive-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+    gap: clamp(24px, 4vw, 60px);
+    min-height: clamp(480px, 73svh, 720px);
+    padding-block: clamp(36px, 7vh, 84px);
   }
-  @media(max-width:760px) {
-    .archive-home { --archive-gutter:24px; }
-    .archive-hero { grid-template-columns:1fr; padding:0 0 16px; }
-    .archive-intro { padding:28px var(--archive-gutter) 0; }
-    .archive-eyebrow { margin-bottom:24px; }
-    .archive-intro h1 { font-size:clamp(54px,14vw,80px); margin-bottom:10px; }
-    .archive-motto { font-size:24px; max-width:15em; }
-    .archive-description { margin-top:16px; }
-    .archive-actions { margin-top:24px; gap:22px; }
-    .archive-footnote { margin-top:18px; font-size:9px; }
-    .archive-visual { height:clamp(250px,75vw,340px); margin-top:24px; }
-    .archive-visual-heading { left:24px; right:24px; }
-    .archive-visual-heading > span:last-child { display:block; font-size:8px; }
-    .archive-visual-caption { left:24px; bottom:8px; }
-    .archive-entry { display:block; position:relative; margin:18px 0; padding:0 14px; min-height:80px; }
-    .archive-entry-no { display:block; margin-bottom:8px; padding:0; font-size:9px; }
-    .archive-entry-title { display:block; font-size:20px; }
-    .archive-entry-title small { display:block; font-size:7px; margin-top:4px; letter-spacing:.02em; }
-    .archive-entry-description { display:none; }
-    .archive-entry-arrow { position:absolute; top:0; right:14px; font-size:13px; }
+  .archive-hero--text { grid-template-columns: 1fr; min-height: auto; }
+  .archive-intro h1 {
+    margin: 0;
+    font: 500 clamp(54px, 7.6vw, 112px)/1.05 var(--font-serif);
+    letter-spacing: -.065em;
+    overflow-wrap: anywhere;
   }
-  @media(prefers-reduced-motion:reduce) { .archive-home a,.archive-entry-arrow { transition:none; } }
+  .archive-intro h1 span { color: var(--rose-2); }
+  .archive-intro p {
+    max-inline-size: 17em;
+    margin-block: 22px 0;
+    color: var(--ink-2);
+    font: 400 clamp(17px, 2vw, 24px)/1.75 var(--font-serif);
+    text-wrap: balance;
+  }
+  .archive-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 26px; }
+  .archive-actions .archive-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 46px;
+    border: 1px solid var(--rose-2);
+    border-radius: var(--radius-sm);
+    padding: 8px 16px;
+    background: var(--rose-2);
+    color: var(--bg);
+    font-weight: 650;
+  }
+  .archive-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; width: fit-content; font-size: 13px; }
+  .archive-link span, .archive-arrow { color: var(--rose-2); }
+  .archive-visual { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 1fr); align-items: stretch; gap: 14px; }
+  .archive-visual--solo { grid-template-columns: minmax(0, 1fr); }
+  .archive-cover { align-self: center; margin: 0; min-width: 0; }
+  .archive-cover-frame { aspect-ratio: 4 / 3; overflow: hidden; background: var(--panel); }
+  .archive-cover-frame img, .archive-note-image img, .archive-media-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .archive-cover figcaption { display: flex; justify-content: space-between; gap: 12px; padding-top: 10px; color: var(--ink-2); font-size: 12px; }
+  .archive-companions { min-width: 0; min-height: 0; }
+  .archive-companions :global(.archive-motion-pause) { right: 4px; bottom: 34px; white-space: nowrap; }
+  .archive-updates { border-block: var(--archive-divider); padding-block: 24px 18px; }
+  .archive-section-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 18px; }
+  .archive-section-head h2, .archive-media-caption h2 { margin: 0; font: 500 clamp(22px, 3vw, 36px)/1.2 var(--font-serif); }
+  #latest-updates { scroll-margin-top: calc(var(--nav-h, 64px) + 20px); }
+  .archive-notes { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(16px, 4vw, 54px); align-items: start; }
+  .archive-notes--solo { grid-template-columns: minmax(0, 1fr); }
+  .archive-feature { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto; align-items: center; gap: clamp(10px, 2vw, 24px); }
+  .archive-note-image { aspect-ratio: 4 / 3; overflow: hidden; background: var(--panel); }
+  .archive-note-copy h3 { margin: 6px 0; font: 600 clamp(17px, 2vw, 25px)/1.4 var(--font-serif); overflow-wrap: anywhere; }
+  .archive-meta { display: flex; gap: 6px 12px; flex-wrap: wrap; margin: 0; color: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .archive-summary { margin: 8px 0 0; color: var(--ink-2); font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
+  .archive-note-copy .archive-summary { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .archive-note-list { margin: 0; padding: 0; list-style: none; }
+  .archive-note-list li { border-bottom: var(--archive-divider); }
+  .archive-note-list a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; min-height: 58px; padding: 8px 0; overflow-wrap: anywhere; }
+  .archive-note-list time { grid-column: 1 / -1; }
+  .archive-recent-link { margin-top: 6px; color: var(--ink-2); }
+  .archive-media { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 4vw, 54px); margin-block: clamp(32px, 6vw, 80px); }
+  .archive-media-image { aspect-ratio: 16 / 8; background: var(--panel); overflow: hidden; }
+  .archive-media-caption { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 12px; min-height: 44px; padding-block: 12px; border-bottom: var(--archive-divider); }
+  .archive-media-caption h2 { font-size: clamp(20px, 2.4vw, 28px); }
+  .archive-media-caption > span:not(.archive-arrow) { color: var(--ink-2); font-size: 13px; overflow-wrap: anywhere; }
+  .archive-media-caption .archive-arrow { grid-column: 3; }
+  .archive-about { display: flex; justify-content: space-between; align-items: center; gap: 12px 28px; padding-block: 2px clamp(28px, 5vw, 60px); }
+  .archive-about p { margin: 0; max-width: 36em; color: var(--ink-2); font-size: 14px; line-height: 1.8; }
+  .archive-about .archive-link { flex-shrink: 0; }
+  @media (hover: hover) {
+    .archive-actions .archive-primary:hover { background: var(--ink); border-color: var(--ink); }
+    .archive-link:hover, .archive-feature:hover h3, .archive-note-list a:hover, .archive-media-entry:hover h2 { color: var(--rose-2); }
+  }
+  @media (max-width: 760px) {
+    .archive-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: 36px 30px; }
+    .archive-intro h1 { font-size: clamp(52px, 13vw, 80px); }
+    .archive-intro p { margin-top: 12px; }
+    .archive-actions { margin-top: 18px; }
+    .archive-visual { gap: 8px; }
+    .archive-cover-frame { aspect-ratio: 16 / 11; }
+    .archive-notes, .archive-media { grid-template-columns: minmax(0, 1fr); }
+    .archive-feature { grid-template-columns: minmax(0, 1fr) auto; }
+    .archive-note-image { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+    .archive-about { align-items: start; flex-direction: column; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .archive-section-head {
+        animation: archive-section-in linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 100%;
+      }
+    }
+  }
+  @keyframes archive-section-in {
+    from { opacity: .8; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
 </style>

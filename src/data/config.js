@@ -25,6 +25,8 @@ export default {
   /* ---------- 首页抬头 ---------- */
   homeTitle: 'IRinsho',
   homeMotto: '把想法写下来，把喜欢的留下来。',
+  homeCover: '126475690_p0.webp', // img/ 内的相对路径，标题和尺寸来自相册
+  homeCoverPosition: 'center',   // 可按需要指定裁切焦点，例如 '50% 35%'
 
   /* ---------- 首页底部的章节条 ---------- */
   chapters: [
