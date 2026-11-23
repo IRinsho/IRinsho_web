@@ -5,10 +5,47 @@
  *  想改分类 → 放进 blog/ 下不同的子文件夹，或写 category: 字段
  *  想改内容 → 改 blog/ 里对应的 .md 文件，然后运行 npm run sync
  *
- *  生成时间：2026/11/18 16:24:02
- *  共 21 篇（另有 3 篇标了 draft 未发布）
+ *  生成时间：2026/11/23 17:22:44
+ *  共 22 篇（另有 5 篇标了 draft 未发布）
  * ======================================================= */
 export default [
+  {
+    id: "求最大公约数以及最小公倍数",
+    title: "求最大公约数以及最小公倍数",
+    category: "c语言学习",
+    tags: ["C语言"],
+    date: "2026-11-23",
+    summary: "求最大公约数以及最小公倍数",
+    content: "# 整体代码\n```c\n#include <stdio.h>  \n#include <ctype.h>  \n#include <math.h>  \nint main() {  \n  int m,n;  \n  int c;  \n  \n  scanf(\"%d%d\",&m,&n);  \n  int a=m;  \n  int b=n;  \n  \n  /*辗转相除法 (欧几里得算法)  \n  首先将两个数进行模运算，即a%b  \n  ① 当a能被b整除时即 a%b == θ，直接返回 b，b就是最大公约数。  \n  例如，a=12，b=6，a%b=0，b=6就是这两个数的最大公约数。  \n  ② 当a不能被b整除时 a%b != 0，则进行辗转相除。  \n  用第三个变量来接收 a%b，即 c = a%b，用 a 来接收 b的值，用 b 来接收 c 的值。③ 重复上述①和②*/  \n  if (m%n==0) {  \n    printf(\"%d\",n);  \n  }  \n  else {  \n    while (m%n!=0) {  \n      c=m%n;  \n      m=n;  \n      n=c;  \n    }  \n    printf(\"%d \",n);  \n  }  \n  \n  /*求两个数的最小公倍数  \n  关于最小公倍数与最大公约数，有这样的定理：最小公倍数×最大公约数=两数的乘积。  \n  即：最小公倍数=两数的乘积÷最大公约数*/  \n  int t;  \n  t=a*b/n;  \n  printf(\"%d\",t);  \n  \n  return 0;  \n}\n```\n\n# 最大共公约数\n## **常用方法**\n- **“辗转相除法”**，又名**欧几里得算法**\n ### 如下\n- 设两数为a和b(a>b)，用a除以b，得a÷b=q……….r，若r=0，则最大公约数为b；若r≠0,则再用          b÷r，得b÷r=q……..r'，若r'=0，则最大公约数为r'，若r'≠0，则继续用r÷r'………..直到能够整            除为止，此时的除数即为最大公约数。\n ### 例如\n- a=99，b=18。a÷b=99÷18=5.………..9不能整除，则继续b÷r=18÷9=2可以整除，则此时的              除数9即为a和b两数的最大公约数。\n ### 代码\n```c\n- int main() {  \n  int m,n;  \n  int c;  \n  \n  scanf(\"%d%d\",&m,&n);  \n  int a=m;  \n  int b=n;  \n  \n  /*辗转相除法 (欧几里得算法)  \n  首先将两个数进行模运算，即a%b  \n  ① 当a能被b整除时即 a%b == θ，直接返回 b，b就是最大公约数。  \n  例如，a=12，b=6，a%b=0，b=6就是这两个数的最大公约数。  \n  ② 当a不能被b整除时 a%b != 0，则进行辗转相除。  \n  用第三个变量来接收 a%b，即 c = a%b，用 a 来接收 b的值，用 b 来接收 c 的值。③ 重复上述①和②*/  \n  if (m%n==0) {  \n    printf(\"%d\",n);  \n  }  \n  else {  \n    while (m%n!=0) {  \n      c=m%n;  \n      m=n;  \n      n=c;  \n    }  \n    printf(\"%d \",n);  \n  }\n\n```\n\n# 最小公倍数\n## 方法\n- 关于最小公倍数与最大公约数，有这样的定理：最小公倍数×最大公约数=两数的乘积。\n- 即：最小公倍数=两数的乘积÷最大公约数\n### 代码\n```c\n/*求两个数的最小公倍数  \n关于最小公倍数与最大公约数，有这样的定理：最小公倍数×最大公约数=两数的乘积。  \n即：最小公倍数=两数的乘积÷最大公约数*/  \nint t;  \nt=a*b/n;  \nprintf(\"%d\",t);\n```"
+  },
+  {
+    id: "输出最大的字符串",
+    title: "输出最大的字符串",
+    category: "c语言学习",
+    tags: [],
+    date: "2026-11-23",
+    summary: "",
+    content: ">输入n个字符串，找到最大的字符串，然后将该字符串中的小写字母换成大写字母\n\n```c\n#include <stdio.h>  \n#include <string.h>  \n#include <ctype.h>  \nint main(void) {  \n    char str[100][100];  \n    int n;  \n    scanf(\"%d\", &n);  \n    getchar();  //读掉末尾的换行‘\\n’\n\t  //去掉fgets读到的‘\\n’\n    for (int i = 0; i < n; i++) {  \n        fgets(str[i], sizeof(str[i]), stdin);  \n        int len = strlen(str[i]);  \n        if (len > 0 && str[i][len - 1] == '\\n') {  \n            str[i][len - 1] = '\\0';  \n        }  \n    }  \n  \n    int len = strlen(str[0]);  \n\t   //字符串之间的比较，大的往后放\n    for (int i = 0; i < len; i++) {  \n        for (int j = 0; j < len-1-i; j++) {  \n            if (strcmp(str[j], str[j+1]) > 0) {  \n                char tmp[100];  \n                strcpy(tmp, str[j]);  \n                strcpy(str[j], str[j+1]);  \n                strcpy(str[j+1], tmp);  \n            }  \n        }  \n    }  \n\t    //把所有小写字符转大写\n    for (int i = 0; i < n; i++) {  \n        for (int j = 0; str[i][j]!='\\0'; j++) {  \n            if (islower(str[i][j])) {  \n                str[i][j] = toupper(str[i][j]);  \n            }  \n        }  \n    }  \n\t    //输出最后也就是最大的那一行字符串\n    for (int i = 0; i < n; i++) {  \n        if (i=n-1) {  \n            printf(\"%s\", str[i]);  \n        }  \n        else {  \n            ;  \n        }  \n    }  \n    return 0;  \n}\n```"
+  },
+  {
+    id: "maya",
+    title: "Maya",
+    category: "未分类",
+    tags: [],
+    date: "2026-11-23",
+    summary: "",
+    content: "### 🛠️ 基础工具与操作\n\n这些是使用频率最高的基础快捷键，建议优先掌握[](https://help.autodesk.com/cloudhelp/2025/CHS/Maya-KeyboardShortcuts/files/GUID-30CACC9D-8FBE-4B85-8A8F-C5ADF32DDD4E.htm)。\n\n| 快捷键          | 功能      |\n| ------------ | ------- |\n| **Q**        | 选择工具    |\n| **W**        | 移动工具    |\n| **E**        | 旋转工具    |\n| **R**        | 缩放工具    |\n| **Ctrl + Z** | 撤销      |\n| **Ctrl + Y** | 重做      |\n| **G**        | 重复上一次操作 |\n| **Ctrl + D** | 复制对象    |\n| **F**        | 框显当前选择  |\n| **A**        | 框显全部    |\n\n### 🎯 选择模式与组件切换\n\n快速在对象和不同的组件（点、线、面）模式间切换，是建模流畅度的关键。\n\n|快捷键|功能|\n|---|---|\n|**F8**|在**对象模式**和**组件模式**间切换|\n|**F9**|进入**顶点**选择模式|\n|**F10**|进入**边**选择模式|\n|**F11**|进入**面**选择模式|\n|**Ctrl + F9/F10/F11**|将当前多边形选择转化为顶点/边/面|\n\n### ⚡ 核心建模操作\n\n这些快捷键直接对应建模命令，能显著加快操作速度。\n\n|快捷键|功能|备注|\n|---|---|---|\n|**Ctrl + E**|**挤出**（Extrude）|选中面或边后使用|\n|**Ctrl + B**|**倒角**（Bevel）|用于边或面|\n|**Ctrl + Shift + R**|**插入循环边**（Insert Edge Loop）|在多边形上添加循环边|\n|**M**|**合并顶点**（Merge Vertex）|在顶点模式下使用|\n|**Shift + 右键**|打开**建模标记菜单**|可快速访问挤出、倒角、合并、插入循环边等常用命令|\n\n### 🖱️ 视图导航与显示\n\n熟练控制视图是3D建模的基础，这些操作主要依靠 `Alt` 键配合鼠标完成。\n\n|操作|功能|\n|---|---|\n|**Alt + 左键拖动**|旋转/翻滚视图|\n|**Alt + 中键拖动**|平移视图|\n|**Alt + 右键拖动**|缩放/推拉视图|\n|**空格键**|切换单视图/四视图模式|\n\n在显示模式方面，**数字键 1-7** 可以快速切换不同的着色和显示质量，例如按 **4** 显示线框，按 **5** 显示着色，按 **6** 显示带纹理的着色。\n\n### 💡 实用技巧\n\n- **重复操作**：完成一次挤出后，使用 **G** 键可以重复该操作，非常适合制作阶梯或重复的结构。\n    \n- **自定义快捷键**：如果某些命令没有默认快捷键，你可以在 **窗口 > 设置/首选项 > 热键编辑器** 中根据自己的习惯进行设置。"
+  },
+  {
+    id: "strxxx",
+    title: "strxxx",
+    category: "c语言学习",
+    tags: ["C语言"],
+    date: "2026-11-21",
+    summary: "strxxx",
+    cover: "media/notes/p3.png",
+    content: "### 一、 求长度\n\n#### 1. `strlen` (String Length)\n\n- **作用**：计算字符串的长度。\n    \n- **关键点**：从起始位置开始数，**遇到 `\\0` 就停止**，返回的数值不包含 `\\0`。\n    \n- **示例**：`char s[] = \"hello\";`，`strlen(s)` 的结果是 `5`。\n    \n\n---\n\n### 二、 复制 (Copy)\n\n#### 2. `strcpy` (String Copy)\n\n- **作用**：把源字符串（包括 `\\0`）完整地复制到目标字符数组中。\n    \n- **危险点**：**极其危险！** 它不检查目标数组够不够大，如果目标数组太小，会导致**缓冲区溢出（Buffer Overflow）**。\n    \n\n#### 3. `strncpy` (String 'n' Copy)\n\n- **作用**：安全版的复制，只复制前 `n` 个字符。\n    \n- **关键点**：如果源字符串长度小于 `n`，它会在后面用 `\\0` 补齐。**但注意**，如果源字符串长度大于等于 `n`，它**不会**在目标末尾自动加 `\\0`，需要你手动加。\n    \n\n---\n\n### 三、 拼接 (Concatenate)\n\n#### 4. `strcat` (String Concatenate)\n\n- **作用**：把源字符串追加到目标字符串的**末尾**（会覆盖目标原本的 `\\0`）。\n    \n- **危险点**：同样不检查目标数组剩余空间，容易溢出。\n    \n\n#### 5. `strncat` (String 'n' Concatenate)\n\n- **作用**：安全版的拼接，最多只把源字符串的前 `n` 个字符拼接到目标末尾。\n    \n- **关键点**：它会自动在拼接后的末尾加上 `\\0`，非常安全。\n    \n\n---\n\n### 四、 比较 (Compare)\n\n#### 6. `strcmp` (String Compare)\n\n- **作用**：按 ASCII 码值，**逐字符**比较两个字符串。\n    \n- **返回值**：\n    \n    - 相等：返回 `0`\n        \n    - 字符串1 > 字符串2：返回 **正数**（大于0）\n        \n    - 字符串1 < 字符串2：返回 **负数**（小于0）\n        \n- **注意**：不能用 `if(str1 == str2)`，因为数组名是地址，比较的是内存地址，必须用 `strcmp`。\n    \n\n#### 7. `strncmp` (String 'n' Compare)\n\n- **作用**：只比较前 `n` 个字符。\n    \n\n---\n\n### 五、 查找 (Search)\n\n#### 8. `strchr` (String Character)\n\n- **作用**：在字符串中**从左往右**查找某个**字符**第一次出现的位置。\n    \n- **返回值**：找到了返回指向该字符的**指针**，找不到返回 `NULL`。\n    \n\n#### 9. `strrchr` (String Reverse Character)\n\n- **作用**：在字符串中**从右往左**（或者叫找最后一次出现）查找某个**字符**。\n    \n- **返回值**：同上，找不到返回 `NULL`。\n    \n\n#### 10. `strstr` (String Substring)\n\n- **作用**：查找**子字符串**（一段连续字符）第一次出现的位置。\n    \n- **返回值**：找到了返回指向子串起始位置的指针，找不到返回 `NULL`。\n    \n\n---\n\n### 六、 切割与报错\n\n#### 11. `strtok` (String Tokenize)\n\n- **作用**：根据指定的**分隔符**，把字符串切成一段一段的（Token）。\n    \n- **注意**：\n    \n    - 它会**直接修改**原字符串（把分隔符变成 `\\0`）。\n        \n    - 第一次调用时传入原字符串，后面继续切分时，**第一个参数要传 `NULL`**。\n        \n\n#### 12. `strerror` (String Error)\n\n- **作用**：根据传入的错误码（通常是全局变量 `errno`），返回一个描述该错误的字符串（英文）。\n    \n- **用途**：调试时非常有用，可以告诉你为什么文件打不开。\n\n---\n```c\n#include <stdio.h>\n#include <string.h>\n\nint main() {\n    char str1[50] = \"Hello\";\n    char str2[50] = \"World\";\n    char str3[50];\n\n    // 1. strlen\n    printf(\"str1 长度: %zu\\n\", strlen(str1)); // 5\n\n    // 2. strcpy / strncpy\n    strcpy(str3, str1);\n    printf(\"复制后 str3: %s\\n\", str3); // Hello\n\n    // 3. strcat\n    strcat(str3, str2);\n    printf(\"拼接后 str3: %s\\n\", str3); // HelloWorld\n\n    // 4. strcmp\n    if (strcmp(str1, str2) == 0) {\n        printf(\"相等\\n\");\n    } else {\n        printf(\"不相等\\n\");\n    }\n\n    // 5. strchr\n    char *p = strchr(str1, 'l'); // 找 'l'\n    if (p != NULL) {\n        printf(\"找到 'l'，位置之后的字符串是: %s\\n\", p); // llo\n    }\n\n    // 6. strstr\n    char *s = strstr(str3, \"World\"); // 找子串\n    if (s != NULL) {\n        printf(\"找到子串，位置之后的字符串是: %s\\n\", s); // World\n    }\n\n    // 7. strtok\n    char sentence[] = \"apple,banana,orange\";\n    char *token = strtok(sentence, \",\"); // 第一次传原字符串\n    while (token != NULL) {\n        printf(\"切分出的词: %s\\n\", token);\n        token = strtok(NULL, \",\");       // 之后传 NULL\n    }\n\n    return 0;\n}\n```\n---\n```c\n/* 去掉 fgets 留下的换行符 */\n    str[strcspn(str, \"\\r\\n\")] = '\\0';\n```"
+  },
   {
     id: "二维数组",
     title: "二维数组",
@@ -38,15 +75,6 @@ export default [
     summary: "",
     cover: "media/notes/p1.png",
     content: "```c\n#include <stdio.h>  \n#include <string.h>  \n#include <ctype.h>  \nint main(void) {  \n    char str[100];  \n    char max;  \n    fgets(str, 100, stdin);  \n    int len = strlen(str);  \n  \n    if (len > 0 && str[len - 1] == '\\n'){  \n        str[len - 1] = '\\0';  \n        len--;  \n    }  \n  \n    for (int i = 0; i<len-1 ; i++) {  \n       for (int j = 0; j<len-1-i; j++) {  \n           if (str[j]>str[j+1]) {  \n               max = str[j];  \n               str[j] = str[j+1];  \n               str[j+1] = max;  \n           }  \n       }  \n    }  \n  \n  \n    printf(\"%s\", str);  \n  \n  \n    return 0;  \n}\n```"
-  },
-  {
-    id: "输出最大的字符串",
-    title: "输出最大的字符串",
-    category: "c语言学习",
-    tags: [],
-    date: "2026-11-07",
-    summary: "",
-    content: ">输入n个字符串，找到最大的字符串，然后将该字符串中的小写字母换成大写字母\n\n```c\n#include <stdio.h>  \n#include <string.h>  \n#include <ctype.h>  \nint main(void) {  \n    char str[100][100];  \n    int n;  \n    scanf(\"%d\", &n);  \n    getchar();  //读掉末尾的换行‘\\n’\n\t  //去掉fgets读到的‘\\n’\n    for (int i = 0; i < n; i++) {  \n        fgets(str[i], sizeof(str[i]), stdin);  \n        int len = strlen(str[i]);  \n        if (len > 0 && str[i][len - 1] == '\\n') {  \n            str[i][len - 1] = '\\0';  \n        }  \n    }  \n  \n    int len = strlen(str[0]);  \n\t   //字符串之间的比较，大的往后放\n    for (int i = 0; i < len; i++) {  \n        for (int j = 0; j < len-1-i; j++) {  \n            if (strcmp(str[j], str[j+1]) > 0) {  \n                char tmp[100];  \n                strcpy(tmp, str[j]);  \n                strcpy(str[j], str[j+1]);  \n                strcpy(str[j+1], tmp);  \n            }  \n        }  \n    }  \n\t    //把所有小写字符转大写\n    for (int i = 0; i < n; i++) {  \n        for (int j = 0; str[i][j]!='\\0'; j++) {  \n            if (islower(str[i][j])) {  \n                str[i][j] = toupper(str[i][j]);  \n            }  \n        }  \n    }  \n\t    //输出最后也就是最大的那一行字符串\n    for (int i = 0; i < n; i++) {  \n        if (i=n-1) {  \n            printf(\"%s\", str[i]);  \n        }  \n        else {  \n            ;  \n        }  \n    }  \n    return 0;  \n}\n```"
   },
   {
     id: "练习",
@@ -117,24 +145,6 @@ export default [
     summary: "",
     cover: "media/notes/p4.jpg",
     content: "# 水仙花数解释\n所谓\"水仙花数\"是指一个**三位数**，其**各位数字立方和等于该数 本身**。例如：153是一个\"水仙花数\"，因为153=1的三次方＋5的三次方＋3的三次方\n# 案例代码\n```c\n#include <stdio.h>  \n#include <math.h>  \nint sx(int a) {  \n    int x ;  \n    int y ;  \n    int z ;  \n    x=a%10;  \n    y=(a/10)%10;  \n    z=(a/100)%10;  \n    int sum;  \n    sum = pow(x,3)+pow(y,3)+pow(z,3);  \n    return sum;  \n}  \n  \nint main(void) {  \n  \n    int t;  \n    scanf(\"%d\",&t);  \n    if (sx(t)==t) {  \n        printf(\"%d\\n\",sx(t));  \n    }  \n    else if (sx(t)!= t) {  \n        printf(\"no\");  \n    }  \n  \n    return 0;  \n  \n}\n```\n\n# 思路\n## 一：先定义一个求解函数\n```c\nint sx(int a) {  \n    int x ;  \n    int y ;  \n    int z ;  \n    x=a%10;  \n    y=(a/10)%10;  \n    z=(a/100)%10;  \n    int sum;  \n    sum = pow(x,3)+pow(y,3)+pow(z,3);  \n    return sum;  \n}  \n```\n$$\n其中\nx=a%10\n（求个位数字）\ny=(a/10)%10\n（求十位数字）\nz=(a/100)%10\n（求百位数字）\n以此类推\n$$\n## 二：调用进行判断\n```c\n\tif (sx(t)==t) {  \n        printf(\"%d\\n\",sx(t));  \n    }  \n    else if (sx(t)!= t) {  \n        printf(\"no\");  \n    }  \n```\n```dataview\nLIST\nFROM #C语言\nSORT date DESC\n```"
-  },
-  {
-    id: "求最大公约数以及最小公倍数",
-    title: "求最大公约数以及最小公倍数",
-    category: "c语言学习",
-    tags: ["C语言"],
-    date: "2026-10-22",
-    summary: "求最大公约数以及最小公倍数",
-    content: "# 整体代码\n```c\n#include <stdio.h>  \n#include <ctype.h>  \n#include <math.h>  \nint main() {  \n  int m,n;  \n  int c;  \n  \n  scanf(\"%d%d\",&m,&n);  \n  int a=m;  \n  int b=n;  \n  \n  /*辗转相除法 (欧几里得算法)  \n  首先将两个数进行模运算，即a%b  \n  ① 当a能被b整除时即 a%b == θ，直接返回 b，b就是最大公约数。  \n  例如，a=12，b=6，a%b=0，b=6就是这两个数的最大公约数。  \n  ② 当a不能被b整除时 a%b != 0，则进行辗转相除。  \n  用第三个变量来接收 a%b，即 c = a%b，用 a 来接收 b的值，用 b 来接收 c 的值。③ 重复上述①和②*/  \n  if (m%n==0) {  \n    printf(\"%d\",n);  \n  }  \n  else {  \n    while (m%n!=0) {  \n      c=m%n;  \n      m=n;  \n      n=c;  \n    }  \n    printf(\"%d \",n);  \n  }  \n  \n  /*求两个数的最小公倍数  \n  关于最小公倍数与最大公约数，有这样的定理：最小公倍数×最大公约数=两数的乘积。  \n  即：最小公倍数=两数的乘积÷最大公约数*/  \n  int t;  \n  t=a*b/n;  \n  printf(\"%d\",t);  \n  \n  return 0;  \n}\n```\n\n# 最大共公约数\n## **常用方法**\n- **“辗转相除法”**，又名**欧几里得算法**\n ### 如下\n- 设两数为a和b(a>b)，用a除以b，得a÷b=q……….r，若r=0，则最大公约数为b；若r≠0,则再用          b÷r，得b÷r=q……..r'，若r'=0，则最大公约数为r'，若r'≠0，则继续用r÷r'………..直到能够整            除为止，此时的除数即为最大公约数。\n ### 例如\n- a=99，b=18。a÷b=99÷18=5.………..9不能整除，则继续b÷r=18÷9=2可以整除，则此时的              除数9即为a和b两数的最大公约数。\n ### 代码\n```c\n- int main() {  \n  int m,n;  \n  int c;  \n  \n  scanf(\"%d%d\",&m,&n);  \n  int a=m;  \n  int b=n;  \n  \n  /*辗转相除法 (欧几里得算法)  \n  首先将两个数进行模运算，即a%b  \n  ① 当a能被b整除时即 a%b == θ，直接返回 b，b就是最大公约数。  \n  例如，a=12，b=6，a%b=0，b=6就是这两个数的最大公约数。  \n  ② 当a不能被b整除时 a%b != 0，则进行辗转相除。  \n  用第三个变量来接收 a%b，即 c = a%b，用 a 来接收 b的值，用 b 来接收 c 的值。③ 重复上述①和②*/  \n  if (m%n==0) {  \n    printf(\"%d\",n);  \n  }  \n  else {  \n    while (m%n!=0) {  \n      c=m%n;  \n      m=n;  \n      n=c;  \n    }  \n    printf(\"%d \",n);  \n  }\n\n```\n\n# 最小公倍数\n## 方法\n- 关于最小公倍数与最大公约数，有这样的定理：最小公倍数×最大公约数=两数的乘积。\n- 即：最小公倍数=两数的乘积÷最大公约数\n### 代码\n```c\n/*求两个数的最小公倍数  \n关于最小公倍数与最大公约数，有这样的定理：最小公倍数×最大公约数=两数的乘积。  \n即：最小公倍数=两数的乘积÷最大公约数*/  \nint t;  \nt=a*b/n;  \nprintf(\"%d\",t);\n```"
-  },
-  {
-    id: "maya",
-    title: "Maya",
-    category: "未分类",
-    tags: [],
-    date: "2026-10-22",
-    summary: "",
-    content: "### 🛠️ 基础工具与操作\n\n这些是使用频率最高的基础快捷键，建议优先掌握[](https://help.autodesk.com/cloudhelp/2025/CHS/Maya-KeyboardShortcuts/files/GUID-30CACC9D-8FBE-4B85-8A8F-C5ADF32DDD4E.htm)。\n\n| 快捷键          | 功能      |\n| ------------ | ------- |\n| **Q**        | 选择工具    |\n| **W**        | 移动工具    |\n| **E**        | 旋转工具    |\n| **R**        | 缩放工具    |\n| **Ctrl + Z** | 撤销      |\n| **Ctrl + Y** | 重做      |\n| **G**        | 重复上一次操作 |\n| **Ctrl + D** | 复制对象    |\n| **F**        | 框显当前选择  |\n| **A**        | 框显全部    |\n\n### 🎯 选择模式与组件切换\n\n快速在对象和不同的组件（点、线、面）模式间切换，是建模流畅度的关键。\n\n|快捷键|功能|\n|---|---|\n|**F8**|在**对象模式**和**组件模式**间切换|\n|**F9**|进入**顶点**选择模式|\n|**F10**|进入**边**选择模式|\n|**F11**|进入**面**选择模式|\n|**Ctrl + F9/F10/F11**|将当前多边形选择转化为顶点/边/面|\n\n### ⚡ 核心建模操作\n\n这些快捷键直接对应建模命令，能显著加快操作速度。\n\n|快捷键|功能|备注|\n|---|---|---|\n|**Ctrl + E**|**挤出**（Extrude）|选中面或边后使用|\n|**Ctrl + B**|**倒角**（Bevel）|用于边或面|\n|**Ctrl + Shift + R**|**插入循环边**（Insert Edge Loop）|在多边形上添加循环边|\n|**M**|**合并顶点**（Merge Vertex）|在顶点模式下使用|\n|**Shift + 右键**|打开**建模标记菜单**|可快速访问挤出、倒角、合并、插入循环边等常用命令|\n\n### 🖱️ 视图导航与显示\n\n熟练控制视图是3D建模的基础，这些操作主要依靠 `Alt` 键配合鼠标完成。\n\n|操作|功能|\n|---|---|\n|**Alt + 左键拖动**|旋转/翻滚视图|\n|**Alt + 中键拖动**|平移视图|\n|**Alt + 右键拖动**|缩放/推拉视图|\n|**空格键**|切换单视图/四视图模式|\n\n在显示模式方面，**数字键 1-7** 可以快速切换不同的着色和显示质量，例如按 **4** 显示线框，按 **5** 显示着色，按 **6** 显示带纹理的着色。\n\n### 💡 实用技巧\n\n- **重复操作**：完成一次挤出后，使用 **G** 键可以重复该操作，非常适合制作阶梯或重复的结构。\n    \n- **自定义快捷键**：如果某些命令没有默认快捷键，你可以在 **窗口 > 设置/首选项 > 热键编辑器** 中根据自己的习惯进行设置。"
   },
   {
     id: "去掉末尾的空格",

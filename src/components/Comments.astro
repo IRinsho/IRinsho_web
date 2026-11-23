@@ -1,0 +1,221 @@
+---
+/* =========================================================
+ *  Comments.astro — 留言与评论区
+ *  ---------------------------------------------------------
+ *  · 配置好 Giscus 参数后自动加载 GitHub Discussions 评论
+ *  · 未配置时渲染友好的「留言板入口」引导面板
+ *  · 监听 irinsho:theme 事件，实时同步 Giscus iframe 主题
+ *  · 兼容 Astro ClientRouter 多次换页
+ * ======================================================= */
+import config from '../data/config.js';
+import { asset } from '../lib/url.js';
+
+interface Props {
+  term?: string;
+  heading?: string;
+  subtitle?: string;
+  id?: string;
+}
+
+const {
+  term = 'general',
+  heading = '留言与交流',
+  subtitle = '欢迎留下你的想法，或者申请友链。',
+  id = 'guestbook',
+} = Astro.props;
+
+const c = (config as any).comments || {};
+const hasGiscus = !!(c.repo && c.repoId && c.categoryId);
+const githubUrl = (() => {
+  // 取 me.links 里的 GitHub 链接作为留言直达入口
+  const links = (config.me?.links || []) as Array<{ label?: string; url?: string }>;
+  const gh = links.find((l) => /github/i.test(l.label || '') || /github\.com/i.test(l.url || ''));
+  return (gh?.url) || (c.fallbackIssueUrl) || '';
+})();
+---
+
+<section class="comments-section" id={id} aria-label={heading}>
+  <div class="comments-head">
+    <h2 class="comments-title">{heading}</h2>
+    {subtitle && <p class="comments-sub">{subtitle}</p>}
+  </div>
+
+  {hasGiscus ? (
+    <!-- Giscus 容器，脚本由客户端挂载 -->
+    <div
+      class="giscus-wrap"
+      data-giscus-host="https://giscus.app"
+      data-repo={c.repo}
+      data-repo-id={c.repoId}
+      data-category={c.category || 'General'}
+      data-category-id={c.categoryId}
+      data-mapping={c.mapping || 'pathname'}
+      data-term={term}
+      data-lang={c.lang || 'zh-CN'}
+      data-reactions-enabled="1"
+      data-emit-metadata="0"
+    >
+      <div class="giscus" id={`giscus-${id}`}></div>
+    </div>
+  ) : (
+    <!-- 未配置 Giscus 时的引导卡片 -->
+    <div class="comments-guide">
+      <div class="comments-guide-icon" aria-hidden="true">💬</div>
+      <div class="comments-guide-body">
+        <p>
+          这里即将开放留言和友链申请。评论系统正在接入中，
+          暂时可以通过 GitHub 留言与我交流。
+        </p>
+        {githubUrl && (
+          <a
+            class="comments-guide-btn"
+            href={githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            在 GitHub 留言 <span aria-hidden="true">↗</span>
+          </a>
+        )}
+        <details class="comments-setup-hint">
+          <summary>站主：如何启用页内评论？</summary>
+          <ol>
+            <li>在 GitHub 仓库开启 Discussions 功能</li>
+            <li>访问 <a href="https://giscus.app/zh-CN" target="_blank" rel="noopener noreferrer">giscus.app</a> 获取 <code>repoId</code> 和 <code>categoryId</code></li>
+            <li>在 <code>src/data/config.js</code> 添加 <code>comments</code> 配置块（provider: 'giscus', repo, repoId, category, categoryId）</li>
+          </ol>
+        </details>
+      </div>
+    </div>
+  )}
+</section>
+
+{hasGiscus && (
+  <script is:inline>
+    (function () {
+      var LOADED_KEY = '__giscusLoaded';
+      function themeFor() {
+        var t = '';
+        try { t = localStorage.getItem('irinsho:theme') || ''; } catch (e) {}
+        if (!t) t = document.documentElement.getAttribute('data-theme') || '';
+        return t === 'synapse' ? 'noborder_dark' : 'dark_dimmed';
+      }
+
+      function mountGiscus(wrap) {
+        if (!wrap || wrap.dataset.giscusMounted) return;
+        wrap.dataset.giscusMounted = '1';
+        var s = document.createElement('script');
+        s.src = 'https://giscus.app/client.js';
+        s.async = true;
+        s.setAttribute('data-repo', wrap.dataset.repo || '');
+        s.setAttribute('data-repo-id', wrap.dataset.repoId || '');
+        s.setAttribute('data-category', wrap.dataset.category || 'General');
+        s.setAttribute('data-category-id', wrap.dataset.categoryId || '');
+        s.setAttribute('data-mapping', wrap.dataset.mapping || 'pathname');
+        s.setAttribute('data-term', wrap.dataset.term || '');
+        s.setAttribute('data-lang', wrap.dataset.lang || 'zh-CN');
+        s.setAttribute('data-reactions-enabled', '1');
+        s.setAttribute('data-emit-metadata', '0');
+        s.setAttribute('data-theme', themeFor());
+        s.setAttribute('crossorigin', 'anonymous');
+        wrap.appendChild(s);
+      }
+
+      function sendTheme(theme) {
+        var iframes = document.querySelectorAll('.giscus-frame');
+        iframes.forEach(function (f) {
+          try {
+            f.contentWindow.postMessage(
+              { giscus: { setConfig: { theme: theme } } },
+              'https://giscus.app'
+            );
+          } catch (e) {}
+        });
+      }
+
+      function boot() {
+        document.querySelectorAll('.giscus-wrap:not([data-giscus-mounted])').forEach(mountGiscus);
+      }
+
+      if (!window[LOADED_KEY]) {
+        window[LOADED_KEY] = true;
+        window.addEventListener('irinsho:theme', function (e) {
+          var t = (e && e.detail && e.detail.theme) || '';
+          sendTheme(t === 'synapse' ? 'noborder_dark' : 'dark_dimmed');
+        });
+      }
+
+      if (document.readyState !== 'loading') boot();
+      else document.addEventListener('DOMContentLoaded', boot, { once: true });
+      document.addEventListener('astro:page-load', boot);
+    })();
+  </script>
+)}
+
+<style>
+  .comments-section {
+    max-width: 760px;
+    margin: clamp(48px, 8vh, 80px) auto 0;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+  }
+  .comments-head { margin-bottom: 28px; }
+  .comments-title {
+    margin: 0 0 8px;
+    font-family: var(--font-serif);
+    font-size: clamp(1.3rem, 2.4vw, 1.8rem);
+    font-weight: 500;
+    letter-spacing: -.03em;
+  }
+  .comments-sub { margin: 0; color: var(--ink-2); font-size: .92rem; line-height: 1.7; }
+  .giscus-wrap { min-height: 120px; }
+
+  /* 引导面板 */
+  .comments-guide {
+    display: flex;
+    gap: 20px;
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--bg-2);
+  }
+  .comments-guide-icon { font-size: 2rem; flex-shrink: 0; }
+  .comments-guide-body { flex: 1; min-width: 0; }
+  .comments-guide-body p { margin: 0 0 16px; color: var(--ink-2); line-height: 1.7; font-size: .93rem; }
+  .comments-guide-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 20px;
+    border: 1px solid var(--rose);
+    border-radius: 999px;
+    color: var(--rose);
+    text-decoration: none;
+    font-size: .84rem;
+    transition: background .2s, color .2s;
+  }
+  .comments-guide-btn:hover { background: var(--rose); color: var(--bg); }
+
+  /* 站主设置提示 */
+  .comments-setup-hint {
+    margin-top: 20px;
+    padding: 14px 18px;
+    border: 1px dashed var(--line);
+    border-radius: 10px;
+    font-size: .8rem;
+    color: var(--ink-3);
+  }
+  .comments-setup-hint summary { cursor: pointer; color: var(--ink-2); font-size: .82rem; }
+  .comments-setup-hint ol { margin: 12px 0 0 18px; line-height: 2; }
+  .comments-setup-hint a { color: var(--rose); }
+  .comments-setup-hint pre {
+    margin-top: 8px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: var(--bg);
+    overflow: auto;
+    font-size: .78rem;
+    line-height: 1.6;
+  }
+  .comments-setup-hint code { font-family: var(--font-mono, monospace); }
+</style>

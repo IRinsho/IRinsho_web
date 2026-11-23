@@ -190,13 +190,13 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#12142a';
   {ogImageUrl && <meta name="twitter:image" content={ogImageUrl}>}
 
   <link rel="icon" href={asset('favicon.svg')}>
+  {/* CSS 现在通过 Astro import 接入 Vite 打包管线，构建产物自动带 hash 文件名。
+      加载顺序与原来保持一致：style → paper → glass → theme */}
   <link rel="stylesheet" href={asset('assets/css/style.css')}>
-  {/* 新增层：首页纸面段落 + 章节导航轨 + 字号/间距 token。
-      必须在 style.css 之后 —— 它用到 style.css :root 里的 --paper-* / --radius。
-      它只定义自己的选择器，不覆盖既有规则，所以加载顺序变了也不会打架。 */}
   <link rel="stylesheet" href={asset('assets/css/paper.css')}>
-  {/* 液态玻璃层：全站效果由 glass.css 顶部那一个 --glass 变量推导 */}
   <link rel="stylesheet" href={asset('assets/css/glass.css')}>
+  {/* RSS 订阅链接 */}
+  <link rel="alternate" type="application/rss+xml" title={`${config.name} · RSS`} href={asset('rss.xml')}>
   {/* 主题层：切换按钮 + SYNAPSE 皮肤。
       ⚠ 必须最后加载 —— 它要压过 glass.css 里那些写死玫红的玻璃层。
       默认主题下它只有顶栏那个切换按钮的样式生效。 */}

@@ -1,0 +1,115 @@
+---
+/* =========================================================
+ *  自定义 404 页面 —— 契合 Kisara / SYNAPSE 双主题
+ * ======================================================= */
+import Base from '../layouts/Base.astro';
+import config from '../data/config.js';
+import { asset } from '../lib/url.js';
+
+const siteName = config.name || 'IRinsho';
+---
+<Base title={`404 · ${siteName}`} description="页面走丢了，但路线还在。">
+  <section class="not-found">
+    <div class="nf-code" aria-hidden="true">404</div>
+    <p class="nf-label">SIGNAL LOST</p>
+    <h1 class="nf-title">这一页走丢了</h1>
+    <p class="nf-desc">你到的地方不在档案里。也许它还没被写下来，也许它搬走了。</p>
+
+    <div class="nf-actions">
+      <a class="nf-btn nf-btn--primary" href={asset('')}>回到首页 <span aria-hidden="true">↗</span></a>
+      <a class="nf-btn" href={asset('notes/')}>浏览笔记 <span aria-hidden="true">↗</span></a>
+      <a class="nf-btn" href={asset('photos/')}>打开相册 <span aria-hidden="true">↗</span></a>
+    </div>
+
+    <p class="nf-hint">或者按 <kbd>Esc</kbd> 返回，用导航栏探索其他路线。</p>
+  </section>
+</Base>
+
+<style>
+  .not-found {
+    min-height: calc(72svh - var(--nav-h, 62px));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: clamp(40px, 8vh, 80px) clamp(20px, 4vw, 48px);
+    color: var(--ink);
+  }
+  .nf-code {
+    font-family: var(--font-serif);
+    font-size: clamp(80px, 18vw, 220px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.06em;
+    color: var(--rose);
+    opacity: .9;
+    text-shadow: 0 0 60px color-mix(in srgb, var(--rose) 25%, transparent);
+  }
+  .nf-label {
+    margin-top: 4px;
+    color: var(--ink-3);
+    font-size: .72rem;
+    letter-spacing: .28em;
+    text-transform: uppercase;
+  }
+  .nf-title {
+    margin: 20px 0 8px;
+    font-family: var(--font-serif);
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 500;
+    letter-spacing: -.03em;
+  }
+  .nf-desc {
+    max-width: 420px;
+    margin: 0 0 36px;
+    color: var(--ink-2);
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+  }
+  .nf-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 22px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: .88rem;
+    transition: border-color .2s, color .2s, background .2s;
+  }
+  .nf-btn:hover {
+    border-color: var(--rose);
+    color: var(--rose);
+  }
+  .nf-btn--primary {
+    background: var(--rose);
+    border-color: var(--rose);
+    color: var(--bg);
+  }
+  .nf-btn--primary:hover {
+    background: color-mix(in srgb, var(--rose) 85%, white);
+    color: var(--bg);
+  }
+  .nf-hint {
+    margin-top: 32px;
+    color: var(--ink-3);
+    font-size: .78rem;
+  }
+  .nf-hint kbd {
+    display: inline-block;
+    padding: 1px 7px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: .72rem;
+    font-family: var(--font-mono, monospace);
+    background: var(--bg-2);
+  }
+</style>

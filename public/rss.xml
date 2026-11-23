@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>IRinsho</title>
+  <link>https://irinsho.top/</link>
+  <description>把想法写下来，把喜欢的留下来。</description>
+  <language>zh-CN</language>
+  <lastBuildDate>Mon, 23 Nov 2026 09:22:44 GMT</lastBuildDate>
+  <atom:link href="https://irinsho.top/rss.xml" rel="self" type="application/rss+xml" />
+  <item>
+    <title>求最大公约数以及最小公倍数</title>
+    <link>https://irinsho.top/notes/%E6%B1%82%E6%9C%80%E5%A4%A7%E5%85%AC%E7%BA%A6%E6%95%B0%E4%BB%A5%E5%8F%8A%E6%9C%80%E5%B0%8F%E5%85%AC%E5%80%8D%E6%95%B0/</link>
+    <guid isPermaLink="true">https://irinsho.top/notes/%E6%B1%82%E6%9C%80%E5%A4%A7%E5%85%AC%E7%BA%A6%E6%95%B0%E4%BB%A5%E5%8F%8A%E6%9C%80%E5%B0%8F%E5%85%AC%E5%80%8D%E6%95%B0/</guid>
+    <pubDate>Mon, 23 Nov 2026 00:00:00 GMT</pubDate>
+    <category>c语言学习</category>
+    <description>求最大公约数以及最小公倍数</description>
+  </item>
+  <item>
+    <title>输出最大的字符串</title>
+    <link>https://irinsho.top/notes/%E8%BE%93%E5%87%BA%E6%9C%80%E5%A4%A7%E7%9A%84%E5%AD%97%E7%AC%A6%E4%B8%B2/</link>
+    <guid isPermaLink="true">https://irinsho.top/notes/%E8%BE%93%E5%87%BA%E6%9C%80%E5%A4%A7%E7%9A%84%E5%AD%97%E7%AC%A6%E4%B8%B2/</guid>
+    <pubDate>Mon, 23 Nov 2026 00:00:00 GMT</pubDate>
+    <category>c语言学习</category>
+    <description>输入n个字符串，找到最大的字符串，然后将该字符串中的小写字母换成大写字母</description>
+  </item>
+  <item>
+    <title>Maya</title>
+    <link>https://irinsho.top/notes/maya/</link>
+    <guid isPermaLink="true">https://irinsho.top/notes/maya/</guid>
+    <pubDate>Mon, 23 Nov 2026 00:00:00 GMT</pubDate>
+    <category>未分类</category>
+    <description>🛠️ 基础工具与操作 这些是使用频率最高的基础快捷键，建议优先掌握[](https://help.autodesk.com/cloudhelp/2025/CHS/MayaKeyboardShortcuts/files/GUID30CACC9D8FBE4B858A8FC5ADF32DDD4E.htm)。 快捷键 功能 Q 选择工具 W 移动工具 E 旋转工具 R 缩放工具 Ctrl + Z 撤销 Ctrl + Y 重做 G 重复上一次操作 Ctrl + D 复制对象 F 框显…</description>
+  </item>
+  <item>
+    <title>strxxx</title>
+    <link>https://irinsho.top/notes/strxxx/</link>
+    <guid isPermaLink="true">https://irinsho.top/notes/strxxx/</guid>
+    <pubDate>Sat, 21 Nov 2026 00:00:00 GMT</pubDate>
+    <category>c语言学习</category>
+    <description>strxxx</description>
+  </item>
+  <item>
+    <title>二维数组</title>
+    <link>https://irinsho.top/notes/%E4%BA%8C%E7%BB%B4%E6%95%B0%E7%BB%84/</link>
+    <guid isPermaLink="true">https://irinsho.top/notes/%E4%BA%8C%E7%BB%B4%E6%95%B0%E7%BB%84/</guid>
+    <pubDate>Sat, 07 Nov 2026 00:00:00 GMT</pubDate>
+    <category>c语言学习</category>
+    <description>求二维数组除了两条对角线之外的所有元素之和 杨辉三角</description>
+  </item>
+  <item>
+    <title>斐波那契数列</title>
+    <link>https://irinsho.top/notes/%E6%96%90%E6%B3%A2%E9%82%A3%E5%A5%91%E6%95%B0%E5%88%97/</link>
+    <guid isPermaLink="true">https://irinsho.top/notes/%E6%96%90%E6%B3%A2%E9%82%A3%E5%A5%91%E6%95%B0%E5%88%97/</guid>
+    <pubDate>Sat, 07 Nov 2026 00:00:00 GMT</pubDate>
+    <category>c语言学习</category>
+    <description></description>
+  </item>
+  <item>
+    <title>将所有字符按照字典顺序排列</title>
+    <link>https://irinsho.top/notes/%E5%B0%86%E6%89%80%E6%9C%89%E5%AD%97%E7%AC%A6%E6%8C%89%E7%85%A7%E5%AD%97%E5%85%B8%E9%A1%BA%E5%BA%8F%E6%8E%92%E5%88%97/</link>
+    <guid isPermaLink="true">https://irinsho.top/notes/%E5%B0%86%E6%89%80%E6%9C%89%E5%AD%97%E7%AC%A6%E6%8C%89%E7%85%A7%E5%AD%97%E5%85%B8%E9%A1%BA%E5%BA%8F%E6%8E%92%E5%88%97/</guid>
+    <pubDate>Sat, 07 Nov 2026 00:00:00 GMT</pubDate>
+    <category>c语言学习</category>
+    <description></description>
+  </item>
+  <item>
+    <title>练习</title>
+    <link>https://irinsho.top/notes/%E7%BB%83%E4%B9%A0/</link>
+    <guid isPermaLink="true">https://irinsho.top/notes/%E7%BB%83%E4%B9%A0/</guid>
+    <pubDate>Wed, 28 Oct 2026 00:00:00 GMT</pubDate>
+    <category>c语言学习</category>
+    <description>商品打折问题 问题：小明到商店买圆珠笔，每只圆珠笔的价格是3元，但近期商店开展打折促销活动，如果购买圆珠笔的数量超过20支，则超过20只的部分价格下调为每支2元。 请编写程序，输入购买圆珠笔的数量，输出小明需要支付的金额（单位：元）。 阶乘和 判断是否为平方数 Description 从键盘输入若干个字符（遇换行符结束），统计其中英文、数字、空格及其它字符的个数 求最长字符串 函数解一元二次方程</description>
+  </item>
+  <item>
+    <title>判断素数</title>
+    <link>https://irinsho.top/notes/%E5%88%A4%E6%96%AD%E7%B4%A0%E6%95%B0/</link>
+    <guid isPermaLink="true">https://irinsho.top/notes/%E5%88%A4%E6%96%AD%E7%B4%A0%E6%95%B0/</guid>
+    <pubDate>Wed, 28 Oct 2026 00:00:00 GMT</pubDate>
+    <category>c语言学习</category>
+    <description>代码 思路拆解 1. int primenumber定义一个整形变量名为：素数 2. int count0定义计数器初始量为0 3. int isprime[100]定义一个名为“是素数”的数组 1. 这是判断是否为素数的循环主要部分 2. 如果是素数（flag 1）那么将素数（primenumber）写入isprime的数组，然后count++进行一次计数。 最后的输出环节 1. printf(&quot;%d\n&quot;, count);输出次数 2. 输出寄存在isprime数组里面的…</description>
+  </item>
+  <item>
+    <title>今年还有多少天</title>
+    <link>https://irinsho.top/notes/%E4%BB%8A%E5%B9%B4%E8%BF%98%E6%9C%89%E5%A4%9A%E5%B0%91%E5%A4%A9/</link>
+    <guid isPermaLink="true">https://irinsho.top/notes/%E4%BB%8A%E5%B9%B4%E8%BF%98%E6%9C%89%E5%A4%9A%E5%B0%91%E5%A4%A9/</guid>
+    <pubDate>Tue, 27 Oct 2026 00:00:00 GMT</pubDate>
+    <category>c语言学习</category>
+    <description>给定一个日期，输出这个日期是该年的第几天。</description>
+  </item>
+  <item>
+    <title>给定一个日期，输出这个日期是该年的第几天。</title>
+    <link>https://irinsho.top/notes/%E7%BB%99%E5%AE%9A%E4%B8%80%E4%B8%AA%E6%97%A5%E6%9C%9F-%E8%BE%93%E5%87%BA%E8%BF%99%E4%B8%AA%E6%97%A5%E6%9C%9F%E6%98%AF%E8%AF%A5%E5%B9%B4%E7%9A%84%E7%AC%AC%E5%87%A0%E5%A4%A9/</link>
+    <guid isPermaLink="true">https://irinsho.top/notes/%E7%BB%99%E5%AE%9A%E4%B8%80%E4%B8%AA%E6%97%A5%E6%9C%9F-%E8%BE%93%E5%87%BA%E8%BF%99%E4%B8%AA%E6%97%A5%E6%9C%9F%E6%98%AF%E8%AF%A5%E5%B9%B4%E7%9A%84%E7%AC%AC%E5%87%A0%E5%A4%A9/</guid>
+    <pubDate>Sun, 25 Oct 2026 00:00:00 GMT</pubDate>
+    <category>c语言学习</category>
+    <description>代码 拆解 int daysinmonth[13]{0,31,28,31,30,31,30,31,31,30,31,30,31}; 定义一个名为daysinmonth的一维数组。 while(scanf(&quot;%d%d%d&quot;,&amp;year,&amp;month,&amp;day)!EOF) 判断输入。 循环体 if (year%40 &amp;&amp; year%100!0 year%4000)判断是否为润年 加上当前月份之前的月份天数 sumdays + day;加上当前月份的天数。 今年还有多少天</description>
+  </item>
+  <item>
+    <title>一元二次方程求解</title>
+    <link>https://irinsho.top/notes/%E4%B8%80%E5%85%83%E4%BA%8C%E6%AC%A1%E6%96%B9%E7%A8%8B%E6%B1%82%E8%A7%A3/</link>
+    <guid isPermaLink="true">https://irinsho.top/notes/%E4%B8%80%E5%85%83%E4%BA%8C%E6%AC%A1%E6%96%B9%E7%A8%8B%E6%B1%82%E8%A7%A3/</guid>
+    <pubDate>Fri, 23 Oct 2026 00:00:00 GMT</pubDate>
+    <category>c语言学习</category>
+    <description>题目：求一元二次方程ax2+bx+c0的解。a,b,c为任意实数。 Input 输入数据有一行，包括a b c的值 $$ ax^2+bx+c0$$ Output 按以下格式输出方程的根x1和x2。x1和x2之间有一个空格。 $$x1 \quad x2$$ （1）如果x1和x2为实根，则以x1x2输出。 （2）如果方程是共轭复根，$$x1m+ni\quad x2mni$$ 其中n0。 其中x1, x2, m,n均保留2位小数。 代码 a0 的特殊情况 当a！0时 代码doubl…</description>
+  </item>
+  <item>
+    <title>冒泡排序</title>
+    <link>https://irinsho.top/notes/%E5%86%92%E6%B3%A1%E6%8E%92%E9%A1%BA%E5%BA%8F/</link>
+    <guid isPermaLink="true">https://irinsho.top/notes/%E5%86%92%E6%B3%A1%E6%8E%92%E9%A1%BA%E5%BA%8F/</guid>
+    <pubDate>Thu, 22 Oct 2026 00:00:00 GMT</pubDate>
+    <category>c语言学习</category>
+    <description>一：思路 两两比较相邻元素，如果前面的比后面大就交换。一轮下来最大的元素被放到最后 二：示例 三：排序主体代码 四：拆解 将后一个和前一个作比较 如果后一个比前一个小 则将前一个视为最大值maxa[j]然后把小的前移 a[j]a[j+1]把大的后移a[j+1]max</description>
+  </item>
+  <item>
+    <title>求水仙花数</title>
+    <link>https://irinsho.top/notes/%E6%B0%B4%E4%BB%99%E8%8A%B1%E6%95%B0/</link>
+    <guid isPermaLink="true">https://irinsho.top/notes/%E6%B0%B4%E4%BB%99%E8%8A%B1%E6%95%B0/</guid>
+    <pubDate>Thu, 22 Oct 2026 00:00:00 GMT</pubDate>
+    <category>c语言学习</category>
+    <description>水仙花数解释 所谓&quot;水仙花数&quot;是指一个三位数，其各位数字立方和等于该数 本身。例如：153是一个&quot;水仙花数&quot;，因为1531的三次方＋5的三次方＋3的三次方 案例代码 思路 一：先定义一个求解函数 $$ 其中 xa%10 （求个位数字） y(a/10)%10 （求十位数字） z(a/100)%10 （求百位数字） 以此类推 $$ 二：调用进行判断</description>
+  </item>
+  <item>
+    <title>去掉末尾空格</title>
+    <link>https://irinsho.top/notes/%E5%8E%BB%E6%8E%89%E6%9C%AB%E5%B0%BE%E7%9A%84%E7%A9%BA%E6%A0%BC/</link>
+    <guid isPermaLink="true">https://irinsho.top/notes/%E5%8E%BB%E6%8E%89%E6%9C%AB%E5%B0%BE%E7%9A%84%E7%A9%BA%E6%A0%BC/</guid>
+    <pubDate>Thu, 08 Oct 2026 00:00:00 GMT</pubDate>
+    <category>c语言学习</category>
+    <description>方法一：在循环内判断是否为最后一个字符（推荐，改动最小） 在打印前判断下一个字符是不是结束符 \0。如果是最后一个字符，只打印字符；否则打印字符加空格。 或者写成一行（利用三元运算符）： 方法二：先打印第一个字符，从第二个字符开始加空格 如果字符串非空，先单独打印第一个字符。然后循环从 i 1 开始，每次打印 &quot; %c&quot;（空格在前）。这样最后一个字符自然不会有尾随空格。 方法三：在循环内控制空格打印 判断当前索引 i 是否大于 0，如果是，则在打印字符前先打印一个空格。 最常…</description>
+  </item>
+  <item>
+    <title>输入某一时刻，输出下一秒</title>
+    <link>https://irinsho.top/notes/%E4%BD%BF%E7%94%A8-c-%E8%AF%AD%E8%A8%80%E5%AE%9E%E7%8E%B0%E7%9A%84-%E8%BE%93%E5%85%A5%E6%9F%90%E4%B8%80%E6%97%B6%E5%88%BB-%E8%BE%93%E5%87%BA%E4%B8%8B%E4%B8%80%E7%A7%92/</link>
+    <guid isPermaLink="true">https://irinsho.top/notes/%E4%BD%BF%E7%94%A8-c-%E8%AF%AD%E8%A8%80%E5%AE%9E%E7%8E%B0%E7%9A%84-%E8%BE%93%E5%85%A5%E6%9F%90%E4%B8%80%E6%97%B6%E5%88%BB-%E8%BE%93%E5%87%BA%E4%B8%8B%E4%B8%80%E7%A7%92/</guid>
+    <pubDate>Thu, 08 Oct 2026 00:00:00 GMT</pubDate>
+    <category>c语言学习</category>
+    <description>使用 C 语言实现的“输入某一时刻，输出下一秒”</description>
+  </item>
+  <item>
+    <title>AI实现AE自动动输入法切换</title>
+    <link>https://irinsho.top/notes/aesw/</link>
+    <guid isPermaLink="true">https://irinsho.top/notes/aesw/</guid>
+    <pubDate>Wed, 30 Sep 2026 00:00:00 GMT</pubDate>
+    <category>AE插件</category>
+    <description>以下皆为AI写入仅做参考 AE 输入法助手 在 After Effects 里按上下文自动切换输入法的中英文状态，不用再手动按 Shift。 搜索效果 / 素材时 → 自动英文（这是全自动的，不需要任何设置） 输入文字时 → 自动中文（第一次花 3 秒「教」它一次，之后全自动） 配套一个常驻托盘的切换引擎，和一个可以停靠在 AE 里的控制面板。 1. 安装 发布出去只有一个文件： 操作： 1. 双击这个 exe 2. 点「安装并启动」（不想装可以点「仅这次运行，不安装」） 3…</description>
+  </item>
+  <item>
+    <title>如何输出字符串位数</title>
+    <link>https://irinsho.top/notes/%E5%A6%82%E4%BD%95%E8%BE%93%E5%87%BA%E5%AD%97%E7%AC%A6%E4%B8%B2%E4%BD%8D%E6%95%B0/</link>
+    <guid isPermaLink="true">https://irinsho.top/notes/%E5%A6%82%E4%BD%95%E8%BE%93%E5%87%BA%E5%AD%97%E7%AC%A6%E4%B8%B2%E4%BD%8D%E6%95%B0/</guid>
+    <pubDate>Mon, 28 Sep 2026 00:00:00 GMT</pubDate>
+    <category>c语言学习</category>
+    <description>如何输出字符串位数</description>
+  </item>
+  <item>
+    <title>实现倒序输出（for循环）</title>
+    <link>https://irinsho.top/notes/%E5%AE%9E%E7%8E%B0%E5%80%92%E5%BA%8F%E8%BE%93%E5%87%BA-for%E5%BE%AA%E7%8E%AF/</link>
+    <guid isPermaLink="true">https://irinsho.top/notes/%E5%AE%9E%E7%8E%B0%E5%80%92%E5%BA%8F%E8%BE%93%E5%87%BA-for%E5%BE%AA%E7%8E%AF/</guid>
+    <pubDate>Mon, 28 Sep 2026 00:00:00 GMT</pubDate>
+    <category>c语言学习</category>
+    <description>案例代码 其中 它的含义解读为用int去定义len strlen(str) 既： int len： 声明了一个名为 len（length 的缩写）的整型变量，用来准备存放接下来算出的长度。 strlen(str)： 调用 strlen 函数，计算字符串 str 的实际字符个数（不含末尾的 \0） 如果要使用strlen则需要写&lt;string.h 头文件 那么接下来的 则是实现倒序输出的主要函数内容for循环 逐部分拆解 for (int i len 1; i 0; i)：这是…</description>
+  </item>
+  <item>
+    <title>特殊换行代码</title>
+    <link>https://irinsho.top/notes/%E7%89%B9%E6%AE%8A%E6%8D%A2%E8%A1%8C%E4%BB%A3%E7%A0%81/</link>
+    <guid isPermaLink="true">https://irinsho.top/notes/%E7%89%B9%E6%AE%8A%E6%8D%A2%E8%A1%8C%E4%BB%A3%E7%A0%81/</guid>
+    <pubDate>Mon, 28 Sep 2026 00:00:00 GMT</pubDate>
+    <category>c语言学习</category>
+    <description>这个要写在[[如何实现把每一位上的数独立输出出来（for循环）既 C 语言中手动遍历字符串的经典写法]]的for循环体外int main{}函数体内</description>
+  </item>
+  <item>
+    <title>C 语言中手动遍历字符串的经典写法</title>
+    <link>https://irinsho.top/notes/%E5%A6%82%E4%BD%95%E5%AE%9E%E7%8E%B0%E6%8A%8A%E6%AF%8F%E4%B8%80%E4%BD%8D%E4%B8%8A%E7%9A%84%E6%95%B0%E7%8B%AC%E7%AB%8B%E8%BE%93%E5%87%BA%E5%87%BA%E6%9D%A5-for%E5%BE%AA%E7%8E%AF-%E6%97%A2-c-%E8%AF%AD%E8%A8%80%E4%B8%AD%E6%89%8B%E5%8A%A8%E9%81%8D%E5%8E%86%E5%AD%97%E7%AC%A6%E4%B8%B2%E7%9A%84%E7%BB%8F%E5%85%B8%E5%86%99%E6%B3%95/</link>
+    <guid isPermaLink="true">https://irinsho.top/notes/%E5%A6%82%E4%BD%95%E5%AE%9E%E7%8E%B0%E6%8A%8A%E6%AF%8F%E4%B8%80%E4%BD%8D%E4%B8%8A%E7%9A%84%E6%95%B0%E7%8B%AC%E7%AB%8B%E8%BE%93%E5%87%BA%E5%87%BA%E6%9D%A5-for%E5%BE%AA%E7%8E%AF-%E6%97%A2-c-%E8%AF%AD%E8%A8%80%E4%B8%AD%E6%89%8B%E5%8A%A8%E9%81%8D%E5%8E%86%E5%AD%97%E7%AC%A6%E4%B8%B2%E7%9A%84%E7%BB%8F%E5%85%B8%E5%86%99%E6%B3%95/</guid>
+    <pubDate>Mon, 28 Sep 2026 00:00:00 GMT</pubDate>
+    <category>c语言学习</category>
+    <description>如何实现把每一位上的数独立输出出来（for循环）</description>
+  </item>
+  <item>
+    <title>c语言练习总结</title>
+    <link>https://irinsho.top/notes/c%E8%AF%AD%E8%A8%80%E7%BB%83%E4%B9%A0%E6%80%BB%E7%BB%93/</link>
+    <guid isPermaLink="true">https://irinsho.top/notes/c%E8%AF%AD%E8%A8%80%E7%BB%83%E4%B9%A0%E6%80%BB%E7%BB%93/</guid>
+    <pubDate>Mon, 28 Sep 2026 00:00:00 GMT</pubDate>
+    <category>c语言学习</category>
+    <description>c语言练习总结</description>
+  </item>
+</channel>
+</rss>

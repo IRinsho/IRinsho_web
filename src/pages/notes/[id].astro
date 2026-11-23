@@ -1,10 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro';
+import config from '../../data/config.js';
 import { notes, coverOf } from '../../lib/notes.js';
-import { renderMarkdown, buildLinkIndex } from '../../lib/markdown.js';
+import { renderNoteHtml, buildLinkIndex, buildBacklinks } from '../../lib/markdown.js';
 import { asset } from '../../lib/url.js';
 import { fmtSlash } from '../../lib/format.js';
 import '../../components/notes/reading.css';
+// KaTeX 样式本地引入，不走 CDN
+import 'katex/dist/katex.min.css';
 
 export function getStaticPaths() {
   return notes.map((note) => ({ params: { id: note.id }, props: { note } }));
@@ -15,26 +18,39 @@ const index = notes.findIndex((item) => item.id === note.id);
 const previous = index > 0 ? notes[index - 1] : null;
 const next = index >= 0 && index < notes.length - 1 ? notes[index + 1] : null;
 const linkIndex = buildLinkIndex(notes);
+const backlinkMap = buildBacklinks(notes);
+const noteBacklinks = backlinkMap[note.id] || [];
 const notesBase = asset('notes/');
+
 function withBase(html) {
   return html.replace(/(src|href)="(?!https?:|\/\/|\/#|\/|#|mailto:)([^"]+)"/g,
     (m, attr, url) => `${attr}="${asset(url)}"`);
 }
-const contentHtml = withBase(renderMarkdown(note.content || '', { notes, linkIndex, base: notesBase }));
+
+const contentHtml = withBase(await renderNoteHtml(note.content || '', {
+  notes,
+  linkIndex,
+  base: notesBase,
+}));
+
+// 目录：取所有 h2/h3，不截断
 const toc = [...contentHtml.matchAll(/<h([23]) id="([^"]+)">([\s\S]*?)<\/h\1>/g)]
-  .slice(0, 8).map((match) => ({
+  .map((match) => ({
     level: match[1], id: match[2],
     label: match[3].replace(/<[^>]+>/g, '').replace(/&(amp|lt|gt|quot|#39);/g,
       (_, entity) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[entity])
   }));
-const hasMath = /\$[^$\n]+\$|\$\$[\s\S]+?\$\$/.test(note.content || '');
+
 const hasMermaid = /```+\s*mermaid/i.test(note.content || '');
 const cover = coverOf(note.cover);
 const crumb = [note.category, fmtSlash(note.date)].filter(Boolean).join(' / ');
+const siteName = config.name || 'IRinsho';
 ---
-<Base title={`${note.title} · IRinsho`} description={note.summary} image={note.cover || ''}>
-  {hasMath && <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />}
-  <div class="note-reading" data-note-reading data-math={String(hasMath)} data-mermaid={String(hasMermaid)}>
+<Base title={`${note.title} · ${siteName}`} description={note.summary} image={note.cover || ''}>
+  {/* 阅读进度条 */}
+  <div class="note-reading__progress" data-note-progress aria-hidden="true"><span></span></div>
+
+  <div class="note-reading" data-note-reading data-mermaid={String(hasMermaid)}>
     <div class="note-reading__bar">
       <a class="note-reading__back" href={asset('notes/')} aria-label="返回笔记列表">← <span>返回列表</span></a>
       <span class="note-reading__crumb">{crumb}</span>
@@ -56,11 +72,44 @@ const crumb = [note.category, fmtSlash(note.date)].filter(Boolean).join(' / ');
     </header>
 
     <div class="note-reading__body-wrap">
-      {toc.length > 0 && <nav class="note-reading__toc" aria-label="文章目录"><strong>本文目录</strong>{toc.map((item) => <a href={`#${item.id}`} class={`toc-level-${item.level}`}>{item.label}</a>)}</nav>}
+      {toc.length > 0 && (
+        <nav class="note-reading__toc" aria-label="文章目录">
+          <strong>本文目录</strong>
+          {toc.map((item) => <a href={`#${item.id}`} class={`toc-level-${item.level}`}>{item.label}</a>)}
+        </nav>
+      )}
       <article class="note-reading__content markdown" data-note-content aria-label="文章正文" set:html={contentHtml} />
     </div>
 
-    {note.tags?.length > 0 && <nav class="note-reading__tags" aria-label="文章标签">{note.tags.map((tag) => <a class="note-reading__tag" href={`${asset('notes/')}?q=${encodeURIComponent(String(tag).trim())}`}>#{tag}</a>)}</nav>}
+    {note.tags?.length > 0 && (
+      <nav class="note-reading__tags" aria-label="文章标签">
+        {note.tags.map((tag) => (
+          <a class="note-reading__tag" href={`${asset('notes/')}?q=${encodeURIComponent(String(tag).trim())}`}>#{tag}</a>
+        ))}
+      </nav>
+    )}
+
+    {/* 反向链接：被哪些笔记引用了 */}
+    {noteBacklinks.length > 0 && (
+      <section class="note-reading__backlinks" aria-label="引用本文的笔记">
+        <h2 class="note-reading__backlinks-title">
+          <span>被引用</span>
+          <span class="note-reading__backlinks-count">{noteBacklinks.length} 篇</span>
+        </h2>
+        <ul class="note-reading__backlinks-list">
+          {noteBacklinks.map((bl) => (
+            <li>
+              <a href={asset(`notes/${bl.id}/`)}>
+                <span class="bl-title">{bl.title}</span>
+                {bl.category && <span class="bl-cat">{bl.category}</span>}
+                {bl.date && <time class="bl-date">{fmtSlash(bl.date)}</time>}
+                {bl.excerpt && <q class="bl-excerpt">{bl.excerpt}</q>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
 
     <nav class="note-reading__nav" aria-label="相邻文章">
       {previous ? <a href={asset(`notes/${previous.id}/`)}><small>← 上一篇</small><span>{previous.title}</span></a> : <span />}

@@ -38,6 +38,32 @@ export default defineConfig({
   // 开发服务器端口
   server: { port: 4321 },
 
+  /* Vite 构建配置：让 CSS 文件走 hash 命名流水线
+     -----------------------------------------------
+     原来 public/assets/css/*.css 是静态文件，没有内容 hash，
+     但 edgeone.json 给 /assets/* 配了一年强缓存。
+     改成通过 Vite 打包后，构建产物自带 hash 文件名（如 style.BkJdH2a.css），
+     只要内容变了文件名就变，缓存永远是最新版，永远不会让访客命中旧样式。
+
+     ⚠ 迁移完成后 public/assets/css/ 里的原始 CSS 文件就可以删掉了，
+       但不删也不会出错（静态托管会把它们原样提供）。
+  */
+  vite: {
+    build: {
+      // CSS 单独输出（Astro 默认就会这么做），Vite 会自动加 hash
+      cssCodeSplit: true,
+      rollupOptions: {
+        output: {
+          // 资产文件（包括 CSS）带上内容 hash
+          assetFileNames: 'assets/[name].[hash][extname]',
+          chunkFileNames: 'assets/[name].[hash].js',
+          entryFileNames: 'assets/[name].[hash].js',
+        }
+      }
+    },
+    // CSS 压缩：生产构建时 Vite 默认已开启 Lightning CSS / esbuild，无需额外配置
+  },
+
   /* 自动同步：npm run dev 启动时自动同步图片 / 抖音封面 / 笔记，
      之后往 img/ 或 blog/ 丢文件也会自动再同步一次 */
   integrations: [react(), irinshoAutoSync()]

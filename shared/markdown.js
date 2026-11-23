@@ -222,8 +222,14 @@ function inline(text, ctx) {
   });
 
   s = s.replace(/\u0000CODE(\d+)\u0000/g, (_, i) => '<code>' + codes[+i] + '</code>');
-  // 数学：保留 $...$ 形式，交给页面上的 KaTeX 自动渲染
-  s = s.replace(/\u0000MATH(\d+)\u0000/g, (_, i) => '<span class="md-math">$' + maths[+i] + '$</span>');
+  // 数学：有钩子则构建期渲染，否则保留 $...$ 交给页面 KaTeX
+  s = s.replace(/\u0000MATH(\d+)\u0000/g, (_, idx) => {
+    const tex = maths[+idx];
+    if (ctx && ctx.renderMath) {
+      try { return ctx.renderMath(tex, false); } catch (e) {}
+    }
+    return '<span class="md-math">$' + tex + '$</span>';
+  });
 
   return s;
 }
@@ -297,16 +303,64 @@ function buildList(items, i, baseIndent, ctx) {
 }
 
 /* ---------------- 主渲染 ---------------- */
+/* ---------------- 反向链接 ---------------- */
+/**
+ * 扫描所有笔记正文里的 [[双链]]，算出「被谁引用了」的索引。
+ * 返回 { [targetNoteId]: [{ id, title, category, date, excerpt }] }
+ * 排除：图片附件、代码块内的伪双链、找不到目标的悬空链接。
+ */
+export function buildBacklinks(notes) {
+  if (!notes || !notes.length) return {};
+  const index = buildLinkIndex(notes);
+  const backlinks = {};
+  for (const n of notes) {
+    const content = String(n.content || '');
+    // 去掉代码块，避免代码里的 [[...]] 被误判
+    const stripped = content.replace(/```[\s\S]*?```/g, '');
+    const matches = [...stripped.matchAll(/(!?)\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g)];
+    for (const m of matches) {
+      const bang = m[1];
+      const target = m[2].trim();
+      if (bang && /\.(png|jpe?g|gif|webp|svg|avif)$/i.test(target)) continue; // 图片附件
+      if (/\.(png|jpe?g|gif|webp|svg|avif|pdf|zip|docx?)$/i.test(target)) continue;
+      const note = index[normalKey(target)];
+      if (!note) continue;
+      if (!backlinks[note.id]) backlinks[note.id] = [];
+      // 避免同一篇笔记多次引用同一目标产生重复条目
+      if (backlinks[note.id].some((b) => b.id === n.id)) continue;
+      // 取双链周围约 80 字做摘录
+      const pos = stripped.indexOf(m[0]);
+      const start = Math.max(0, pos - 40);
+      const end = Math.min(stripped.length, pos + m[0].length + 40);
+      let excerpt = stripped.slice(start, end).replace(/[#*_`\[\]|]/g, '').trim();
+      if (start > 0) excerpt = '…' + excerpt;
+      if (end < stripped.length) excerpt = excerpt + '…';
+      backlinks[note.id].push({
+        id: n.id, title: n.title, category: n.category || '',
+        date: n.date || '', excerpt
+      });
+    }
+  }
+  // 每个目标按日期倒序
+  for (const id of Object.keys(backlinks)) {
+    backlinks[id].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  }
+  return backlinks;
+}
+
 export function renderMarkdown(md, options) {
   if (!md) return '';
   const opts = options || {};
   const ctx = {
     notes: opts.notes || [],
     linkIndex: opts.linkIndex || null,
-    base: opts.base || '/notes/'
+    base: opts.base || '/notes/',
+    highlightCode: opts.highlightCode || null,
+    renderMath: opts.renderMath || null
   };
   const lines = String(md).replace(/\r\n?/g, '\n').replace(/\t/g, '    ').split('\n');
   const out = [];
+  const usedIds = new Set();
   let i = 0;
 
   while (i < lines.length) {
@@ -328,7 +382,16 @@ export function renderMarkdown(md, options) {
         while (i < lines.length && !/\$\$\s*$/.test(lines[i])) { buf.push(lines[i]); i++; }
         if (i < lines.length) { buf.push(lines[i].replace(/\$\$\s*$/, '')); i++; }
       }
-      out.push('<div class="md-math-block">$$' + escapeHtml(buf.join('\n')) + '$$</div>');
+      const tex = buf.join('\n');
+      if (ctx.renderMath) {
+        try {
+          out.push('<div class="md-math-block">' + ctx.renderMath(tex, true) + '</div>');
+        } catch (e) {
+          out.push('<div class="md-math-block">$$' + escapeHtml(tex) + '$$</div>');
+        }
+      } else {
+        out.push('<div class="md-math-block">$$' + escapeHtml(tex) + '$$</div>');
+      }
       continue;
     }
 
@@ -353,8 +416,18 @@ export function renderMarkdown(md, options) {
         continue;
       }
 
-      out.push('<pre class="md-code"' + (lang ? ' data-lang="' + lang + '"' : '') +
-        '><code>' + escapeHtml(code) + '</code></pre>');
+      let highlighted = '';
+      if (ctx.highlightCode && lang) {
+        try { highlighted = ctx.highlightCode(code, lang); } catch (e) { highlighted = ''; }
+      }
+      const langAttr = lang ? ' data-lang="' + lang + '"' : '';
+      const copyBtn = '<button type="button" class="md-code-copy" data-code-copy aria-label="复制代码">复制</button>';
+      if (highlighted) {
+        out.push('<div class="md-code-block"' + langAttr + '>' + copyBtn + highlighted + '</div>');
+      } else {
+        out.push('<div class="md-code-block"' + langAttr + '>' + copyBtn +
+          '<pre class="md-code"><code>' + escapeHtml(code) + '</code></pre></div>');
+      }
       continue;
     }
 
@@ -362,8 +435,12 @@ export function renderMarkdown(md, options) {
     const h = line.match(/^(#{1,6})\s+(.*?)\s*#*\s*$/);
     if (h) {
       const lv = h[1].length;
-      const id = h[2].replace(/[^\w\u4e00-\u9fa5]+/g, '-').toLowerCase();
-      out.push('<h' + lv + ' id="' + id + '">' + inline(h[2], ctx) + '</h' + lv + '>');
+      let baseId = (h[2].replace(/<[^>]+>/g, '').replace(/[^\w\u4e00-\u9fa5]+/g, '-')
+        .replace(/^-+|-+$/g, '').toLowerCase()) || 'section';
+      let uid = baseId; let n = 2;
+      while (usedIds.has(uid)) { uid = baseId + '-' + n++; }
+      usedIds.add(uid);
+      out.push('<h' + lv + ' id="' + uid + '">' + inline(h[2], ctx) + '</h' + lv + '>');
       i++;
       continue;
     }
