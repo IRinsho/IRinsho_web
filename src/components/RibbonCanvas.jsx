@@ -71,8 +71,8 @@ float ribbon(vec2 uv, float t, float off, float width) {
   float cy = n1 * 0.28 + n2 * 0.14 + n3 * 0.08;
   float d = abs(uv.y - cy);
   /* 软边：中心高光，边缘渐散 */
-  float edge = smoothstep(width, width * 0.1, d);
-  float core = smoothstep(width * 0.4, 0.0, d);
+  float edge = 1.0 - smoothstep(width * 0.1, width, d);
+  float core = 1.0 - smoothstep(0.0, width * 0.4, d);
   return edge * 0.6 + core * 0.4;
 }
 
@@ -170,18 +170,17 @@ export default function RibbonCanvas({ className = '' }) {
     const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms });
     scene.add(new THREE.Mesh(geo, mat));
 
-    /* resize —— hero 是全屏的，直接用 window 尺寸最可靠 */
     const resize = () => {
-      const w = window.innerWidth  || 1;
-      const h = window.innerHeight || 1;
-      canvas.style.width  = w + 'px';
-      canvas.style.height = h + 'px';
+      const w = Math.max(1, canvas.clientWidth);
+      const h = Math.max(1, canvas.clientHeight);
       renderer.setSize(w, h, false);
-      uniforms.u_res.value.set(w, h);
+      // gl_FragCoord uses drawing-buffer pixels, including the pixel ratio.
+      renderer.getDrawingBufferSize(uniforms.u_res.value);
+      if (reduced) renderer.render(scene, camera);
     };
     resize();
     const ro = new ResizeObserver(resize);
-    ro.observe(document.documentElement);
+    ro.observe(canvas);
 
     /* 主题切换 → 更新 palette */
     const onTheme = (e) => {

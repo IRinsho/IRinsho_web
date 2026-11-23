@@ -29,9 +29,6 @@ const noteCount = notes.length;
       {/* 流光画布：全屏绝对定位，渲染 WebGL 着色器 */}
       <RibbonCanvas client:only="react" className="archive-ribbon" />
 
-      {/* 静态底色兜底（no-JS / 着色器未加载时） */}
-      <div class="archive-ribbon-fallback" aria-hidden="true" />
-
       <div class="archive-hero-body">
         {/* 档案编号眉题 */}
         <p class="archive-eyebrow" aria-hidden="true">
@@ -200,7 +197,9 @@ const noteCount = notes.length;
     flex-direction: column;
     justify-content: flex-end;
     overflow: hidden;
+    isolation: isolate;
     color: #fff;
+    background: radial-gradient(ellipse at 65% 40%, #1a0a2e 0%, #0a0d1a 60%, #060010 100%);
   }
 
   /* WebGL 流光画布 */
@@ -211,14 +210,6 @@ const noteCount = notes.length;
     height: 100% !important;
     z-index: 0;
     display: block;
-  }
-
-  /* 静态兜底底色（no-JS / 着色器未加载时） */
-  .archive-ribbon-fallback {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    background: radial-gradient(ellipse at 65% 40%, #1a0a2e 0%, #0a0d1a 60%, #060010 100%);
   }
 
   /* 内容层 */
