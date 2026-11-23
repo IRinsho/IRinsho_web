@@ -6,8 +6,30 @@ import { renderNoteHtml, buildLinkIndex, buildBacklinks } from '../../lib/markdo
 import { asset } from '../../lib/url.js';
 import { fmtSlash } from '../../lib/format.js';
 import '../../components/notes/reading.css';
-// KaTeX 样式本地引入，不走 CDN
-import 'katex/dist/katex.min.css';
+// KaTeX 样式：不直接 `import 'katex/dist/katex.min.css'`——
+// 服务器没装 katex 包时 Rollup 会在解析阶段直接让构建失败（实测报
+// Rollup failed to resolve import）。改为构建时把 CSS 复制进
+// public/vendor/，页面用普通 <link> 引用；包缺失时只损失公式样式，
+// 构建照常通过。
+import { existsSync, mkdirSync, copyFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { join, dirname } from 'node:path';
+
+function ensureKatexCss() {
+  try {
+    const req = createRequire(import.meta.url);
+    const src = req.resolve('katex/dist/katex.min.css');
+    const dest = join(process.cwd(), 'public', 'vendor', 'katex.min.css');
+    if (!existsSync(dest)) {
+      mkdirSync(dirname(dest), { recursive: true });
+      copyFileSync(src, dest);
+    }
+    return true;
+  } catch (e) {
+    return false;   // 没装 katex：公式退化为纯文本，不阻断构建
+  }
+}
+const hasKatexCss = ensureKatexCss();
 
 export function getStaticPaths() {
   return notes.map((note) => ({ params: { id: note.id }, props: { note } }));
@@ -47,6 +69,11 @@ const crumb = [note.category, fmtSlash(note.date)].filter(Boolean).join(' / ');
 const siteName = config.name || 'IRinsho';
 ---
 <Base title={`${note.title} · ${siteName}`} description={note.summary} image={note.cover || ''}>
+  {/* KaTeX 样式：本地有就用 public/vendor/katex.min.css，没装 katex 包时回退 CDN */}
+  {hasKatexCss
+    ? <link rel="stylesheet" href={asset('vendor/katex.min.css')} />
+    : <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  }
   {/* 阅读进度条 */}
   <div class="note-reading__progress" data-note-progress aria-hidden="true"><span></span></div>
 
