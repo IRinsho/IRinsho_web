@@ -170,17 +170,18 @@ export default function RibbonCanvas({ className = '' }) {
     const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms });
     scene.add(new THREE.Mesh(geo, mat));
 
-    /* resize —— 强制在父元素里量尺寸，避免 canvas 自身 0×0 的情况 */
+    /* resize —— hero 是全屏的，直接用 window 尺寸最可靠 */
     const resize = () => {
-      const parent = canvas.parentElement || canvas;
-      const w = Math.max(1, parent.clientWidth || window.innerWidth);
-      const h = Math.max(1, parent.clientHeight || window.innerHeight);
+      const w = window.innerWidth  || 1;
+      const h = window.innerHeight || 1;
+      canvas.style.width  = w + 'px';
+      canvas.style.height = h + 'px';
       renderer.setSize(w, h, false);
       uniforms.u_res.value.set(w, h);
     };
     resize();
     const ro = new ResizeObserver(resize);
-    ro.observe(canvas.parentElement || canvas);
+    ro.observe(document.documentElement);
 
     /* 主题切换 → 更新 palette */
     const onTheme = (e) => {
