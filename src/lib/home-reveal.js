@@ -1,0 +1,120 @@
+// Homepage-only enhancement. The server-rendered page is always visible without JS.
+let dispose = () => {};
+let activeRoot;
+
+function bootHome() {
+  const root = document.querySelector('[data-home]');
+  if (root && root === activeRoot) return;
+  dispose();
+  if (!root) return;
+  activeRoot = root;
+
+  const bindings = new AbortController();
+  const { signal } = bindings;
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const items = [...root.querySelectorAll('[data-home-reveal]')];
+  let observer;
+  let frame = 0;
+  let previewVersion = 0;
+  let disposed = false;
+  const pending = new Set();
+
+  const show = (item) => {
+    item.classList.remove('is-pending');
+    item.classList.add('is-revealed');
+    observer?.unobserve(item);
+  };
+  const showAll = () => {
+    observer?.disconnect();
+    cancelAnimationFrame(frame);
+    frame = 0;
+    pending.clear();
+    items.forEach(item => {
+      item.style.removeProperty('--reveal-delay');
+      show(item);
+    });
+  };
+
+  if (!motion.matches && 'IntersectionObserver' in window) {
+    observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) pending.add(entry.target);
+      });
+      if (!pending.size || frame) return;
+      frame = requestAnimationFrame(() => {
+        pending.forEach(show);
+        pending.clear();
+        frame = 0;
+      });
+    }, { threshold: 0.08 });
+    items.forEach(item => {
+      const group = item.closest('[data-home-group]');
+      const siblings = group ? [...group.querySelectorAll('[data-home-reveal]')] : [];
+      item.style.setProperty('--reveal-delay', `${Math.max(0, siblings.indexOf(item)) * 90}ms`);
+      item.classList.add('is-pending');
+      observer.observe(item);
+    });
+  }
+  // A keyboard jump must never leave its destination behind a reveal state.
+  root.addEventListener('focusin', event => {
+    const item = event.target.closest('[data-home-reveal]');
+    if (item) {
+      item.style.setProperty('--reveal-delay', '0ms');
+      show(item);
+    }
+  }, { signal });
+  motion.addEventListener('change', event => {
+    if (event.matches) showAll();
+  }, { signal });
+
+  const preview = root.querySelector('[data-gallery-preview]');
+  const caption = root.querySelector('[data-gallery-caption]');
+  const thumbnails = [...root.querySelectorAll('[data-gallery-thumb]')];
+  const select = async button => {
+    if (!preview) return;
+    const version = ++previewVersion;
+    const image = new Image();
+    image.src = button.dataset.src;
+    try { await image.decode(); } catch { return; }
+    if (disposed || version !== previewVersion) return;
+    // Decode first; crossfade on the image itself, separate from reveal wrappers.
+    preview.getAnimations().forEach(animation => animation.cancel());
+    preview.src = image.src;
+    preview.alt = button.dataset.alt;
+    if (Number(button.dataset.width) > 0) preview.width = Number(button.dataset.width);
+    if (Number(button.dataset.height) > 0) preview.height = Number(button.dataset.height);
+    if (caption) caption.textContent = button.dataset.title;
+    thumbnails.forEach(thumb => thumb.setAttribute('aria-pressed', String(thumb === button)));
+    if (!motion.matches && preview.animate) {
+      preview.animate([{ opacity: 0.65 }, { opacity: 1 }], { duration: 360, easing: 'ease' });
+    }
+  };
+  thumbnails.forEach(button => {
+    button.addEventListener('pointerenter', () => {
+      // Scrolling a focused thumbnail into view can move another under the pointer.
+      // Keep keyboard selection in control until focus leaves the strip.
+      if (thumbnails.some(thumb => thumb !== button && thumb === document.activeElement)) return;
+      select(button);
+    }, { signal });
+    button.addEventListener('focus', () => select(button), { signal });
+    button.addEventListener('click', () => select(button), { signal });
+  });
+
+  dispose = () => {
+    disposed = true;
+    activeRoot = undefined;
+    previewVersion++;
+    bindings.abort();
+    showAll();
+    preview?.getAnimations().forEach(animation => animation.cancel());
+    items.forEach(item => {
+      item.classList.remove('is-pending', 'is-revealed');
+      item.style.removeProperty('--reveal-delay');
+    });
+    dispose = () => {};
+  };
+}
+
+document.addEventListener('astro:before-swap', () => dispose());
+document.addEventListener('astro:page-load', bootHome);
+bootHome();
