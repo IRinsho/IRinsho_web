@@ -136,9 +136,15 @@ export default function RibbonCanvas({ className = '' }) {
     /* prefers-reduced-motion → 只画一帧 */
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    /* renderer */
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    /* ---- WebGL 初始化，失败则直接退出（静态兜底背景接管） ---- */
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'low-power' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    } catch (e) {
+      console.warn('[RibbonCanvas] WebGL init failed, falling back to static bg:', e.message);
+      return;
+    }
 
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -152,7 +158,7 @@ export default function RibbonCanvas({ className = '' }) {
     const p = palette();
     const uniforms = {
       u_time: { value: 0 },
-      u_res:  { value: new THREE.Vector2(canvas.clientWidth, canvas.clientHeight) },
+      u_res:  { value: new THREE.Vector2(1, 1) },  // 先 1×1，resize 马上更新
       u_bg:   { value: new THREE.Vector3(...p.bg) },
       u_c0:   { value: new THREE.Vector3(...p.c0) },
       u_c1:   { value: new THREE.Vector3(...p.c1) },
@@ -164,15 +170,17 @@ export default function RibbonCanvas({ className = '' }) {
     const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms });
     scene.add(new THREE.Mesh(geo, mat));
 
-    /* resize */
+    /* resize —— 强制在父元素里量尺寸，避免 canvas 自身 0×0 的情况 */
     const resize = () => {
-      const w = canvas.clientWidth, h = canvas.clientHeight;
+      const parent = canvas.parentElement || canvas;
+      const w = Math.max(1, parent.clientWidth || window.innerWidth);
+      const h = Math.max(1, parent.clientHeight || window.innerHeight);
       renderer.setSize(w, h, false);
       uniforms.u_res.value.set(w, h);
     };
     resize();
     const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
+    ro.observe(canvas.parentElement || canvas);
 
     /* 主题切换 → 更新 palette */
     const onTheme = (e) => {
@@ -189,7 +197,7 @@ export default function RibbonCanvas({ className = '' }) {
     /* 滚动淡出 */
     const onScroll = () => {
       const rect = canvas.getBoundingClientRect();
-      const fade = Math.max(0, Math.min(1, -rect.top / (rect.height * 0.5)));
+      const fade = Math.max(0, Math.min(1, -rect.top / (Math.max(1, rect.height) * 0.5)));
       uniforms.u_fade.value = fade;
     };
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -206,12 +214,12 @@ export default function RibbonCanvas({ className = '' }) {
       if (now - last < MIN_INTERVAL) return;
       last = now;
       uniforms.u_time.value = now * 0.001;
-      renderer.render(scene, camera);
+      try { renderer.render(scene, camera); } catch (e) { /* 渲染失败静默跳过 */ }
     };
 
     if (reduced) {
       uniforms.u_time.value = 1.5;
-      renderer.render(scene, camera);
+      try { renderer.render(scene, camera); } catch (e) {}
     } else {
       raf = requestAnimationFrame(tick);
     }
@@ -235,5 +243,12 @@ export default function RibbonCanvas({ className = '' }) {
     };
   }, []);
 
-  return <canvas ref={ref} className={className} aria-hidden="true" />;
+  return (
+    <canvas
+      ref={ref}
+      className={className}
+      aria-hidden="true"
+      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }}
+    />
+  );
 }

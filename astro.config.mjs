@@ -50,18 +50,20 @@ export default defineConfig({
   */
   vite: {
     build: {
-      // CSS 单独输出（Astro 默认就会这么做），Vite 会自动加 hash
       cssCodeSplit: true,
+      // Three.js 本身就 512KB，调高阈值消掉这个无意义的警告
+      chunkSizeWarningLimit: 600,
       rollupOptions: {
         output: {
-          // 资产文件（包括 CSS）带上内容 hash
           assetFileNames: 'assets/[name].[hash][extname]',
           chunkFileNames: 'assets/[name].[hash].js',
           entryFileNames: 'assets/[name].[hash].js',
+          manualChunks(id) {
+            if (id.includes('node_modules/three')) return 'three';
+          }
         }
       }
     },
-    // CSS 压缩：生产构建时 Vite 默认已开启 Lightning CSS / esbuild，无需额外配置
   },
 
   /* 自动同步：npm run dev 启动时自动同步图片 / 抖音封面 / 笔记，
