@@ -2,10 +2,10 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import Base from '../layouts/Base.astro';
-import GridMotion from '../components/GridMotion.astro';
 import config from '../data/config.js';
 import videos from '../data/videos.js';
 import { photos } from '../lib/photos.js';
+import { notes } from '../lib/notes.js';
 import { recentNotes } from '../lib/recent-notes.js';
 import { asset } from '../lib/url.js';
 
@@ -18,37 +18,85 @@ const galleryPreview = companionPhotos[0] || cover;
 const videoPreview = videos.filter(video => hasLocalImage(video.poster))
   .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))[0];
 const [latest, ...otherNotes] = recentNotes(3);
+const noteCount = notes.length;
 ---
 <Base title={`${config.name} · 个人档案`} description={config.homeMotto} image={cover?.src} isHome={true}>
   <div class="archive-home">
-    <section class:list={['archive-hero', { 'archive-hero--text': !cover }]} aria-labelledby="archive-title">
-      <div class="archive-intro">
-        <h1 id="archive-title">{config.homeTitle || config.name}<span aria-hidden="true">.</span></h1>
-        <p>把日常拍成照片，把学到的东西写成笔记。</p>
-        <div class="archive-actions">
-          <a class="archive-primary" href="#latest-updates">看最近更新 <span aria-hidden="true">↓</span></a>
-          <a class="archive-link" href={asset('photos/')}>去相册 <span aria-hidden="true">↗</span></a>
+
+    {/* ============ HERO：大图全出血 ============ */}
+    <section class="archive-hero" aria-labelledby="archive-title">
+      {cover && (
+        <div class="archive-hero-bg" aria-hidden="true">
+          <img src={asset(cover.src)} alt=""
+            width={cover.w || undefined} height={cover.h || undefined}
+            fetchpriority="high" decoding="async"
+            style={{ objectPosition: config.homeCoverPosition }} />
+          <div class="archive-hero-scrim" />
+        </div>
+      )}
+
+      <div class="archive-hero-body">
+        {/* 左上角档案编号 */}
+        <p class="archive-eyebrow" aria-hidden="true">
+          <span>PERSONAL ARCHIVE</span>
+          <span>001</span>
+        </p>
+
+        <div class="archive-intro">
+          <h1 id="archive-title">
+            {config.homeTitle || config.name}<span aria-hidden="true">.</span>
+          </h1>
+          <p>{config.homeMotto}</p>
+          <div class="archive-actions">
+            <a class="archive-primary" href="#latest-updates">
+              看最近更新 <span aria-hidden="true">↓</span>
+            </a>
+            <a class="archive-link" href={asset('photos/')}>
+              去相册 <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+
+        {/* 底部 metadata 条 */}
+        <div class="archive-hero-foot">
+          <span class="archive-stat">
+            <strong>{photos.length}</strong> 张图
+          </span>
+          <span class="archive-stat-sep" aria-hidden="true">/</span>
+          <span class="archive-stat">
+            <strong>{noteCount}</strong> 篇笔记
+          </span>
+          {cover && (
+            <>
+              <span class="archive-stat-sep" aria-hidden="true">/</span>
+              <span class="archive-stat archive-cover-label">
+                {cover.title} · {cover.album}
+              </span>
+            </>
+          )}
         </div>
       </div>
-      {cover && (
-        <div class:list={['archive-visual', { 'archive-visual--solo': companionPhotos.length === 0 }]}>
-          <figure class="archive-cover">
-            <div class="archive-cover-frame">
-              <img src={asset(cover.src)} alt={cover.desc || cover.title} width={cover.w || undefined} height={cover.h || undefined}
-                fetchpriority="high" decoding="async" style={{ objectPosition: config.homeCoverPosition }} />
-            </div>
-            <figcaption>{cover.title}<span>{cover.album}</span></figcaption>
-          </figure>
-          {companionPhotos.length > 0 && (
-            <div class="archive-companions"><GridMotion images={companionPhotos.slice(0, 4).map(photo => asset(photo.src))} /></div>
-          )}
+
+      {/* Filmstrip：封面之外的图按横排展示 */}
+      {companionPhotos.length > 0 && (
+        <div class="archive-filmstrip" aria-label="相册预览">
+          {companionPhotos.slice(0, 5).map((p, i) => (
+            <a href={asset('photos/')} class="archive-film-cell" style={`--i:${i}`} tabindex="-1" aria-hidden="true">
+              <img src={asset(p.src)} alt={p.title} loading="lazy" decoding="async"
+                width={p.w || undefined} height={p.h || undefined} />
+            </a>
+          ))}
         </div>
       )}
     </section>
 
+    {/* ============ 最近笔记 ============ */}
     <section class="archive-updates" aria-labelledby="latest-updates">
       <header class="archive-section-head">
-        <h2 id="latest-updates" tabindex="-1">最近写下的</h2>
+        <div class="archive-section-label">
+          <span class="archive-section-no" aria-hidden="true">002</span>
+          <h2 id="latest-updates" tabindex="-1">最近写下的</h2>
+        </div>
         <a class="archive-link" href={asset('notes/')}>全部笔记 <span aria-hidden="true">↗</span></a>
       </header>
       {latest ? (
@@ -80,29 +128,37 @@ const [latest, ...otherNotes] = recentNotes(3);
       <a class="archive-link archive-recent-link" href={asset('recent/')}>翻阅最近笔记 <span aria-hidden="true">↗</span></a>
     </section>
 
+    {/* ============ 相册 / 影像入口卡片 ============ */}
     <div class="archive-media">
       <a class="archive-media-entry" href={asset('photos/')}>
         <div class="archive-media-image">
           {galleryPreview && <img src={asset(galleryPreview.src)} alt="" loading="lazy" decoding="async" />}
-        </div>
-        <div class="archive-media-caption">
-          <h2>相册</h2>
-          {galleryPreview && <span>{galleryPreview.title}</span>}
-          <span class="archive-arrow" aria-hidden="true">↗</span>
+          <div class="archive-media-overlay">
+            <span class="archive-media-no" aria-hidden="true">002</span>
+            <div class="archive-media-text">
+              <h2>相册</h2>
+              {galleryPreview && <p>{galleryPreview.title}</p>}
+            </div>
+            <span class="archive-media-arrow" aria-hidden="true">↗</span>
+          </div>
         </div>
       </a>
       <a class="archive-media-entry" href={asset('videos/')}>
         <div class="archive-media-image">
           {videoPreview && <img src={asset(videoPreview.poster)} alt="" loading="lazy" decoding="async" />}
-        </div>
-        <div class="archive-media-caption">
-          <h2>影像</h2>
-          {videoPreview && <span>{videoPreview.title}{videoPreview.duration && ` · ${videoPreview.duration}`}</span>}
-          <span class="archive-arrow" aria-hidden="true">↗</span>
+          <div class="archive-media-overlay">
+            <span class="archive-media-no" aria-hidden="true">003</span>
+            <div class="archive-media-text">
+              <h2>影像</h2>
+              {videoPreview && <p>{videoPreview.title}{videoPreview.duration && ` · ${videoPreview.duration}`}</p>}
+            </div>
+            <span class="archive-media-arrow" aria-hidden="true">↗</span>
+          </div>
         </div>
       </a>
     </div>
 
+    {/* ============ 关于 ============ */}
     <aside class="archive-about" aria-label="关于我">
       <p>{config.me?.bio}</p>
       <a class="archive-link" href={asset('me/')}>关于我 <span aria-hidden="true">↗</span></a>
@@ -112,115 +168,366 @@ const [latest, ...otherNotes] = recentNotes(3);
 
 <style>
   :global(#main):has(> .archive-home) { max-width: none; margin: 0; padding: 0; }
+
   .archive-home {
-    --archive-gutter: clamp(24px, 5vw, 76px);
-    --archive-divider: 1px solid var(--line);
-    width: min(100%, 1440px);
-    margin-inline: auto;
-    padding-inline: var(--archive-gutter);
+    --g: clamp(24px, 5vw, 76px);
+    --divider: 1px solid var(--line);
+    width: 100%;
     color: var(--ink);
   }
   .archive-home a { color: inherit; text-decoration: none; }
-  .archive-home a:focus-visible { outline: 2px solid var(--rose-2); outline-offset: 4px; }
+  .archive-home a:focus-visible { outline: 2px solid var(--rose); outline-offset: 4px; }
+
+  /* =========================================================
+   *  HERO — 全出血大图，文字层叠在渐变上
+   * ======================================================= */
   .archive-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    align-items: center;
-    gap: clamp(24px, 4vw, 60px);
-    min-height: clamp(480px, 73svh, 720px);
-    padding-block: clamp(36px, 7vh, 84px);
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+    color: #fff;
   }
-  .archive-hero--text { grid-template-columns: 1fr; min-height: auto; }
+
+  /* 背景图 */
+  .archive-hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+  .archive-hero-bg img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+  /* 渐变遮罩：底部深，顶部轻，让文字可读 */
+  .archive-hero-scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top,
+        rgba(10,8,18,.92) 0%,
+        rgba(10,8,18,.55) 40%,
+        rgba(10,8,18,.12) 72%,
+        transparent 100%
+      );
+  }
+
+  /* 内容层 */
+  .archive-hero-body {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    flex: 1;
+    padding: clamp(28px, 5vw, 72px) clamp(28px, 6vw, 96px);
+    padding-top: clamp(80px, 12vh, 140px);
+  }
+
+  /* 档案编号眉题 */
+  .archive-eyebrow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0 0 auto;
+    color: rgba(255,255,255,.45);
+    font-size: .68rem;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+  }
+
+  /* 标题 + 副标题 + 按钮 */
+  .archive-intro { margin-top: clamp(48px, 10vh, 96px); }
   .archive-intro h1 {
     margin: 0;
-    font: 500 clamp(54px, 7.6vw, 112px)/1.05 var(--font-serif);
-    letter-spacing: -.065em;
+    font: 500 clamp(60px, 8.5vw, 130px)/1.0 var(--font-serif);
+    letter-spacing: -.06em;
     overflow-wrap: anywhere;
+    color: #fff;
   }
-  .archive-intro h1 span { color: var(--rose-2); }
+  .archive-intro h1 span { color: var(--rose); }
   .archive-intro p {
-    max-inline-size: 17em;
-    margin-block: 22px 0;
-    color: var(--ink-2);
-    font: 400 clamp(17px, 2vw, 24px)/1.75 var(--font-serif);
+    margin: clamp(14px, 2.5vh, 22px) 0 0;
+    max-width: 28em;
+    color: rgba(255,255,255,.65);
+    font: 400 clamp(15px, 1.5vw, 20px)/1.8 var(--font-serif);
     text-wrap: balance;
   }
-  .archive-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 26px; }
-  .archive-actions .archive-primary {
+
+  /* 操作按钮 */
+  .archive-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 28px;
+    margin-top: clamp(22px, 4vh, 36px);
+  }
+  .archive-primary {
     display: inline-flex;
     align-items: center;
-    gap: 16px;
-    min-height: 46px;
-    border: 1px solid var(--rose-2);
-    border-radius: var(--radius-sm);
-    padding: 8px 16px;
-    background: var(--rose-2);
-    color: var(--bg);
-    font-weight: 650;
+    gap: 14px;
+    padding: 12px 22px;
+    background: var(--rose);
+    border: 1px solid var(--rose);
+    border-radius: 999px;
+    color: #fff;
+    font-size: .88rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    transition: background .2s, border-color .2s;
   }
-  .archive-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; width: fit-content; font-size: 13px; }
-  .archive-link span, .archive-arrow { color: var(--rose-2); }
-  .archive-visual { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 1fr); align-items: stretch; gap: 14px; }
-  .archive-visual--solo { grid-template-columns: minmax(0, 1fr); }
-  .archive-cover { align-self: center; margin: 0; min-width: 0; }
-  .archive-cover-frame { aspect-ratio: 4 / 3; overflow: hidden; background: var(--panel); }
-  .archive-cover-frame img, .archive-note-image img, .archive-media-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .archive-cover figcaption { display: flex; justify-content: space-between; gap: 12px; padding-top: 10px; color: var(--ink-2); font-size: 12px; }
-  .archive-companions { min-width: 0; min-height: 0; }
-  .archive-companions :global(.archive-motion-pause) { right: 4px; bottom: 34px; white-space: nowrap; }
-  .archive-updates { border-block: var(--archive-divider); padding-block: 24px 18px; }
-  .archive-section-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 18px; }
-  .archive-section-head h2, .archive-media-caption h2 { margin: 0; font: 500 clamp(22px, 3vw, 36px)/1.2 var(--font-serif); }
+  .archive-primary:hover { background: color-mix(in srgb, var(--rose) 80%, #fff); }
+  .archive-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    width: fit-content;
+    font-size: .84rem;
+    color: rgba(255,255,255,.75);
+    transition: color .15s;
+  }
+  .archive-link:hover { color: #fff; }
+  .archive-link span, .archive-arrow { color: var(--rose); }
+
+  /* 底部 metadata 条 */
+  .archive-hero-foot {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin-top: clamp(28px, 5vh, 48px);
+    padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,.12);
+    color: rgba(255,255,255,.45);
+    font-size: .72rem;
+    letter-spacing: .08em;
+  }
+  .archive-stat strong { color: rgba(255,255,255,.8); font-weight: 600; }
+  .archive-stat-sep { color: rgba(255,255,255,.2); }
+  .archive-cover-label { margin-inline-start: auto; }
+
+  /* Filmstrip 胶片接触印 */
+  .archive-filmstrip {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 2px;
+    height: clamp(80px, 12vw, 140px);
+    overflow: hidden;
+  }
+  .archive-film-cell {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    display: block;
+    transition: flex .35s ease;
+  }
+  .archive-film-cell:hover { flex: 2.2; }
+  .archive-film-cell img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(.7) brightness(.75);
+    transition: filter .3s ease;
+  }
+  .archive-film-cell:hover img { filter: saturate(1) brightness(.92); }
+
+  /* =========================================================
+   *  最近笔记
+   * ======================================================= */
+  .archive-updates {
+    border-block: var(--divider);
+    padding: clamp(28px, 5vw, 54px) clamp(28px, 6vw, 96px);
+  }
+  .archive-section-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  .archive-section-label {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
+  .archive-section-no {
+    color: var(--rose);
+    font-size: .68rem;
+    letter-spacing: .2em;
+    font-weight: 600;
+  }
+  .archive-section-head h2 {
+    margin: 0;
+    font: 500 clamp(22px, 3vw, 36px)/1.2 var(--font-serif);
+  }
   #latest-updates { scroll-margin-top: calc(var(--nav-h, 64px) + 20px); }
+  .archive-updates .archive-link { color: var(--ink-2); }
+  .archive-updates .archive-link:hover { color: var(--rose); }
+
   .archive-notes { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(16px, 4vw, 54px); align-items: start; }
   .archive-notes--solo { grid-template-columns: minmax(0, 1fr); }
   .archive-feature { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto; align-items: center; gap: clamp(10px, 2vw, 24px); }
-  .archive-note-image { aspect-ratio: 4 / 3; overflow: hidden; background: var(--panel); }
+  .archive-note-image { aspect-ratio: 4/3; overflow: hidden; background: var(--panel); }
+  .archive-note-image img, .archive-media-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .archive-note-copy h3 { margin: 6px 0; font: 600 clamp(17px, 2vw, 25px)/1.4 var(--font-serif); overflow-wrap: anywhere; }
   .archive-meta { display: flex; gap: 6px 12px; flex-wrap: wrap; margin: 0; color: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }
   .archive-summary { margin: 8px 0 0; color: var(--ink-2); font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
   .archive-note-copy .archive-summary { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .archive-note-list { margin: 0; padding: 0; list-style: none; }
-  .archive-note-list li { border-bottom: var(--archive-divider); }
+  .archive-note-list li { border-bottom: var(--divider); }
   .archive-note-list a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; min-height: 58px; padding: 8px 0; overflow-wrap: anywhere; }
-  .archive-note-list time { grid-column: 1 / -1; }
-  .archive-recent-link { margin-top: 6px; color: var(--ink-2); }
-  .archive-media { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 4vw, 54px); margin-block: clamp(32px, 6vw, 80px); }
-  .archive-media-image { aspect-ratio: 16 / 8; background: var(--panel); overflow: hidden; }
-  .archive-media-caption { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 12px; min-height: 44px; padding-block: 12px; border-bottom: var(--archive-divider); }
-  .archive-media-caption h2 { font-size: clamp(20px, 2.4vw, 28px); }
-  .archive-media-caption > span:not(.archive-arrow) { color: var(--ink-2); font-size: 13px; overflow-wrap: anywhere; }
-  .archive-media-caption .archive-arrow { grid-column: 3; }
-  .archive-about { display: flex; justify-content: space-between; align-items: center; gap: 12px 28px; padding-block: 2px clamp(28px, 5vw, 60px); }
+  .archive-note-list time { grid-column: 1/-1; }
+  .archive-recent-link { margin-top: 8px; color: var(--ink-2); }
+  .archive-recent-link:hover { color: var(--rose); }
+
+  /* =========================================================
+   *  相册 / 影像卡片 — 大图 + overlay 文字
+   * ======================================================= */
+  .archive-media {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+    /* 不加内边距，贴边，给整页做呼吸感 */
+  }
+  .archive-media-entry { display: block; position: relative; overflow: hidden; }
+  .archive-media-image {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: var(--panel);
+    overflow: hidden;
+  }
+  /* 图片本体 */
+  .archive-media-image > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1);
+    transition: transform .6s cubic-bezier(.25,.46,.45,.94),
+                filter .4s ease;
+    filter: saturate(.75) brightness(.7);
+  }
+  .archive-media-entry:hover .archive-media-image > img {
+    transform: scale(1.04);
+    filter: saturate(.95) brightness(.85);
+  }
+
+  /* Overlay */
+  .archive-media-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: clamp(18px, 3vw, 36px);
+    background: linear-gradient(to top,
+      rgba(10,8,18,.85) 0%,
+      rgba(10,8,18,.3) 50%,
+      transparent 100%
+    );
+    color: #fff;
+    pointer-events: none;
+  }
+  .archive-media-no {
+    position: absolute;
+    top: clamp(14px, 2vw, 24px);
+    left: clamp(18px, 3vw, 36px);
+    color: rgba(255,255,255,.35);
+    font-size: .64rem;
+    letter-spacing: .22em;
+    font-weight: 600;
+  }
+  .archive-media-text { margin-bottom: 4px; }
+  .archive-media-text h2 {
+    margin: 0 0 4px;
+    font: 500 clamp(26px, 3.5vw, 48px)/1.1 var(--font-serif);
+    letter-spacing: -.03em;
+    transition: color .2s;
+  }
+  .archive-media-entry:hover .archive-media-text h2 { color: var(--rose); }
+  .archive-media-text p {
+    margin: 0;
+    color: rgba(255,255,255,.55);
+    font-size: .82rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .archive-media-arrow {
+    position: absolute;
+    bottom: clamp(18px, 3vw, 36px);
+    right: clamp(18px, 3vw, 36px);
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 50%;
+    font-size: 1rem;
+    color: rgba(255,255,255,.7);
+    transition: background .2s, border-color .2s, color .2s;
+  }
+  .archive-media-entry:hover .archive-media-arrow {
+    background: var(--rose);
+    border-color: var(--rose);
+    color: #fff;
+  }
+
+  /* =========================================================
+   *  关于
+   * ======================================================= */
+  .archive-about {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px 28px;
+    padding: clamp(28px, 5vw, 54px) clamp(28px, 6vw, 96px);
+  }
   .archive-about p { margin: 0; max-width: 36em; color: var(--ink-2); font-size: 14px; line-height: 1.8; }
-  .archive-about .archive-link { flex-shrink: 0; }
-  @media (hover: hover) {
-    .archive-actions .archive-primary:hover { background: var(--ink); border-color: var(--ink); }
-    .archive-link:hover, .archive-feature:hover h3, .archive-note-list a:hover, .archive-media-entry:hover h2 { color: var(--rose-2); }
-  }
-  @media (max-width: 760px) {
-    .archive-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: 36px 30px; }
-    .archive-intro h1 { font-size: clamp(52px, 13vw, 80px); }
-    .archive-intro p { margin-top: 12px; }
-    .archive-actions { margin-top: 18px; }
-    .archive-visual { gap: 8px; }
-    .archive-cover-frame { aspect-ratio: 16 / 11; }
-    .archive-notes, .archive-media { grid-template-columns: minmax(0, 1fr); }
-    .archive-feature { grid-template-columns: minmax(0, 1fr) auto; }
-    .archive-note-image { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
-    .archive-about { align-items: start; flex-direction: column; }
-  }
+  .archive-about .archive-link { flex-shrink: 0; color: var(--ink-2); }
+  .archive-about .archive-link:hover { color: var(--rose); }
+
+  /* =========================================================
+   *  滚动入场动画
+   * ======================================================= */
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      .archive-section-head {
-        animation: archive-section-in linear both;
+      .archive-section-head, .archive-about {
+        animation: archive-fade-up linear both;
         animation-timeline: view();
-        animation-range: entry 0% entry 100%;
+        animation-range: entry 0% entry 80%;
       }
     }
   }
-  @keyframes archive-section-in {
-    from { opacity: .8; transform: translateY(6px); }
-    to { opacity: 1; transform: none; }
+  @keyframes archive-fade-up {
+    from { opacity: .6; transform: translateY(10px); }
+    to   { opacity: 1;  transform: none; }
+  }
+
+  /* =========================================================
+   *  响应式
+   * ======================================================= */
+  @media (max-width: 900px) {
+    .archive-hero-body { padding-inline: clamp(20px, 5vw, 48px); }
+    .archive-media { grid-template-columns: 1fr; }
+    .archive-media-image { aspect-ratio: 16/9; }
+  }
+  @media (max-width: 760px) {
+    .archive-updates, .archive-about { padding-inline: 20px; }
+    .archive-intro h1 { font-size: clamp(52px, 13vw, 76px); }
+    .archive-cover-label { display: none; }
+    .archive-notes, .archive-feature { grid-template-columns: 1fr; }
+    .archive-note-image { aspect-ratio: 16/9; }
+    .archive-about { flex-direction: column; align-items: flex-start; }
+    .archive-filmstrip { height: 72px; }
   }
 </style>
