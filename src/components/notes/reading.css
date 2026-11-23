@@ -51,15 +51,16 @@
 .toc-level-3 { padding-left:12px; font-size:.72rem; opacity:.8; }
 
 /* ---- 代码块工具栏 ---- */
-.md-code-block { position:relative; margin:1.6em 0; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--bg-2); }
-.md-code-block pre { margin:0; padding:18px; overflow:auto; font-size:.84rem; line-height:1.65; background:transparent; border:none; border-radius:0; }
-.md-code-block code { font-size:inherit; }
+.md-code-block { position:relative; margin:1.6em 0; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--bg-2); max-width:100%; }
+.md-code-block pre { margin:0; padding:18px; overflow-x:auto; max-width:100%; font-size:.84rem; line-height:1.65; background:transparent; border:none; border-radius:0; }
+.md-code-block code { font-size:inherit; white-space:pre; }
 .md-code-block::before { content:attr(data-lang); position:absolute; top:10px; right:52px; padding:2px 7px; border-radius:5px; background:color-mix(in srgb,var(--rose) 14%,transparent); color:var(--rose); font-size:.64rem; letter-spacing:.1em; text-transform:uppercase; pointer-events:none; opacity:.85; }
 .md-code-copy { position:absolute; top:9px; right:10px; padding:4px 10px; border:1px solid var(--line); border-radius:7px; background:var(--bg-2); color:var(--ink-3); font-size:.7rem; cursor:pointer; transition:color .15s, border-color .15s; z-index:1; }
 .md-code-copy:hover { color:var(--rose); border-color:var(--rose); }
 
 /* ---- Shiki 双主题（Kisara / SYNAPSE 自动适配） ---- */
-.shiki { margin:0; overflow:auto; }
+.shiki { margin:0; overflow-x:auto; max-width:100%; }
+.shiki code { display:block; width:max-content; min-width:100%; padding:18px; font-size:.84rem; line-height:1.65; }
 html:not([data-theme="synapse"]) .shiki span { color:var(--shiki-light,inherit) !important; }
 html[data-theme="synapse"] .shiki span { color:var(--shiki-dark,inherit) !important; }
 
