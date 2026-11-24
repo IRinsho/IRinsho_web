@@ -100,7 +100,27 @@ function bootHome() {
     button.addEventListener('click', () => select(button), { signal });
   });
 
+  const hero = root.querySelector('.archive-hero');
+  const split = root.querySelector('.archive-hero-split');
+  let parallaxFrame = 0;
+  const updateHero = () => {
+    parallaxFrame = 0;
+    if (!hero || !split || disposed) return;
+    const rect = hero.getBoundingClientRect();
+    const progress = motion.matches ? 0 : Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height)));
+    split.style.setProperty('--hero-progress', progress.toFixed(4));
+  };
+  const queueHero = () => {
+    if (!parallaxFrame) parallaxFrame = requestAnimationFrame(updateHero);
+  };
+  window.addEventListener('scroll', queueHero, { passive: true, signal });
+  window.addEventListener('resize', queueHero, { passive: true, signal });
+  motion.addEventListener('change', queueHero, { signal });
+  updateHero();
+
   dispose = () => {
+    cancelAnimationFrame(parallaxFrame);
+    split?.style.removeProperty('--hero-progress');
     disposed = true;
     activeRoot = undefined;
     previewVersion++;

@@ -18,12 +18,14 @@ const galleryPreview = galleryPhotos[0];
 const videoPreview = videos.filter(video => hasLocalImage(video.poster))
   .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))[0];
 const [latest, ...otherNotes] = recentNotes(5);
+const latestSource = notes.find(note => note.id === latest?.id);
+const readingMinutes = Math.max(1, Math.ceil(String(latestSource?.content || '').length / 500));
 ---
 <Base title={`${config.name} · 个人档案`} description={config.homeMotto} image={cover?.src} isHome={true}>
   <div class="archive-home" data-home>
     <section class="archive-hero" aria-labelledby="archive-title">
       <div class="archive-shell">
-        <p class="archive-eyebrow" data-home-reveal><span>001 / PERSONAL ARCHIVE</span><span>IMAGE · WORD · MOTION</span></p>
+        <p class="archive-eyebrow" data-home-reveal><span>PERSONAL ARCHIVE — ISSUE 2026</span><span>IMAGE · WORD · MOTION</span></p>
         <div class="archive-hero-split" data-home-group>
           <div class="archive-intro" data-home-reveal>
             <p class="archive-kicker">一些记录，一些喜欢。</p>
@@ -58,7 +60,7 @@ const [latest, ...otherNotes] = recentNotes(5);
           <a class="archive-feature" href={latest.href}>
             <div class="archive-note-image"><img src={latest.image} alt="" loading="lazy" decoding="async" /></div>
             <div class="archive-feature-copy">
-              <p class="archive-meta"><span>{latest.category}</span>{latest.date && <time datetime={latest.date}>{latest.dateLabel}</time>}</p>
+              <p class="archive-meta"><span>{latest.category}</span>{latest.date && <time datetime={latest.date}>{latest.dateLabel}</time>}<span>约 {readingMinutes} 分钟阅读</span></p>
               <h3>{latest.title}<span aria-hidden="true">↗</span></h3>
               {latest.summary && <p class="archive-summary">{latest.summary}</p>}
             </div>
@@ -242,4 +244,28 @@ const [latest, ...otherNotes] = recentNotes(5);
     .archive-home *, .archive-home *::before, .archive-home *::after { animation: none !important; transition: none !important; }
     .archive-feature:hover img, .archive-media-entry:hover .archive-media-image > img { transform: none; }
   }
+  /* Darkroom finishes and progressive scroll enhancement. */
+  .archive-primary { border-radius: 999px; }
+  .archive-link > span { transition: translate .3s ease; }
+  .archive-link:hover > span { translate: 4px -2px; }
+  .archive-cover-mat { border-radius: 12px; padding: 8px; background: linear-gradient(135deg, color-mix(in srgb,var(--ink) 8%,var(--bg)),var(--bg)); }
+  .archive-cover img { display:block; border-radius: 7px; }
+  .archive-notes { grid-template-columns: minmax(0,3fr) minmax(0,2fr); }
+  .archive-summary { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .archive-media-image { border:1px solid var(--home-line); border-radius:10px; }
+  .archive-media-caption > span { display:grid; place-items:center; width:40px; height:40px; border:1px solid var(--home-line); border-radius:50%; transition: background .3s ease,color .3s ease; }
+  .archive-media-entry:hover .archive-media-caption > span { background:var(--rose-2); color:var(--bg); }
+  .archive-media-entry:hover .archive-media-image > img { transform:scale(1.03); }
+  .archive-thumbnails button, .archive-thumbnails img { border-radius:6px; }
+  .archive-arrow { opacity:0; translate:-6px 0; transition:opacity .3s ease,translate .3s ease; }
+  .archive-note-list a:is(:hover,:focus-visible) .archive-arrow { opacity:1; translate:0; }
+  .archive-home [data-home-reveal].is-revealed { transition-timing-function:cubic-bezier(.16,1,.3,1); }
+  .archive-hero-split { --hero-progress:0; }
+  .archive-hero-split > .archive-intro { translate:0 calc(var(--hero-progress) * -24px); opacity:calc(1 - var(--hero-progress) * .6); }
+  .archive-hero-split > .archive-cover { translate:0 calc(var(--hero-progress) * -42px); scale:calc(1 - var(--hero-progress) * .03); opacity:calc(1 - var(--hero-progress) * .3); }
+  [data-home-reveal].is-pending .archive-note-image img, [data-home-reveal].is-pending .archive-media-image > img { transform:scale(1.08); }
+  .archive-scroll > span { animation:home-breathe 2.8s ease-in-out infinite; }
+  @keyframes home-breathe { 50% { translate:0 4px; opacity:.5; } }
+  @media (max-width:700px) { .archive-notes { grid-template-columns:1fr; } .archive-hero-split > .archive-intro, .archive-hero-split > .archive-cover { translate:none; scale:1; opacity:1; } }
+  @media (prefers-reduced-motion:reduce) { .archive-hero-split > .archive-intro, .archive-hero-split > .archive-cover { translate:none; scale:1; opacity:1; } .archive-arrow { opacity:1; translate:none; } }
 </style>
