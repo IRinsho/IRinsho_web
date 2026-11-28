@@ -4,16 +4,16 @@
     "type": "split",
     "children": [
       {
-        "id": "f078f9530bc926df",
+        "id": "1c87b5c1e19ad05a",
         "type": "tabs",
         "children": [
           {
-            "id": "82ec2bc844b87f93",
+            "id": "fed78e98d6749492",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "c语言学习/冒泡排顺序.md",
+                "file": "c语言学习/循环右移问题.md",
                 "mode": "preview",
                 "source": true,
                 "backlinks": true,
@@ -28,7 +28,7 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "冒泡排顺序"
+              "title": "循环右移问题"
             }
           }
         ]
@@ -93,7 +93,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 255.70602416992188
+    "width": 264.8333435058594
   },
   "right": {
     "id": "238c49d96ecde3c3",
@@ -109,6 +109,7 @@
             "state": {
               "type": "backlink",
               "state": {
+                "file": "c语言学习/矩阵乘法c语言.md",
                 "collapseAll": true,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -127,6 +128,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
+                "file": "c语言学习/矩阵乘法c语言.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
@@ -169,7 +171,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "c语言练习总结.md",
+                "file": "c语言学习/矩阵乘法C语言.md",
                 "followCursor": false,
                 "showSearch": true,
                 "searchQuery": ""
@@ -184,10 +186,20 @@
             "state": {
               "type": "file-properties",
               "state": {
-                "file": "c语言学习/冒泡排顺序.md"
+                "file": "c语言学习/循环右移问题.md"
               },
               "icon": "lucide-info",
               "title": "笔记属性"
+            }
+          },
+          {
+            "id": "6371dee316356c1d",
+            "type": "leaf",
+            "state": {
+              "type": "git-view",
+              "state": {},
+              "icon": "git-pull-request",
+              "title": "Source Control"
             }
           }
         ],
@@ -195,49 +207,52 @@
       }
     ],
     "direction": "horizontal",
-    "width": 388.1666259765625
+    "width": 357.1666259765625
   },
   "left-ribbon": {
     "hiddenItems": {
+      "bases:新建数据库": false,
       "switcher:打开快速切换": false,
       "graph:查看关系图谱": false,
       "canvas:新建白板": false,
       "daily-notes:打开/创建今天的日记": false,
       "templates:插入模板": false,
       "command-palette:打开命令面板": false,
-      "bases:新建数据库": false,
-      "obsidian-wordpress:发布到 WordPress": false,
-      "obsidian-git:Open Git source control": false
+      "obsidian-git:Open Git source control": false,
+      "audio-recorder:开始/结束录音": false,
+      "random-note:开始漫游笔记": false
     }
   },
-  "active": "82ec2bc844b87f93",
+  "active": "fed78e98d6749492",
   "lastOpenFiles": [
-    "矩阵转置.md",
+    "渲染/未命名 1.md",
+    "Maya.md",
+    "渲染",
+    "AI实现AE输入法自动切换.md",
     "未命名.md",
+    "c语言学习/矩阵转置.md",
+    "c语言学习/选择排序.md",
+    "c语言学习/一些可能会用到的函数.md",
     "c语言学习/循环右移问题.md",
+    "c语言学习/特殊换行代码.md",
+    "c语言学习/插入 数字.md",
+    "未命名.base",
+    "c语言学习/冒泡排顺序.md",
+    "c语言学习/判断素数.md",
+    "c语言学习/矩阵乘法C语言.md",
+    "c语言学习/斐波那契数列.md",
+    "c语言学习/二维数组.md",
+    "c语言学习/去掉末尾的空格.md",
     "c语言学习/水仙花数.md",
+    "c语言学习/今年还有多少天.md",
+    "c语言学习/实现倒序输出（for循环）.md",
     "c语言学习/输出最大的字符串.md",
     "c语言学习/如何输出字符串位数.md",
-    "c语言学习/去掉末尾的空格.md",
     "c语言学习/读入所有字符串，并删掉末尾换行符.md",
-    "c语言学习/二维数组.md",
-    "c语言学习/今年还有多少天.md",
     "c语言学习/练习.md",
-    "c语言学习/冒泡排顺序.md",
     "_怎么用.md",
-    "c语言学习/插入 数字.md",
     "c语言学习/strxxx.md",
     "c语言学习/c语言练习总结.md",
-    "c语言学习/一元二次方程求解.md",
-    "c语言学习/特殊换行代码.md",
-    "c语言学习/使用 C 语言实现的“输入某一时刻，输出下一秒”.md",
-    "c语言学习/实现倒序输出（for循环）.md",
-    "c语言学习/求最大公约数以及最小公倍数.md",
-    "c语言学习/判断素数.md",
-    "c语言学习/将所有字符按照字典顺序排列.md",
-    "c语言学习/给定一个日期，输出这个日期是该年的第几天。.md",
-    "c语言学习/斐波那契数列.md",
-    "C语言指针入门练习题.md",
     "attachments/p1.png",
     "attachments/p2.png",
     "attachments/p3.png",
@@ -251,7 +266,6 @@
     "c语言学习/代码截图",
     "c语言学习",
     "c语言学习/如何实现把每一位上的数独立输出出来（for循环）既 C语言中手动遍历字符串的经典写法",
-    "未命名.base",
     "未命名 1.base",
     "未命名 1.canvas",
     "未命名.canvas",
