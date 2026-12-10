@@ -182,3 +182,9 @@ int main() {
 /* 去掉 fgets 留下的换行符 */
     str[strcspn(str, "\r\n")] = '\0';
 ```
+
+```dataview
+LIST
+FROM #C语言
+SORT date DESC
+```

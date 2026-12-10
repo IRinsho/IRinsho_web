@@ -138,3 +138,9 @@ int main() {
 printf("%d:%d:%d", hour, minute, second);
 }
 ```
+
+```dataview
+LIST
+FROM #C语言
+SORT date DESC
+```

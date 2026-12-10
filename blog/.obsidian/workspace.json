@@ -8,12 +8,12 @@
         "type": "tabs",
         "children": [
           {
-            "id": "fed78e98d6749492",
+            "id": "821e48d022b4df96",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "c语言学习/循环右移问题.md",
+                "file": "c++/宏.md",
                 "mode": "preview",
                 "source": true,
                 "backlinks": true,
@@ -28,10 +28,107 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "循环右移问题"
+              "title": "宏"
+            }
+          },
+          {
+            "id": "503d5a1f48fda74e",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "c++/宏.md",
+                "mode": "preview",
+                "source": true,
+                "backlinks": true,
+                "backlinkOpts": {
+                  "collapseAll": false,
+                  "extraContext": false,
+                  "sortOrder": "alphabetical",
+                  "showSearch": false,
+                  "searchQuery": "",
+                  "backlinkCollapsed": false,
+                  "unlinkedCollapsed": true
+                }
+              },
+              "icon": "lucide-file",
+              "title": "宏"
+            }
+          },
+          {
+            "id": "ca23e11c6edf09a0",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "c++或c/结构体例题.md",
+                "mode": "preview",
+                "source": true,
+                "backlinks": true,
+                "backlinkOpts": {
+                  "collapseAll": false,
+                  "extraContext": false,
+                  "sortOrder": "alphabetical",
+                  "showSearch": false,
+                  "searchQuery": "",
+                  "backlinkCollapsed": false,
+                  "unlinkedCollapsed": true
+                }
+              },
+              "icon": "lucide-file",
+              "title": "结构体例题"
+            }
+          },
+          {
+            "id": "e919f17fd7f18a32",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "c语言学习/指针数组.md",
+                "mode": "preview",
+                "source": true,
+                "backlinks": true,
+                "backlinkOpts": {
+                  "collapseAll": false,
+                  "extraContext": false,
+                  "sortOrder": "alphabetical",
+                  "showSearch": false,
+                  "searchQuery": "",
+                  "backlinkCollapsed": false,
+                  "unlinkedCollapsed": true
+                }
+              },
+              "icon": "lucide-file",
+              "title": "指针数组"
+            }
+          },
+          {
+            "id": "db7b589020c865d0",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "动态内存（c）.md",
+                "mode": "preview",
+                "source": true,
+                "backlinks": true,
+                "backlinkOpts": {
+                  "collapseAll": false,
+                  "extraContext": false,
+                  "sortOrder": "alphabetical",
+                  "showSearch": false,
+                  "searchQuery": "",
+                  "backlinkCollapsed": false,
+                  "unlinkedCollapsed": true
+                }
+              },
+              "icon": "lucide-file",
+              "title": "动态内存（c）"
             }
           }
-        ]
+        ],
+        "currentTab": 4
       }
     ],
     "direction": "vertical"
@@ -171,7 +268,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "c语言学习/矩阵乘法C语言.md",
+                "file": "动态内存（c）.md",
                 "followCursor": false,
                 "showSearch": true,
                 "searchQuery": ""
@@ -186,7 +283,7 @@
             "state": {
               "type": "file-properties",
               "state": {
-                "file": "c语言学习/循环右移问题.md"
+                "file": "动态内存（c）.md"
               },
               "icon": "lucide-info",
               "title": "笔记属性"
@@ -203,7 +300,7 @@
             }
           }
         ],
-        "currentTab": 5
+        "currentTab": 4
       }
     ],
     "direction": "horizontal",
@@ -223,36 +320,37 @@
       "random-note:开始漫游笔记": false
     }
   },
-  "active": "fed78e98d6749492",
+  "active": "db7b589020c865d0",
   "lastOpenFiles": [
-    "渲染/未命名 1.md",
-    "Maya.md",
-    "渲染",
-    "AI实现AE输入法自动切换.md",
+    "c语言学习/指针数组.md",
+    "动态内存（c）.md",
+    "c++或c/结构体例题.md",
+    "c++或c/结构体对照.md",
+    "c++或c/字符串、数组的传递.md",
+    "c++或c/宏.md",
+    "未命名.base",
+    "c++或c/c++与c的不同点.md",
     "未命名.md",
-    "c语言学习/矩阵转置.md",
-    "c语言学习/选择排序.md",
+    "c++或c/c++二维数组.md",
+    "c++或c/函数宏.md",
+    "c语言学习/二维数组的传递.md",
+    "c语言学习/strxxx.md",
+    "c语言学习/C语言指针入门练习题.md",
+    "c语言学习/c语言练习总结.md",
+    "c语言学习/一元二次方程求解.md",
     "c语言学习/一些可能会用到的函数.md",
     "c语言学习/循环右移问题.md",
+    "c语言学习/选择排序.md",
     "c语言学习/特殊换行代码.md",
-    "c语言学习/插入 数字.md",
-    "未命名.base",
-    "c语言学习/冒泡排顺序.md",
-    "c语言学习/判断素数.md",
-    "c语言学习/矩阵乘法C语言.md",
-    "c语言学习/斐波那契数列.md",
-    "c语言学习/二维数组.md",
-    "c语言学习/去掉末尾的空格.md",
     "c语言学习/水仙花数.md",
-    "c语言学习/今年还有多少天.md",
-    "c语言学习/实现倒序输出（for循环）.md",
     "c语言学习/输出最大的字符串.md",
+    "c语言学习/使用 C 语言实现的“输入某一时刻，输出下一秒”.md",
+    "c语言学习/实现倒序输出（for循环）.md",
     "c语言学习/如何输出字符串位数.md",
-    "c语言学习/读入所有字符串，并删掉末尾换行符.md",
-    "c语言学习/练习.md",
-    "_怎么用.md",
-    "c语言学习/strxxx.md",
-    "c语言学习/c语言练习总结.md",
+    "c语言学习/去掉末尾的空格.md",
+    "c语言学习/求最大公约数以及最小公倍数.md",
+    "c++或c",
+    "渲染",
     "attachments/p1.png",
     "attachments/p2.png",
     "attachments/p3.png",
