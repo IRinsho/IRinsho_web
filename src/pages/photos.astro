@@ -44,6 +44,7 @@ const dimAttrs = (p) => (p.w > 0 && p.h > 0 ? { width: p.w, height: p.h } : {});
     参考站那面「浮在黑里的照片墙」就是靠这套变量还原的：
     两侧的卡不只是缩小，还要 rotateY 转开、往后退、压暗 —— 少一样都不像。
   */}
+  <button type="button" id="switchGrid" aria-pressed="false">切换到索引 · INDEX</button>
   <section class="pg" id="gallery">
     {/* 背景里几张虚化的回声：让照片墙有"延伸出去"的错觉（纯装饰） */}
     <div class="pg-field" aria-hidden="true">
@@ -109,7 +110,7 @@ const dimAttrs = (p) => (p.w > 0 && p.h > 0 ? { width: p.w, height: p.h } : {});
       <button class="pg-btn" type="button" data-pg="next" aria-label="下一张">›</button>
     </div>
 
-    <p class="pg-hint" aria-hidden="true">滚轮 / ← → 换一张 · 点开看大图</p>
+    <p class="pg-hint" aria-hidden="true">← → 换一张 · 点开看大图</p>
   </section>
 
   {photos.length === 0 && (
@@ -119,22 +120,42 @@ const dimAttrs = (p) => (p.w > 0 && p.h > 0 ? { width: p.w, height: p.h } : {});
   )}
 
   <!-- 灯箱 -->
-  <div class="lightbox" id="lightbox" hidden>
+  <div role="dialog" aria-modal="true" aria-label="照片预览" class="lightbox" id="lightbox" hidden>
     <button class="lb-btn lb-close" data-lb="close" aria-label="关闭">✕</button>
     <button class="lb-btn lb-prev" data-lb="prev" aria-label="上一张">‹</button>
     <figure class="lb-stage">
-      <img id="lbImage" alt="" />
+      <img data-ambient id="lbImage" alt="" />
       <figcaption class="lb-caption">
         <strong id="lbTitle"></strong>
         <span id="lbDesc"></span>
         <span class="lb-counter" id="lbCounter"></span>
       </figcaption>
+      <div id="filmstrip"></div>
     </figure>
     <button class="lb-btn lb-next" data-lb="next" aria-label="下一张">›</button>
   </div>
 
   <script>
+    document.addEventListener('astro:page-load', () => {
     const box = document.getElementById('lightbox');
+    if (!box || box.dataset.ready) return;
+    box.dataset.ready = '1';
+    const life = new AbortController();
+    document.addEventListener('astro:before-swap',()=>life.abort(),{once:true});
+    const strip = document.getElementById('filmstrip');
+    const grid = document.getElementById('switchGrid');
+    let indexMode = false;
+    let returnFocus;
+    grid.onclick = () => {
+      const toggle = () => {
+        indexMode = document.getElementById('gallery').classList.toggle('indexed');
+        grid.setAttribute('aria-pressed', String(indexMode));
+        grid.textContent = indexMode ? '返回画廊 · GALLERY' : '切换到索引 · INDEX';
+        layout();
+      };
+      if (reduceMotion || !document.startViewTransition) toggle();
+      else document.startViewTransition(toggle);
+    };
     const imgEl = document.getElementById('lbImage');
     const titleEl = document.getElementById('lbTitle');
     const descEl = document.getElementById('lbDesc');
@@ -153,6 +174,14 @@ const dimAttrs = (p) => (p.w > 0 && p.h > 0 ? { width: p.w, height: p.h } : {});
     function open(i) {
       const list = visible();
       if (i < 0 || i >= list.length) return;
+      if (box.hidden) {
+        returnFocus = list[i];
+        strip.replaceChildren(...list.map((card,j)=>{
+          const b = document.createElement('button');
+          const img = new Image(); img.src = card.dataset.src; img.alt = card.dataset.title;
+          b.append(img); b.onclick = () => open(j); return b;
+        }));
+      }
       current = i;
       const el = list[i];
       // 灯箱也用成品图宽高占位，切换照片时不会先塌成一条再撑开（比例仍由 CSS 的 contain 保持）
@@ -164,12 +193,19 @@ const dimAttrs = (p) => (p.w > 0 && p.h > 0 ? { width: p.w, height: p.h } : {});
       titleEl.textContent = el.dataset.title || '';
       descEl.textContent = el.dataset.desc || '';
       counterEl.textContent = pad(i + 1) + ' / ' + pad(list.length);
+      const entering = box.hidden;
       box.hidden = false;
+      if(entering) box.querySelector('.lb-close').focus({preventScroll:true});
+      Array.from(strip.children).forEach((b,j)=>b.setAttribute('aria-pressed', String(j===i)));
+      strip.children[i]?.scrollIntoView({block:'nearest',inline:'center'});
+      if(!reduceMotion) imgEl.animate([{opacity:.25,scale:'.98'},{opacity:1,scale:'1'}],{duration:350});
       document.body.style.overflow = 'hidden';
     }
 
     function close() {
+      if(box.hidden) return;
       box.hidden = true;
+      returnFocus?.focus({preventScroll:true});
       imgEl.removeAttribute('src');
       current = -1;
       document.body.style.overflow = '';
@@ -214,7 +250,7 @@ const dimAttrs = (p) => (p.w > 0 && p.h > 0 ? { width: p.w, height: p.h } : {});
         el.style.setProperty('--d', d);
         el.style.setProperty('--abs', Math.min(LIMIT + 0.6, Math.abs(raw)));
         el.dataset.active = d === 0 ? '1' : '';
-        const far = Math.abs(raw) > LIMIT;
+        const far = !indexMode && document.documentElement.dataset.theme==='synapse' && Math.abs(raw)>LIMIT;
         el.style.visibility = far ? 'hidden' : '';
         el.style.pointerEvents = far ? 'none' : '';
       });
@@ -285,7 +321,7 @@ const dimAttrs = (p) => (p.w > 0 && p.h > 0 ? { width: p.w, height: p.h } : {});
       const list = visible();
       const i = list.indexOf(card);
       if (i < 0) return;
-      if (i === active) open(i);
+      if (indexMode || i === active || document.documentElement.dataset.theme !== 'synapse') open(i);
       else setActive(i);
     });
     stage.addEventListener('keydown', (e) => {
@@ -296,7 +332,7 @@ const dimAttrs = (p) => (p.w > 0 && p.h > 0 ? { width: p.w, height: p.h } : {});
       const list = visible();
       const i = list.indexOf(card);
       if (i < 0) return;
-      if (i === active) open(i);
+      if (indexMode || i === active || document.documentElement.dataset.theme !== 'synapse') open(i);
       else setActive(i);
     });
 
@@ -321,11 +357,20 @@ const dimAttrs = (p) => (p.w > 0 && p.h > 0 ? { width: p.w, height: p.h } : {});
       }
       if (e.key === 'ArrowLeft') setActive(active - 1);
       if (e.key === 'ArrowRight') setActive(active + 1);
+    }, {signal:life.signal});
+    let touch;
+    imgEl.addEventListener('touchstart',e=>{touch=e.touches[0]},{passive:true});
+    imgEl.addEventListener('touchend',e=>{
+      if(!touch) return;
+      const end=e.changedTouches[0], dx=end.clientX-touch.clientX;
+      if(Math.abs(dx)>Math.max(45, Math.abs(end.clientY-touch.clientY))) step(dx<0?1:-1);
+      touch=null;
     });
 
     /* 换主题时重排一次：KISARA 下舞台是普通网格，变量不参与布局，
        但 active 还是要对 —— 切回 SYNAPSE 时位置才不会跳。 */
-    document.addEventListener('theme-swap', layout);
+    window.addEventListener('irinsho:theme', layout,{signal:life.signal});
     layout();
+    });
   </script>
 </Base>

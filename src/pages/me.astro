@@ -5,6 +5,11 @@ import { asset } from '../lib/url.js';
 import HomeJourney from '../components/HomeJourney.astro';
 import Comments from '../components/Comments.astro';
 
+import { notes, coverOf } from '../lib/notes.js';
+const entries = notes.filter(note => /^\d{4}-\d{2}-\d{2}/.test(note.date || '') && note.title)
+  .sort((a, b) => a.date.localeCompare(b.date));
+const moments = entries.filter((note, index) => index === 0 || index === entries.length - 1 ||
+  entries[index - 1].date.slice(0, 7) !== note.date.slice(0, 7));
 const me = config.me || {};
 const sidenav = me.sidenav || [];
 const friend = me.friend || {};
@@ -73,6 +78,34 @@ const linkIcon = '<path d="M10.5 13.5a5 5 0 0 0 7 0l2.5-2.5a5 5 0 0 0-7-7l-1 1"/
     </nav>
   </div>
 
+  {moments.length > 0 && <section class="memoirs" aria-labelledby="memoirs-title">
+    <header><small>FIELD NOTES / {entries.length} 篇</small><h2 id="memoirs-title">一路写下的笔记</h2><a href={asset('notes/')}>全部笔记 ↗</a></header>
+    <ol>{moments.map((note, index) => {
+      const cover = coverOf(note.cover);
+      return <li><a href={asset(`notes/${note.id}/`)}>
+        <small><time datetime={note.date}>{note.date.slice(0, 10)}</time> · {index === 0 ? '最早的记录' : index === moments.length - 1 ? '最近写下' : note.category || '月初记录'}</small>
+        <strong>{note.title}</strong>
+        {note.summary && <p>{note.summary}</p>}
+        {cover && <img src={asset(cover)} alt="" loading="lazy" />}
+      </a></li>;
+    })}</ol>
+  </section>}
+  <style>
+    .memoirs { display:grid; grid-template-columns: 1fr 2fr; gap:32px; align-items:start; max-width:1120px; margin:clamp(52px,9vw,132px) auto; padding-inline:5%; }
+    .memoirs header { position:sticky; top:110px; }
+    .memoirs h2 { font:400 clamp(24px,3vw,42px)/1.5 var(--font-serif); margin:12px 0 24px; }
+    .memoirs small { font:12px/1.6 var(--font-mono); color:var(--ink-2); }
+    .memoirs header a { font-size:14px; color:var(--rose); }
+    .memoirs ol { margin:0; padding:0; list-style:none; border-left:1px solid var(--line); }
+    .memoirs li a { color:var(--ink); position:relative; display:block; padding:0 0 36px 28px; overflow-wrap:anywhere; }
+    .memoirs li a::before { content:''; position:absolute; top:7px; left:-5px; width:9px; height:9px; border-radius:50%; background:var(--rose); }
+    .memoirs strong { display:block; font:500 clamp(18px,2vw,24px)/1.5 var(--font-serif); margin:6px 0; }
+    .memoirs p { color:var(--ink-2); font-size:14px; line-height:1.8; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .memoirs img { width:96px; aspect-ratio:1.6; object-fit:cover; margin-top:12px; border-radius:6px; }
+    .memoirs li a:is(:hover,:focus-visible) strong { color:var(--rose); }
+    @media (prefers-reduced-motion:no-preference) { .memoirs img { transition:transform .35s; transform-origin:left center; } .memoirs a:is(:hover,:focus-visible) img { transform:scale(1.18); } }
+    @media(max-width:720px) { .memoirs { display:block; } .memoirs header { position:static; margin-bottom:32px; } }
+  </style>
   <div class="me-foot">
     <span>{me.footLeft}</span>
     <span>{me.footRight}</span>

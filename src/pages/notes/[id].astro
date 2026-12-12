@@ -81,6 +81,7 @@ const siteName = config.name || 'IRinsho';
     <div class="note-reading__bar">
       <a class="note-reading__back" href={asset('notes/')} aria-label="返回笔记列表">← <span>返回列表</span></a>
       <span class="note-reading__crumb">{crumb}</span>
+      <button class="note-reading__focus" type="button" data-note-focus aria-pressed="false">专注阅读</button>
       <button class="note-reading__copy" type="button" data-note-copy aria-label="复制文章链接">复制链接</button>
     </div>
 

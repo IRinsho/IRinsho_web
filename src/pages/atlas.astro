@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import {asset} from '../lib/url.js';
+import {photos} from '../lib/photos.js';
+import {recentNotes} from '../lib/recent-notes.js';
+import videos from '../data/videos.js';
+import {existsSync} from 'node:fs';
+import {join} from 'node:path';
+const items=[
+ ...photos.map(p=>({type:'照片',title:p.title,image:asset(p.src),href:asset(p.src)})),
+ ...videos.map(v=>({type:'影像',title:v.title,image:v.poster&&existsSync(join('public',v.poster))?asset(v.poster):'',href:v.sourceUrl||asset('videos/')+'#v-'+encodeURIComponent(v.title)})),
+ ...recentNotes().map(n=>({...n,type:'笔记',image:''}))
+];
+const mix=items.map((item,i)=>({item,i})).sort((a,b)=>(a.i*.618034%1)-(b.i*.618034%1));
+---
+<Base title="ATLAS · 探索档案">
+<section class="atlas">
+  <header><div><small>06　/　ARCHIVE ATLAS</small><h1>探索档案<span>.</span></h1></div>
+    <div>{['全部','照片','影像','笔记'].map((type,i)=><button data-type={type} aria-pressed={i===0}>{type}</button>)}</div>
+  </header>
+  <div class="viewport" aria-label="拖动浏览档案，按 Tab 选择内容" tabindex="0">
+    <div class="map">{mix.map(({item,i})=><a href={item.href} data-kind={item.type} draggable="false">
+      {item.image && <img src={item.image} alt="" draggable="false" loading="lazy"/>}
+      <small>{item.type}　/　{String(i+1).padStart(3,'0')}</small><strong>{item.title}</strong>
+    </a>)}</div>
+  </div>
+  <aside><span>拖动画布 · 点击查看</span><button data-zoom="-1" aria-label="缩小">−</button><button data-zoom="0" title="复位">100%</button><button data-zoom="1" aria-label="放大">＋</button></aside>
+</section>
+</Base>
+<style>
+.atlas{margin:32px auto;width:min(94%,1450px)}header,aside{display:flex;align-items:center;gap:6px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:18px}aside{margin-top:12px;font-size:12px;color:var(--ink-2)}aside span{margin-right:auto}h1{margin:6px 0;font:400 clamp(30px,4vw,56px) var(--font-serif)}small,h1 span{color:var(--rose-2);font:12px var(--font-mono)}h1 span{font-size:inherit}button{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:40px;margin:2px;padding:0 14px;height:42px;cursor:pointer}button[aria-pressed=true],button:hover{color:var(--rose-2);background:var(--rose-dim)}
+.viewport{overflow:auto;height:62svh;cursor:grab;position:relative;isolation:isolate;overscroll-behavior:contain;background:radial-gradient(var(--line) 1px,transparent 1px) 0 0/18px 18px;border:1px solid var(--line);border-radius:16px;scrollbar-width:thin}.viewport:active{cursor:grabbing}.map{display:grid;grid-template-columns:repeat(6,218px);width:max-content;padding:28px 28px 94px;gap:28px;user-select:none;align-items:center}.map a{display:grid;gap:12px;border:1px solid var(--line);padding:14px;background:var(--panel);border-radius:9px;color:var(--ink);text-decoration:none;box-shadow:0 12px 32px #0001}.map a:nth-child(even){translate:0 44px}.map a:hover{border-color:var(--rose-2)}strong{font:500 18px/1.5 var(--font-serif);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.map img{width:100%;height:126px;object-fit:cover;border-radius:4px}
+</style>
+<script>
+ document.addEventListener('astro:page-load',()=>{
+   const root=document.querySelector('.atlas'); if(!root||root.dataset.bound)return;
+   root.dataset.bound='1';
+   const view=root.querySelector('.viewport'),map=root.querySelector('.map');
+   let zoom=1, drag, moved=false;
+   const reset=root.querySelector('[data-zoom="0"]');
+   root.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>{
+     const d=Number(b.dataset.zoom),old=zoom;
+     zoom=d?Math.max(.5,Math.min(1.6,zoom+d*.1)):1;
+     map.style.zoom=String(zoom); reset.textContent=Math.round(zoom*100)+'%';
+     view.scrollTo(d?view.scrollLeft*zoom/old:0,d?view.scrollTop*zoom/old:0);
+   });
+   root.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{
+     root.querySelectorAll('[data-type]').forEach(n=>n.setAttribute('aria-pressed',String(n===b)));
+     const cards=[...map.querySelectorAll('a')];
+     cards.forEach(a=>a.hidden=b.dataset.type!=='全部'&&a.dataset.kind!==b.dataset.type);
+     map.style.gridTemplateColumns=`repeat(${Math.min(6,cards.filter(a=>!a.hidden).length)},218px)`;
+     view.scrollTo(0,0);
+   });
+   view.onpointerdown=e=>{moved=false;if(e.pointerType==='mouse'&&e.button===0)drag=[e.clientX,e.clientY,view.scrollLeft,view.scrollTop]};
+   view.onpointermove=e=>{if(!drag||!e.buttons)return; const [x,y,l,t]=drag;
+     if(Math.hypot(e.clientX-x,e.clientY-y)>5){view.setPointerCapture(e.pointerId);moved=true;view.scrollTo(l+x-e.clientX,t+y-e.clientY)}
+   };
+   view.onpointerup=view.onpointercancel=()=>drag=null;
+   view.addEventListener('click',e=>{if(moved&&e.detail){e.preventDefault();e.stopPropagation()}},true);
+ });
+</script>

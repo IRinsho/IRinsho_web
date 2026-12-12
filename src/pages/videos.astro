@@ -120,6 +120,7 @@ const sorted = items.slice().sort((a, b) => String(b.date || '').localeCompare(S
     {sorted.map((v, i) => (
       <article
         class="video-card"
+        id={'v-'+v.title}
         data-index={i}
         data-category={String(v.category || '').trim()}
         data-title={v.title}
@@ -141,7 +142,7 @@ const sorted = items.slice().sort((a, b) => String(b.date || '').localeCompare(S
         <div class={'thumb' + (!v.cover && v.embedUrl ? (v.live ? ' thumb--live' : ' thumb--gen') : '')}>
           {v.cover ? (
             <img
-              src={asset(v.cover)}
+              data-ambient src={asset(v.cover)}
               alt={v.title}
               loading="lazy"
               data-fallback={v.poster && v.poster !== v.cover ? asset(v.poster) : ''}
@@ -212,10 +213,38 @@ const sorted = items.slice().sort((a, b) => String(b.date || '').localeCompare(S
        如果还拿着旧的（已从文档里移除的）节点去 hidden=false，
        屏幕上什么都不会发生 —— 这也是"切回来点视频没反应"的一半原因。
        所以都改成每次用时现取。 */
+    let delay, preview;
+    function stopPreview() {
+      clearTimeout(delay);
+      if(preview){preview.pause();preview.remove();preview=null;}
+    }
+    document.addEventListener('pointerover',e=>{
+      const card=e.target.closest('.video-card');
+      if(!card || card.contains(e.relatedTarget) || e.pointerType!=='mouse') return;
+      stopPreview();
+      if(!card.dataset.src || !matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches || navigator.connection?.saveData) return;
+      const src=new URL(card.dataset.src,location.href);
+      if(src.origin!==location.origin || !/\.(mp4|webm)$/i.test(src.pathname)) return;
+      delay=setTimeout(()=>{
+        const v=document.createElement('video');
+        preview=v;v.className='cinema-preview';v.muted=true;v.playsInline=true;v.loop=true;v.src=src.href;
+        card.querySelector('.thumb').append(v);
+        v.play().then(()=>v.classList.add('playing')).catch(()=>v.remove());
+      },350);
+    });
+    document.addEventListener('pointerout',e=>{
+      const card=e.target.closest('.video-card');
+      if(card && !card.contains(e.relatedTarget))stopPreview();
+    });
+    document.addEventListener('astro:before-swap',stopPreview);
+    document.addEventListener('keydown',e=>{
+      if(e.target.matches('.video-card') && ['Enter',' '].includes(e.key)){e.preventDefault();e.target.click()}
+    });
     const $modal = () => document.getElementById('videoModal');
     const $body = () => document.getElementById('vmBody');
 
     function open(card) {
+      stopPreview();
       const modal = $modal();
       const body = $body();
       if (!modal || !body) return;

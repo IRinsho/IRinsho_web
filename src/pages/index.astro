@@ -23,7 +23,7 @@ const readingMinutes = Math.max(1, Math.ceil(String(latestSource?.content || '')
 ---
 <Base title={`${config.name} · 个人档案`} description={config.homeMotto} image={cover?.src} isHome={true}>
   <div class="archive-home" data-home>
-    <section class="archive-hero" aria-labelledby="archive-title">
+    <section class="archive-hero" aria-labelledby="archive-title" data-chapter="001">
       <div class="archive-shell">
         <p class="archive-eyebrow" data-home-reveal><span>PERSONAL ARCHIVE — ISSUE 2026</span><span>IMAGE · WORD · MOTION</span></p>
         <div class="archive-hero-split" data-home-group>
@@ -36,9 +36,9 @@ const readingMinutes = Math.max(1, Math.ceil(String(latestSource?.content || '')
               <a class="archive-link" href={asset('photos/')}>去相册 <span aria-hidden="true">↗</span></a>
             </div>
           </div>
-          {cover && <figure class="archive-cover" data-home-reveal>
+          {cover && <figure class="archive-cover" data-home-reveal data-magnetic data-ambient>
             <div class="archive-cover-mat">
-              <img src={asset(cover.src)} alt={cover.desc || cover.title} width={cover.w || undefined} height={cover.h || undefined} fetchpriority="high" decoding="async" />
+              <img data-ambient src={asset(cover.src)} alt={cover.desc || cover.title} width={cover.w || undefined} height={cover.h || undefined} fetchpriority="high" decoding="async" />
             </div>
             <figcaption><span>FIG 01 <span class="archive-caption-title">{cover.title}</span></span><span>{cover.album}</span></figcaption>
           </figure>}
@@ -50,7 +50,7 @@ const readingMinutes = Math.max(1, Math.ceil(String(latestSource?.content || '')
       </div>
     </section>
 
-    <section class="archive-chapter archive-shell" aria-labelledby="latest-updates">
+    <section class="archive-chapter archive-shell" aria-labelledby="latest-updates" data-chapter="002">
       <header class="archive-section-head" data-home-reveal>
         <div><p class="archive-kicker">002 / FIELD NOTES</p><h2 id="latest-updates" tabindex="-1">最近写下的</h2></div>
         <a class="archive-link" href={asset('notes/')}>全部笔记 <span aria-hidden="true">↗</span></a>
@@ -58,7 +58,7 @@ const readingMinutes = Math.max(1, Math.ceil(String(latestSource?.content || '')
       {latest ? <div class:list={['archive-notes', { 'archive-notes--solo': !otherNotes.length }]} data-home-group>
         <article data-home-reveal>
           <a class="archive-feature" href={latest.href}>
-            <div class="archive-note-image"><img src={latest.image} alt="" loading="lazy" decoding="async" /></div>
+            <div class="archive-note-image"><img data-ambient src={latest.image} alt="" loading="lazy" decoding="async" /></div>
             <div class="archive-feature-copy">
               <p class="archive-meta"><span>{latest.category}</span>{latest.date && <time datetime={latest.date}>{latest.dateLabel}</time>}<span>约 {readingMinutes} 分钟阅读</span></p>
               <h3>{latest.title}<span aria-hidden="true">↗</span></h3>
@@ -80,7 +80,7 @@ const readingMinutes = Math.max(1, Math.ceil(String(latestSource?.content || '')
       {!otherNotes.length && <a class="archive-link" href={asset('recent/')}>翻阅最近笔记 <span aria-hidden="true">↗</span></a>}
     </section>
 
-    <section class="archive-chapter archive-shell" aria-labelledby="archive-media-title">
+    <section class="archive-chapter archive-shell" aria-labelledby="archive-media-title" data-chapter="003">
       <header class="archive-section-head" data-home-reveal>
         <div><p class="archive-kicker">003 / VISUAL COLLECTION</p><h2 id="archive-media-title">留住的画面</h2></div>
         <span class="archive-side-note">静止的瞬间，流动的片段。</span>
@@ -89,7 +89,7 @@ const readingMinutes = Math.max(1, Math.ceil(String(latestSource?.content || '')
         <article data-home-reveal>
           <a class="archive-media-entry" href={asset('photos/')}>
             <div class="archive-media-image">
-              {galleryPreview && <img data-gallery-preview src={asset(galleryPreview.src)} alt={galleryPreview.desc || galleryPreview.title} width={galleryPreview.w || undefined} height={galleryPreview.h || undefined} loading="lazy" decoding="async" />}
+              {galleryPreview && <img data-ambient data-gallery-preview src={asset(galleryPreview.src)} alt={galleryPreview.desc || galleryPreview.title} width={galleryPreview.w || undefined} height={galleryPreview.h || undefined} loading="lazy" decoding="async" />}
               <span class="archive-media-tag">STILLS / {photos.length}</span>
             </div>
             <div class="archive-media-caption"><div><h3>相册</h3><p data-gallery-caption>{galleryPreview?.title || '图像收藏'}</p></div><span aria-hidden="true">↗</span></div>
@@ -103,7 +103,7 @@ const readingMinutes = Math.max(1, Math.ceil(String(latestSource?.content || '')
         <article class="archive-video" data-home-reveal>
           <a class="archive-media-entry" href={asset('videos/')}>
             <div class="archive-media-image">
-              {videoPreview && <img src={asset(videoPreview.poster)} alt={videoPreview.title} loading="lazy" decoding="async" />}
+              {videoPreview && <img data-ambient src={asset(videoPreview.poster)} alt={videoPreview.title} loading="lazy" decoding="async" />}
               <span class="archive-media-tag">MOTION / {videos.length}</span>
               <span class="archive-play" aria-hidden="true">▷</span>
               {videoPreview?.duration && <span class="archive-duration">{videoPreview.duration}</span>}
@@ -114,7 +114,7 @@ const readingMinutes = Math.max(1, Math.ceil(String(latestSource?.content || '')
       </div>
     </section>
 
-    <section class="archive-chapter archive-about archive-shell" aria-labelledby="archive-about-title">
+    <section class="archive-chapter archive-about archive-shell" aria-labelledby="archive-about-title" data-chapter="004">
       <div data-home-reveal><p class="archive-kicker">004 / BEHIND THE ARCHIVE</p><h2 id="archive-about-title">在这里，慢慢留档。</h2></div>
       <div class="archive-about-copy" data-home-reveal><p>{config.me?.bio}</p><div class="archive-actions">
         <a class="archive-link" href={asset('me/')}>关于我 <span aria-hidden="true">↗</span></a>
@@ -268,4 +268,24 @@ const readingMinutes = Math.max(1, Math.ceil(String(latestSource?.content || '')
   @keyframes home-breathe { 50% { translate:0 4px; opacity:.5; } }
   @media (max-width:700px) { .archive-notes { grid-template-columns:1fr; } .archive-hero-split > .archive-intro, .archive-hero-split > .archive-cover { translate:none; scale:1; opacity:1; } }
   @media (prefers-reduced-motion:reduce) { .archive-hero-split > .archive-intro, .archive-hero-split > .archive-cover { translate:none; scale:1; opacity:1; } .archive-arrow { opacity:1; translate:none; } }
+
+  /* Archive motion system: one short first-visit opening, then quiet chapters. */
+  .archive-home[data-opening='first'] .archive-eyebrow,
+  .archive-home[data-opening='first'] .archive-intro,
+  .archive-home[data-opening='first'] .archive-cover,
+  .archive-home[data-opening='first'] .archive-hero-foot { animation: archive-opening .9s cubic-bezier(.16,1,.3,1) backwards; }
+  .archive-home[data-opening='first'] .archive-eyebrow { animation-delay:80ms; }
+  .archive-home[data-opening='first'] .archive-intro { animation-delay:180ms; }
+  .archive-home[data-opening='first'] .archive-cover { animation-delay:300ms; }
+  .archive-home[data-opening='first'] .archive-hero-foot { animation-delay:520ms; }
+  .archive-home[data-opening='return'] .archive-hero { animation: archive-return .42s ease both; }
+  .archive-home [data-chapter] { scroll-margin-top:calc(var(--nav-h) + 30px); }
+  .archive-home [data-magnetic] { --mag-x:0px; --mag-y:0px; transform:translate3d(var(--mag-x),var(--mag-y),0); transition:transform .55s cubic-bezier(.16,1,.3,1); will-change:transform; }
+  .archive-home [data-magnetic] .archive-cover-mat { transform:rotateX(var(--tilt-y,0deg)) rotateY(var(--tilt-x,0deg)); transition:transform .7s cubic-bezier(.16,1,.3,1); transform-style:preserve-3d; }
+  .archive-home [data-magnetic]:hover .archive-cover-mat { box-shadow:0 30px 80px color-mix(in srgb,var(--bg) 70%,transparent); }
+  .archive-home [data-home-reveal].is-pending { transform:translate3d(0,18px,0); filter:blur(3px); }
+  @keyframes archive-opening { from { opacity:0; transform:translateY(16px); clip-path:inset(0 0 12%); } to { opacity:1; transform:none; clip-path:inset(0); } }
+  @keyframes archive-return { from { opacity:.72; } to { opacity:1; } }
+  @media (max-width:700px) { .archive-home [data-magnetic] { transform:none !important; } .archive-home [data-magnetic] .archive-cover-mat { transform:none !important; } }
+  @media (prefers-reduced-motion:reduce) { .archive-home[data-opening='first'] *, .archive-home[data-opening='return'] * { animation:none !important; } .archive-home [data-magnetic], .archive-home [data-magnetic] .archive-cover-mat { transform:none !important; transition:none !important; } }
 </style>

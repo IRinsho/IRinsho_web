@@ -100,6 +100,60 @@ function bootHome() {
     button.addEventListener('click', () => select(button), { signal });
   });
 
+  const openingKey = 'irinsho:home-opened';
+  let opening = 'return';
+  try {
+    opening = sessionStorage.getItem(openingKey) ? 'return' : 'first';
+    sessionStorage.setItem(openingKey, '1');
+  } catch { opening = 'return'; }
+  root.dataset.opening = motion.matches ? 'return' : opening;
+  const title = root.querySelector('#archive-title');
+  if (!motion.matches && opening === 'first' && title?.firstChild?.nodeType === 3) {
+    title.setAttribute('aria-label', title.firstChild.textContent);
+    title.firstChild.replaceWith(...Array.from(title.firstChild.textContent, (char, i) => {
+      const letter = document.createElement('b');
+      letter.className = 'letter';
+      letter.style.fontWeight = 'inherit';
+      letter.style.setProperty('--i', i);
+      letter.textContent = char;
+      return letter;
+    }));
+  }
+
+  // Pointer-safe magnetic cover with a restrained 3D tilt.
+  const magnetic = [...root.querySelectorAll('[data-magnetic]')];
+  const pointerMove = event => {
+    if (motion.matches || event.pointerType === 'touch') return;
+    magnetic.forEach(node => {
+      const rect = node.getBoundingClientRect();
+      const x = (event.clientX - (rect.left + rect.width / 2)) / Math.max(1, rect.width);
+      const y = (event.clientY - (rect.top + rect.height / 2)) / Math.max(1, rect.height);
+      if (x < -1.2 || x > 1.2 || y < -1.2 || y > 1.2) return;
+      node.style.setProperty('--mag-x', `${(x * 7).toFixed(2)}px`);
+      node.style.setProperty('--mag-y', `${(y * 5).toFixed(2)}px`);
+      node.style.setProperty('--tilt-x', `${(x * 2.2).toFixed(2)}deg`);
+      node.style.setProperty('--tilt-y', `${(y * -2.2).toFixed(2)}deg`);
+    });
+  };
+  const pointerLeave = () => magnetic.forEach(node => {
+    node.style.setProperty('--mag-x', '0px');
+    node.style.setProperty('--mag-y', '0px');
+    node.style.setProperty('--tilt-x', '0deg');
+    node.style.setProperty('--tilt-y', '0deg');
+  });
+  root.addEventListener('pointermove', pointerMove, { signal, passive: true });
+  root.addEventListener('pointerleave', pointerLeave, { signal });
+
+  // Chapters get an active state for future global navigation or ambient lighting.
+  const chapters = [...root.querySelectorAll('[data-chapter]')];
+  let chapterObserver;
+  if ('IntersectionObserver' in window && chapters.length) {
+    chapterObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) root.dataset.chapter = entry.target.dataset.chapter || '';
+    }), { rootMargin: '-35% 0px -45% 0px', threshold: 0 });
+    chapters.forEach(chapter => chapterObserver.observe(chapter));
+  }
+
   const hero = root.querySelector('.archive-hero');
   const split = root.querySelector('.archive-hero-split');
   let parallaxFrame = 0;
@@ -120,6 +174,10 @@ function bootHome() {
 
   dispose = () => {
     cancelAnimationFrame(parallaxFrame);
+    chapterObserver?.disconnect();
+    pointerLeave();
+    root.removeAttribute('data-opening');
+    root.removeAttribute('data-chapter');
     split?.style.removeProperty('--hero-progress');
     disposed = true;
     activeRoot = undefined;

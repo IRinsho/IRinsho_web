@@ -29,6 +29,7 @@ const {
 const path = Astro.url.pathname;
 const view = path === '/' || path === ''
   ? 'home'
+  : /^\/atlas/.test(path) ? 'atlas'
   : /^\/photos/.test(path) ? 'photos'
   : /^\/videos/.test(path) ? 'videos'
   : /^\/(notes|recent)(\/|$)/.test(path) ? 'notes'
@@ -36,6 +37,7 @@ const view = path === '/' || path === ''
   : 'home';
 
 const ICONS = {
+  atlas: '<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',
   home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.8 9.2V20h12.4V9.2"/>',
   photos: '<rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="8.6" cy="9.6" r="1.5"/><path d="m4 17.5 5-5 4 4 3-2.5 4 3.5"/>',
   videos: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10.5 9.2 5 2.8-5 2.8z"/>',
@@ -49,7 +51,8 @@ const NAV = [
   { key: 'photos', href: '/photos/', label: 'GALLERY', no: '02' },
   { key: 'videos', href: '/videos/', label: 'VIDEO', no: '03' },
   { key: 'notes', href: '/notes/', label: 'BLOG', no: '04' },
-  { key: 'me', href: '/me/', label: 'ME', no: '05' }
+  { key: 'me', href: '/me/', label: 'ME', no: '05' },
+  { key: 'atlas', href: '/atlas/', label: 'ATLAS', no: '06' }
   // 友链不放顶栏（用户要求）：入口在首页里，见 index.astro 的 .friend-entry
 ];
 
@@ -85,7 +88,7 @@ const ogUrl = site ? new URL(Astro.url.pathname, site).href : '';
 const ogImageUrl = site
   ? new URL(asset(ogImageSrc).replace(/^\//, ''), site).href
   : asset(ogImageSrc);
-const themeColor = view === 'me' ? '#f8ebf0' : '#12142a';
+const themeColor = view === 'me' ? '#f8ebf0' : '#0b0d14';
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -111,7 +114,7 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#12142a';
       try {
         var t = null;
         try {
-          var m = /[?&]theme=(kisara|synapse)\b/.exec(location.search);
+          var m = /[?&]theme=(kisara|synapse|paper)\b/.exec(location.search);
           if (m) {
             t = m[1];
             try { localStorage.setItem('irinsho:theme', t); } catch (e) {}
@@ -122,10 +125,10 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#12142a';
             } catch (e) {}
           }
         } catch (e) {}
-        if (t !== 'synapse' && t !== 'kisara') {
+        if (t !== 'synapse' && t !== 'kisara' && t !== 'paper') {
           try { t = localStorage.getItem('irinsho:theme'); } catch (e) {}
         }
-        if (t !== 'synapse' && t !== 'kisara') return;
+        if (t !== 'synapse' && t !== 'kisara' && t !== 'paper') return;
 
         var root = document.documentElement;
         root.setAttribute('data-theme', t);
@@ -202,6 +205,8 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#12142a';
       默认主题下它只有顶栏那个切换按钮的样式生效。 */}
   <link rel="stylesheet" href={asset('assets/css/theme.css')}>
   <ClientRouter />
+  <style is:global>@import '../styles/midnight.css';</style>
+  <script>import '../lib/midnight.js';</script>
   <!--
     首屏之前先把存好的「液态浓度」写上去。
     ⚠ 必须放在这里（同步、不 defer）：
@@ -249,7 +254,7 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#12142a';
 
     <nav class="tabs" id="navTabs" aria-label="主导航">
       {NAV.filter((item) => !isHome || item.key !== 'home').map((item) => (
-        <a class={'tab' + (item.key === view ? ' active' : '')} href={asset(item.href)}>
+        <a class={'tab' + (item.key === view ? ' active' : '')} aria-current={item.key === view ? "page" : undefined} href={asset(item.href)}>
           <span class="tab-no">{item.no}</span>
           <svg viewBox="0 0 24 24" set:html={ICONS[item.key]} />
           {item.label}
@@ -266,11 +271,10 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#12142a';
         class="theme-btn"
         id="themeToggle"
         aria-label="切换视觉主题"
-        aria-pressed="false"
         title="切换视觉主题"
       >
         <span class="theme-glyph" aria-hidden="true">◈</span>
-        <span class="theme-label">SYNAPSE</span>
+        <span class="theme-label">PAPER</span>
       </button>
 
       <a class="avatar-btn" href={asset('me/')} title="个人档案">
@@ -295,6 +299,7 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#12142a';
 
 <footer class="footer">
   <span>{footerText}</span>
+  <a class="atlas-route" href={asset('atlas/')}>探索档案 ↗</a>
   {/* 液态浓度入口：点开调参面板（等价于 ?tune=glass / Ctrl+Shift+G） */}
   <button type="button" class="glass-open" id="glassOpen" title="调节液态玻璃浓度">液态浓度</button>
 </footer>
@@ -480,7 +485,7 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#12142a';
 
     const active = nav.querySelector('.tab.active');
     const moveTo = (el, instant) => {
-      if (!el) return;
+      if (!el) { bar.classList.remove('is-on'); return; }
       const nb = nav.getBoundingClientRect();
       const eb = el.getBoundingClientRect();
       bar.style.width = eb.width + 'px';
@@ -491,7 +496,7 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#12142a';
     };
 
     // 初始位置（等字体排好，避免宽度量错）
-    const start = () => { if (!signal.aborted) moveTo(active || nav.querySelector('.tab'), true); };
+    const start = () => { if (!signal.aborted) moveTo(active, true); };
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(start);
     else setTimeout(start, 120);
 
@@ -805,14 +810,14 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#12142a';
    * ======================================================= */
   const THEME_KEY = 'irinsho:theme';
 
+  const names = { kisara:'MIDNIGHT', paper:'PAPER', synapse:'SYNAPSE' };
+  const nextTheme = t => ({ kisara:'paper', paper:'synapse', synapse:'kisara' })[t];
   function readTheme() {
     try {
       const v = localStorage.getItem(THEME_KEY);
-      if (v === 'synapse' || v === 'kisara') return v;
+      if (v === 'synapse' || v === 'kisara' || v === 'paper') return v;
     } catch (e) {}
-    return document.documentElement.getAttribute('data-theme') === 'synapse'
-      ? 'synapse'
-      : 'kisara';
+    return document.documentElement.dataset.theme || 'kisara';
   }
 
   /* 手机浏览器地址栏 / 状态栏的颜色也跟着主题走 */
@@ -821,7 +826,7 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#12142a';
     if (!meta) return;
     const isMe = document.body && document.body.dataset.view === 'me';
     meta.setAttribute('content',
-      t === 'synapse' ? '#05070d' : (isMe ? '#f8ebf0' : '#12142a'));
+      t === 'synapse' ? '#05070d' : t === 'paper' ? '#f5f3ee' : (isMe ? '#f8ebf0' : '#0b0d14'));
   }
 
   /* 按钮上写的是「点下去会切到哪」，读屏软件读的是当前主题 + 动作 */
@@ -829,18 +834,19 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#12142a';
     const btn = document.getElementById('themeToggle');
     if (!btn) return;
     const t = readTheme();
-    const other = t === 'synapse' ? 'KISARA' : 'SYNAPSE';
-    const now = t === 'synapse' ? 'SYNAPSE' : 'KISARA';
+    const other = names[nextTheme(t)];
+    const now = names[t];
+    btn.querySelector('.theme-glyph').textContent = {kisara:'☼',paper:'◈',synapse:'☾'}[t];
     const label = btn.querySelector('.theme-label');
     if (label) label.textContent = other;
-    btn.setAttribute('aria-pressed', t === 'synapse' ? 'true' : 'false');
+
     btn.setAttribute('aria-label', '视觉主题：' + now + '，点击切换到 ' + other);
     btn.title = '视觉主题：' + now + ' → ' + other;
   }
 
   function applyTheme(t, persist) {
     const root = document.documentElement;
-    root.setAttribute('data-theme', t === 'synapse' ? 'synapse' : 'kisara');
+    root.setAttribute('data-theme', Object.hasOwn(names,t) ? t : 'kisara');
     if (persist) {
       try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
     }
@@ -884,7 +890,7 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#12142a';
       /* 同一浏览器开了多个标签页时，一处切换、处处跟着换 */
       window.addEventListener('storage', (e) => {
         if (e.key !== THEME_KEY) return;
-        applyTheme(e.newValue === 'synapse' ? 'synapse' : 'kisara', false);
+        applyTheme(Object.hasOwn(names,e.newValue) ? e.newValue : 'kisara', false);
       });
     }
 
@@ -892,7 +898,7 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#12142a';
     if (btn && btn.dataset.themeBound !== '1') {
       btn.dataset.themeBound = '1';
       btn.addEventListener('click', () => {
-        applyTheme(readTheme() === 'synapse' ? 'kisara' : 'synapse', true);
+        applyTheme(nextTheme(readTheme()), true);
       });
     }
   }
