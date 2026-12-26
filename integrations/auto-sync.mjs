@@ -133,6 +133,16 @@ export function irinshoAutoSync() {
             // 由 npm run dev 前面的 npm run sync 负责
           }
 
+          // 白板（blog/**/*.canvas → src/data/canvases.generated.js）
+          try {
+            const mod = await import(
+              pathToFileURL(join(root, 'tools', 'build-canvas.mjs')).href + '?t=' + Date.now()
+            );
+            if (typeof mod.buildCanvas === 'function') await mod.buildCanvas(SILENT);
+          } catch (e) {
+            console.log('  ! 白板同步失败：' + e.message);
+          }
+
           running = false;
           const sec = ((Date.now() - t0) / 1000).toFixed(1);
           console.log(`[自动同步] 完成（${sec}s）`);

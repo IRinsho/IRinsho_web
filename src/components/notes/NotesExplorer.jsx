@@ -101,17 +101,18 @@ export default function NotesExplorer({ items, categories }) {
           </div>
           {current && <article className="notes-current" aria-label="笔记速览">
             <div className="notes-current__aside">
-              <span className="notes-current__eyebrow">笔记速览</span>
+              <span className="notes-current__eyebrow">{current.isCanvas ? '白板速览 · CANVAS' : '笔记速览'}</span>
               <span className="notes-current__number" aria-hidden="true">{pad(filtered.indexOf(current) + 1)}</span>
               <div className="notes-current__meta"><span>{current.category || '未分类'}</span><time dateTime={current.date}>{current.dateLabel}</time></div>
               {current.pinned && <span className="notes-pinned">置顶笔记</span>}
+              {current.isCanvas && <span className="notes-pinned">白板</span>}
             </div>
             <div className="notes-current__body">
               <h2><a href={current.href}>{current.title}</a></h2>
               <p>{current.summary || '打开这篇笔记，继续阅读完整内容。'}</p>
               <div className="notes-current__bottom">
                 <div className="notes-tags" aria-label="笔记标签">{(current.tags || []).slice(0, 4).map(tag => <button key={tag} type="button" onClick={() => updateFilters({ query: tag, category: '全部' })}>#{tag}</button>)}</div>
-                <a className="notes-read" href={current.href}>阅读笔记 <span aria-hidden="true">↗</span></a>
+                <a className="notes-read" href={current.href}>{current.isCanvas ? '打开白板' : '阅读笔记'} <span aria-hidden="true">↗</span></a>
               </div>
             </div>
           </article>}

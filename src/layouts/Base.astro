@@ -42,7 +42,7 @@ const view = path === '/' || path === ''
   : /^\/atlas/.test(path) ? 'atlas'
   : /^\/photos/.test(path) ? 'photos'
   : /^\/videos/.test(path) ? 'videos'
-  : /^\/(notes|recent)(\/|$)/.test(path) ? 'notes'
+  : /^\/(notes|recent|canvas)(\/|$)/.test(path) ? 'notes'
   : /^\/me/.test(path) ? 'me'
   : 'home';
 

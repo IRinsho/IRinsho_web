@@ -169,10 +169,14 @@ function inline(text, ctx) {
     return '\u0000CODE' + (codes.length - 1) + '\u0000';
   });
 
-  // 行内数学 $...$（同样先抽出来；用原始文本，最后交给 KaTeX）
+  // 行内/单行块级数学（同样先抽出来；用原始文本，最后交给 KaTeX）
   const maths = [];
+  s = s.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => {
+    maths.push({ tex, display: true });
+    return '\u0000MATH' + (maths.length - 1) + '\u0000';
+  });
   s = s.replace(/\$([^$\n]+?)\$/g, (_, tex) => {
-    maths.push(tex);
+    maths.push({ tex, display: false });
     return '\u0000MATH' + (maths.length - 1) + '\u0000';
   });
 
@@ -229,6 +233,13 @@ function inline(text, ctx) {
       const base = (ctx && ctx.base) || '/notes/';
       return '<a class="md-wikilink" href="' + base + note.id + '/">' + escapeHtml(label) + '</a>';
     }
+    const canvasIndex = (ctx && ctx.canvasIndex) || null;
+    const canvasKey = normalKey(name.replace(/\.canvas$/i, ''));
+    const canvas = canvasIndex ? (canvasIndex[normalKey(name)] || canvasIndex[canvasKey]) : null;
+    if (canvas) {
+      const cBase = (ctx && ctx.canvasBase) || '/canvas/';
+      return '<a class="md-wikilink md-wikilink--canvas" href="' + cBase + canvas.id + '/">' + escapeHtml(label) + '</a>';
+    }
     // 找不到：保留 [[名字]] 的样子，并标出来，方便你在 Obsidian 里补
     return '<span class="md-wikilink md-wikilink-missing" title="站内找不到这篇笔记：' +
       escapeHtml(name) + '">' + escapeHtml(label) + '</span>';
@@ -237,11 +248,13 @@ function inline(text, ctx) {
   s = s.replace(/\u0000CODE(\d+)\u0000/g, (_, i) => '<code>' + codes[+i] + '</code>');
   // 数学：有钩子则构建期渲染，否则保留 $...$ 交给页面 KaTeX
   s = s.replace(/\u0000MATH(\d+)\u0000/g, (_, idx) => {
-    const tex = maths[+idx];
+    const item = maths[+idx];
     if (ctx && ctx.renderMath) {
-      try { return ctx.renderMath(tex, false); } catch (e) {}
+      try { return ctx.renderMath(item.tex, item.display); } catch (e) {}
     }
-    return '<span class="md-math">$' + tex + '$</span>';
+    return item.display
+      ? '<span class="md-math">$$' + item.tex + '$$</span>'
+      : '<span class="md-math">$' + item.tex + '$</span>';
   });
 
   return s;
@@ -367,7 +380,9 @@ export function renderMarkdown(md, options) {
   const ctx = {
     notes: opts.notes || [],
     linkIndex: opts.linkIndex || null,
+    canvasIndex: opts.canvasIndex || null,
     base: opts.base || '/notes/',
+    canvasBase: opts.canvasBase || '/canvas/',
     highlightCode: opts.highlightCode || null,
     renderMath: opts.renderMath || null
   };
@@ -498,7 +513,7 @@ export function renderMarkdown(md, options) {
           text: m[3]
         });
         i++;
-        while (i < lines.length && /^\s+\S/.test(lines[i]) && !LIST_ITEM.test(lines[i])) {
+        while (i < lines.length && /^\s+\S/.test(lines[i]) && !LIST_ITEM.test(lines[i]) && !/^\s*\$\$/.test(lines[i])) {
           items[items.length - 1].text += ' ' + lines[i].trim();
           i++;
         }

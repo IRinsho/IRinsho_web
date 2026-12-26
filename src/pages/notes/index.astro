@@ -2,10 +2,11 @@
 import Base from '../../layouts/Base.astro';
 import NotesExplorer from '../../components/notes/NotesExplorer.jsx';
 import { notes, categories, coverOf } from '../../lib/notes.js';
+import { canvases } from '../../lib/canvases.js';
 import { asset } from '../../lib/url.js';
 import { fmtSlash } from '../../lib/format.js';
 
-const items = notes.map((note, index) => {
+const noteItems = notes.map((note, index) => {
   const cover = coverOf(note.cover);
   return {
     id: note.id,
@@ -18,11 +19,34 @@ const items = notes.map((note, index) => {
     dateLabel: fmtSlash(note.date),
     summary: note.summary || '',
     pinned: Boolean(note.pinned),
+    isCanvas: false,
     tags: (note.tags || []).map(String),
     search: [note.title, note.summary, note.category, ...(note.tags || [])].filter(Boolean).join(' ')
   };
 });
+
+const canvasItems = canvases.map((canvas) => ({
+  id: 'canvas-' + canvas.id,
+  image: asset('assets/holo/poster-canvas.svg'),
+  alt: `${canvas.title}的白板预览`,
+  title: canvas.title,
+  href: asset('canvas/' + canvas.id + '/'),
+  category: canvas.category || '',
+  date: canvas.date,
+  dateLabel: fmtSlash(canvas.date),
+  summary: canvas.summary || '',
+  pinned: false,
+  isCanvas: true,
+  tags: ['白板', 'canvas'],
+  search: [canvas.title, canvas.summary, canvas.category, '白板', 'canvas'].filter(Boolean).join(' ')
+}));
+
+const items = noteItems.concat(canvasItems);
+const allCategories = categories.slice();
+for (const c of canvasItems) {
+  if (c.category && !allCategories.includes(c.category)) allCategories.push(c.category);
+}
 ---
-<Base title="笔记残片 · IRinsho" description="学习、代码与灵感的记录，翻阅 IRinsho 的笔记。">
-  <NotesExplorer items={items} categories={categories} client:load />
+<Base title="笔记残片 · IRinsho" description="学习、代码、白板与灵感的记录，翻阅 IRinsho 的笔记。">
+  <NotesExplorer items={items} categories={allCategories} client:load />
 </Base>

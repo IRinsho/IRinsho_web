@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import {asset} from '../lib/url.js';
 import {photos} from '../lib/photos.js';
 import {recentNotes} from '../lib/recent-notes.js';
+import {canvases} from '../lib/canvases.js';
 import videos from '../data/videos.js';
 import {resolveEmbed} from '../lib/embeds.js';
 import {existsSync} from 'node:fs';
@@ -14,14 +15,15 @@ const items=[
    const poster = v.poster && existsSync(join(process.cwd(),'public',v.poster)) ? asset(v.poster) : '';
    return {type:'影像',title:v.title,image:poster,href:v.link||r.link||asset('videos/')+'#v-'+encodeURIComponent(v.title)};
  }),
- ...recentNotes().map(n=>({...n,type:'笔记',image:''}))
+ ...recentNotes().map(n=>({...n,type:'笔记',image:''})),
+ ...canvases.map(c=>({type:'白板',title:c.title,image:asset('assets/holo/poster-canvas.svg'),href:asset(`canvas/${c.id}/`)}))
 ];
 const mix=items.map((item,i)=>({item,i})).sort((a,b)=>(a.i*.618034%1)-(b.i*.618034%1));
 ---
 <Base title="ATLAS · 探索档案">
 <section class="atlas">
   <header><div><small>06　/　ARCHIVE ATLAS</small><h1>探索档案<span>.</span></h1></div>
-    <div>{['全部','照片','影像','笔记'].map((type,i)=><button data-type={type} aria-pressed={i===0}>{type}</button>)}</div>
+    <div>{['全部','照片','影像','笔记','白板'].map((type,i)=><button data-type={type} aria-pressed={i===0}>{type}</button>)}</div>
   </header>
   <div class="viewport" aria-label="拖动浏览档案，按 Tab 选择内容" tabindex="0">
     <div class="map">{mix.map(({item,i})=><a href={item.href} data-kind={item.type} draggable="false">

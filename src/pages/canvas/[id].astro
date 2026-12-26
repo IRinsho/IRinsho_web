@@ -1,0 +1,333 @@
+---
+import Base from '../../layouts/Base.astro';
+import config from '../../data/config.js';
+import { canvases, buildCanvasIndex } from '../../lib/canvases.js';
+import { notes } from '../../lib/notes.js';
+import { ensureKatexCss } from '../../lib/katex.js';
+import { renderNoteHtml, buildLinkIndex } from '../../lib/markdown.js';
+import { asset } from '../../lib/url.js';
+import { fmtSlash } from '../../lib/format.js';
+import { basename } from 'node:path';
+import '../../components/canvas/canvas-viewer.css';
+
+export function getStaticPaths() {
+  return canvases.map((canvas) => ({ params: { id: canvas.id }, props: { canvas } }));
+}
+
+const hasKatexCss = ensureKatexCss();
+const { canvas } = Astro.props;
+const siteName = config.name || 'IRinsho';
+const linkIndex = buildLinkIndex(notes);
+const canvasIndex = buildCanvasIndex(canvases);
+const notesBase = asset('notes/');
+const canvasBase = asset('canvas/');
+
+const COLOR_MAP = {
+  '1': 'var(--cv-c1)',
+  '2': 'var(--cv-c2)',
+  '3': 'var(--cv-c3)',
+  '4': 'var(--cv-c4)',
+  '5': 'var(--cv-c5)',
+  '6': 'var(--cv-c6)'
+};
+
+function resolveColor(c) {
+  if (!c) return '';
+  return COLOR_MAP[String(c)] || String(c);
+}
+
+function normalKey(s) {
+  return String(s || '')
+    .trim()
+    .toLowerCase()
+    .replace(/\.(canvas|md)$/i, '')
+    .replace(/\\/g, '/')
+    .replace(/\s+/g, ' ')
+    .replace(/[-_]+/g, ' ');
+}
+
+function resolveFileNode(filePath) {
+  const clean = String(filePath || '').replace(/\\/g, '/').trim();
+  const base = basename(clean);
+  if (/\.canvas$/i.test(clean)) {
+    const match = canvasIndex[normalKey(clean)] || canvasIndex[normalKey(base)];
+    return {
+      kind: 'CANVAS',
+      label: match?.title || base.replace(/\.canvas$/i, ''),
+      href: match ? asset(`canvas/${match.id}/`) : '',
+      path: clean,
+      isImage: false
+    };
+  }
+  if (/\.md$/i.test(clean)) {
+    const match = linkIndex[normalKey(base)] || linkIndex[normalKey(clean)];
+    return {
+      kind: 'NOTE',
+      label: match?.title || base.replace(/\.md$/i, ''),
+      href: match ? asset(`notes/${match.id}/`) : '',
+      path: clean,
+      isImage: false
+    };
+  }
+  if (/\.(png|jpe?g|gif|webp|svg|avif)$/i.test(clean)) {
+    return {
+      kind: 'IMAGE',
+      label: base,
+      href: asset(`media/notes/${base}`),
+      path: clean,
+      isImage: true
+    };
+  }
+  return { kind: 'FILE', label: base || clean, href: '', path: clean, isImage: false };
+}
+
+function sidePoint(node, side) {
+  const { x, y, width: w, height: h } = node;
+  if (side === 'left') return { x, y: y + h / 2 };
+  if (side === 'right') return { x: x + w, y: y + h / 2 };
+  if (side === 'top') return { x: x + w / 2, y };
+  return { x: x + w / 2, y: y + h };
+}
+
+function guessSides(a, b) {
+  const acx = a.x + a.width / 2;
+  const acy = a.y + a.height / 2;
+  const bcx = b.x + b.width / 2;
+  const bcy = b.y + b.height / 2;
+  const dx = bcx - acx;
+  const dy = bcy - acy;
+  if (Math.abs(dx) >= Math.abs(dy)) {
+    return dx >= 0 ? ['right', 'left'] : ['left', 'right'];
+  }
+  return dy >= 0 ? ['bottom', 'top'] : ['top', 'bottom'];
+}
+
+function buildEdgePath(from, to, fSide, tSide, square) {
+  if (square) {
+    const r = 10;
+    const isH1 = fSide === 'left' || fSide === 'right';
+    const isH2 = tSide === 'left' || tSide === 'right';
+    if (isH1 && isH2) {
+      const mx = (from.x + to.x) / 2;
+      return `M${from.x},${from.y} L${mx},${from.y} L${mx},${to.y} L${to.x},${to.y}`;
+    }
+    if (!isH1 && !isH2) {
+      const my = (from.y + to.y) / 2;
+      return `M${from.x},${from.y} L${from.x},${my} L${to.x},${my} L${to.x},${to.y}`;
+    }
+    if (isH1) {
+      return `M${from.x},${from.y} L${to.x},${from.y} L${to.x},${to.y}`;
+    }
+    return `M${from.x},${from.y} L${from.x},${to.y} L${to.x},${to.y}`;
+  }
+  const dist = Math.max(48, Math.min(220, Math.hypot(to.x - from.x, to.y - from.y) * 0.45));
+  const dir = { left: [-1, 0], right: [1, 0], top: [0, -1], bottom: [0, 1] };
+  const [fx, fy] = dir[fSide] || [1, 0];
+  const [tx, ty] = dir[tSide] || [-1, 0];
+  return `M${from.x},${from.y} C${from.x + fx * dist},${from.y + fy * dist} ${to.x + tx * dist},${to.y + ty * dist} ${to.x},${to.y}`;
+}
+
+const nodeMap = new Map(canvas.nodes.map((n) => [n.id, n]));
+const renderedNodes = await Promise.all(
+  canvas.nodes.map(async (node) => {
+    if (node.type === 'text') {
+      const html = await renderNoteHtml(node.text || '', {
+        notes,
+        linkIndex,
+        canvasIndex,
+        base: notesBase,
+        canvasBase
+      });
+      return { ...node, html };
+    }
+    if (node.type === 'file') {
+      return { ...node, fileInfo: resolveFileNode(node.file) };
+    }
+    return node;
+  })
+);
+
+const renderedEdges = canvas.edges.map((edge) => {
+  const fromNode = nodeMap.get(edge.fromNode);
+  const toNode = nodeMap.get(edge.toNode);
+  if (!fromNode || !toNode) return null;
+  const [gFrom, gTo] = guessSides(fromNode, toNode);
+  const fSide = edge.fromSide || gFrom;
+  const tSide = edge.toSide || gTo;
+  const p1 = sidePoint(fromNode, fSide);
+  const p2 = sidePoint(toNode, tSide);
+  const pathStyle = edge.styleAttributes?.path || '';
+  const isSquare = edge.styleAttributes?.pathfindingMethod === 'square';
+  const saArrow = edge.styleAttributes?.arrow;
+  const showEndArrow = saArrow !== 'none' && edge.toEnd !== 'none';
+  const markerEnd = !showEndArrow
+    ? undefined
+    : saArrow === 'blunt'
+      ? 'url(#cv-blunt)'
+      : 'url(#cv-arrow)';
+  const markerStart = edge.fromEnd === 'arrow' ? 'url(#cv-arrow)' : undefined;
+  return {
+    ...edge,
+    d: buildEdgePath(p1, p2, fSide, tSide, isSquare),
+    midX: (p1.x + p2.x) / 2,
+    midY: (p1.y + p2.y) / 2,
+    colorCss: resolveColor(edge.color),
+    dashClass: pathStyle === 'short-dashed'
+      ? 'is-short-dashed'
+      : pathStyle === 'long-dashed'
+        ? 'is-long-dashed'
+        : '',
+    markerEnd,
+    markerStart
+  };
+}).filter(Boolean);
+
+const bounds = canvas.bounds;
+const pad = 160;
+const svgX = bounds.minX - pad;
+const svgY = bounds.minY - pad;
+const svgW = bounds.width + pad * 2;
+const svgH = bounds.height + pad * 2;
+const hasMath = canvas.nodes.some((n) => n.type === 'text' && /\$\$?[^$]+\$?/.test(n.text || ''));
+---
+<Base title={`${canvas.title} · 白板 · ${siteName}`} description={canvas.summary}>
+  {hasMath && (hasKatexCss
+    ? <link rel="stylesheet" href={asset('vendor/katex.min.css')} />
+    : <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  )}
+
+  <section class="canvas-page" data-canvas-viewer data-bounds={JSON.stringify(bounds)}>
+    <header class="canvas-bar">
+      <a class="canvas-bar__back" href={asset('notes/')}>← 返回笔记</a>
+      <div class="canvas-bar__title">
+        <span class="canvas-bar__badge">CANVAS</span>
+        <h1>{canvas.title}</h1>
+        <span class="canvas-bar__meta">{canvas.category} · {fmtSlash(canvas.date)} · {canvas.nodeCount} 节点 / {canvas.edgeCount} 连线</span>
+      </div>
+      <div class="canvas-bar__controls">
+        <button type="button" class="canvas-btn" data-canvas-zoom-out aria-label="缩小">−</button>
+        <span class="canvas-zoom-readout" data-canvas-zoom>100%</span>
+        <button type="button" class="canvas-btn" data-canvas-zoom-in aria-label="放大">＋</button>
+        <button type="button" class="canvas-btn" data-canvas-fit title="快捷键 0">适配</button>
+        <button type="button" class="canvas-btn" data-canvas-reset title="快捷键 1">100%</button>
+        {canvas.groups.length > 0 && (
+          <button type="button" class="canvas-btn" data-canvas-outline-toggle aria-pressed="false">大纲 ({canvas.groups.length})</button>
+        )}
+        <button type="button" class="canvas-btn" data-canvas-fullscreen aria-pressed="false">全屏</button>
+      </div>
+    </header>
+
+    <div class="canvas-stage" data-canvas-stage aria-label={`${canvas.title} 交互白板`}>
+      <div class="canvas-world" data-canvas-world>
+        <svg class="canvas-edges" viewBox={`${svgX} ${svgY} ${svgW} ${svgH}`} width={svgW} height={svgH} style={`left:${svgX}px;top:${svgY}px`}>
+          <defs>
+            <marker id="cv-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </marker>
+            <marker id="cv-blunt" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+              <circle cx="4" cy="4" r="3" fill="context-stroke" />
+            </marker>
+          </defs>
+          {renderedEdges.map((edge) => (
+            <g class={`canvas-edge ${edge.dashClass}`} data-from={edge.fromNode} data-to={edge.toNode} style={edge.colorCss ? `--edge-color:${edge.colorCss}` : undefined}>
+              <path d={edge.d} marker-end={edge.markerEnd} marker-start={edge.markerStart} />
+              {edge.label && (
+                <g transform={`translate(${edge.midX}, ${edge.midY})`}>
+                  <rect class="canvas-edge-label-bg" x={-(edge.label.length * 6 + 10)} y="-11" width={edge.label.length * 12 + 20} height="22" />
+                  <text text-anchor="middle" dominant-baseline="central">{edge.label}</text>
+                </g>
+              )}
+            </g>
+          ))}
+        </svg>
+
+        {renderedNodes.map((node) => {
+          const style = `left:${node.x}px;top:${node.y}px;width:${node.width}px;height:${node.height}px;`;
+          const colorAttr = node.color && COLOR_MAP[node.color] ? node.color : undefined;
+          const customColorStyle = node.color && !COLOR_MAP[node.color] ? `--accent:${node.color};` : '';
+          const shadowClass = node.styleAttributes?.cardDropshadow ? 'has-shadow' : '';
+
+          if (node.type === 'group') {
+            return (
+              <div class="canvas-node canvas-node--group" data-color={colorAttr} style={style + customColorStyle}>
+                {node.label && <span class="canvas-group-label">{node.label}</span>}
+              </div>
+            );
+          }
+
+          if (node.type === 'file') {
+            const info = node.fileInfo;
+            return (
+              <div class={`canvas-node canvas-node--card canvas-node--file ${shadowClass}`} data-node-id={node.id} data-color={colorAttr} style={style + customColorStyle}>
+                {info.isImage ? (
+                  <a class="canvas-file-card" href={info.href} target="_blank" rel="noopener noreferrer">
+                    <img src={info.href} alt={info.label} loading="lazy" />
+                  </a>
+                ) : info.href ? (
+                  <a class="canvas-file-card" href={info.href}>
+                    <span class="canvas-file-card__kind">{info.kind} ↗</span>
+                    <strong class="canvas-file-card__title">{info.label}</strong>
+                    <span class="canvas-file-card__path">{info.path}</span>
+                  </a>
+                ) : (
+                  <div class="canvas-file-card">
+                    <span class="canvas-file-card__kind">{info.kind}</span>
+                    <strong class="canvas-file-card__title">{info.label}</strong>
+                    <span class="canvas-file-card__path">{info.path}</span>
+                  </div>
+                )}
+              </div>
+            );
+          }
+
+          if (node.type === 'link') {
+            return (
+              <div class={`canvas-node canvas-node--card canvas-node--link ${shadowClass}`} data-node-id={node.id} data-color={colorAttr} style={style + customColorStyle}>
+                <a class="canvas-file-card" href={node.url} target="_blank" rel="noopener noreferrer">
+                  <span class="canvas-file-card__kind">LINK ↗</span>
+                  <strong class="canvas-file-card__title">{node.url}</strong>
+                </a>
+              </div>
+            );
+          }
+
+          return (
+            <div class={`canvas-node canvas-node--card canvas-node--text ${shadowClass}`} data-node-id={node.id} data-color={colorAttr} style={style + customColorStyle}>
+              <button type="button" class="canvas-node__expand" title="放大阅读" aria-label="放大阅读此卡片">⤢</button>
+              <div class="canvas-node__body markdown" set:html={node.html} />
+            </div>
+          );
+        })}
+      </div>
+
+      {canvas.groups.length > 0 && (
+        <aside class="canvas-outline" data-canvas-outline hidden aria-label="白板分组大纲">
+          <div class="canvas-outline__head">
+            <span>GROUPS / {canvas.groups.length}</span>
+            <button type="button" class="canvas-btn" data-canvas-outline-close aria-label="关闭大纲" style="height:24px;min-width:24px;padding:0 6px">✕</button>
+          </div>
+          <ul class="canvas-outline__list">
+            {canvas.groups.map((g) => (
+              <li><button type="button" data-jump-group={JSON.stringify({ x: g.x, y: g.y, width: g.width, height: g.height })}>{g.label}</button></li>
+            ))}
+          </ul>
+        </aside>
+      )}
+    </div>
+
+    <footer class="canvas-hint">
+      <span>拖拽平移 · 滚轮缩放 · 点击节点高亮连线 · 双击卡片放大阅读</span>
+      <span>快捷键：0 适配 · 1 还原 · +/- 缩放 · Esc 退出</span>
+    </footer>
+
+    <dialog class="canvas-dialog" data-canvas-dialog aria-label="卡片内容放大阅读">
+      <div class="canvas-dialog__head">
+        <span>CARD READER · {canvas.title}</span>
+        <button type="button" class="canvas-btn" data-canvas-dialog-close aria-label="关闭" style="height:26px;padding:0 8px">✕</button>
+      </div>
+      <div class="canvas-dialog__body markdown" data-canvas-dialog-body></div>
+    </dialog>
+  </section>
+
+  <script src="../../components/canvas/canvas-viewer.js"></script>
+</Base>

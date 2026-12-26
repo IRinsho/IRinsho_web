@@ -2,42 +2,12 @@
 import Base from '../../layouts/Base.astro';
 import config from '../../data/config.js';
 import { notes, coverOf } from '../../lib/notes.js';
+import { canvases, buildCanvasIndex } from '../../lib/canvases.js';
+import { ensureKatexCss } from '../../lib/katex.js';
 import { renderNoteHtml, buildLinkIndex, buildBacklinks } from '../../lib/markdown.js';
 import { asset } from '../../lib/url.js';
 import { fmtSlash } from '../../lib/format.js';
 import '../../components/notes/reading.css';
-// KaTeX 样式：不直接 `import 'katex/dist/katex.min.css'`——
-// 服务器没装 katex 包时 Rollup 会在解析阶段直接让构建失败（实测报
-// Rollup failed to resolve import）。改为构建时把 CSS 复制进
-// public/vendor/，页面用普通 <link> 引用；包缺失时只损失公式样式，
-// 构建照常通过。
-import { existsSync, mkdirSync, copyFileSync, readdirSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { join, dirname } from 'node:path';
-
-function ensureKatexCss() {
-  try {
-    const req = createRequire(import.meta.url);
-    const src = req.resolve('katex/dist/katex.min.css');
-    const vendorDir = join(process.cwd(), 'public', 'vendor');
-    const dest = join(vendorDir, 'katex.min.css');
-    if (!existsSync(dest)) {
-      mkdirSync(vendorDir, { recursive: true });
-      copyFileSync(src, dest);
-    }
-    const fontsSrc = join(dirname(src), 'fonts');
-    const fontsDest = join(vendorDir, 'fonts');
-    if (existsSync(fontsSrc) && !existsSync(fontsDest)) {
-      mkdirSync(fontsDest, { recursive: true });
-      for (const file of readdirSync(fontsSrc)) {
-        copyFileSync(join(fontsSrc, file), join(fontsDest, file));
-      }
-    }
-    return true;
-  } catch (e) {
-    return false;   // 没装 katex：公式退化为纯文本，不阻断构建
-  }
-}
 const hasKatexCss = ensureKatexCss();
 
 export function getStaticPaths() {
@@ -49,9 +19,11 @@ const index = notes.findIndex((item) => item.id === note.id);
 const previous = index > 0 ? notes[index - 1] : null;
 const next = index >= 0 && index < notes.length - 1 ? notes[index + 1] : null;
 const linkIndex = buildLinkIndex(notes);
+const canvasIndex = buildCanvasIndex(canvases);
 const backlinkMap = buildBacklinks(notes);
 const noteBacklinks = backlinkMap[note.id] || [];
 const notesBase = asset('notes/');
+const canvasBase = asset('canvas/');
 
 function withBase(html) {
   return html.replace(/(src|href)="(?!https?:|\/\/|\/#|\/|#|mailto:)([^"]+)"/g,
@@ -61,7 +33,9 @@ function withBase(html) {
 const contentHtml = withBase(await renderNoteHtml(note.content || '', {
   notes,
   linkIndex,
+  canvasIndex,
   base: notesBase,
+  canvasBase,
 }));
 
 // 目录：取所有 h2/h3，不截断

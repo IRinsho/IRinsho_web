@@ -38,8 +38,13 @@ async function main() {
     const staticPaths = ['/', '/recent/', '/photos/', '/videos/', '/notes/', '/me/', '/links/', '/atlas/'];
     const notes = (await import('../src/data/notes.generated.js')).default || [];
     const notePaths = notes.map((n) => `/notes/${encodeURIComponent(n.id)}/`);
+    let canvasPaths = [];
+    try {
+      const canvases = (await import('../src/data/canvases.generated.js')).default || [];
+      canvasPaths = canvases.map((c) => `/canvas/${encodeURIComponent(c.id)}/`);
+    } catch { /* 没有白板数据时忽略 */ }
 
-    const urls = staticPaths.concat(notePaths).sort();
+    const urls = staticPaths.concat(notePaths, canvasPaths).sort();
     const xml = [
       '<?xml version="1.0" encoding="UTF-8"?>',
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
