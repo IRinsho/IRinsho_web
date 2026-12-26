@@ -7,6 +7,11 @@ import { asset } from '../lib/url.js';
 import { ClientRouter } from 'astro:transitions';
 // 内页共用的首屏舞台（各页通过 hero / heroKicker / heroSub 传内容）
 import Gate from '../components/Gate.astro';
+import '../styles/style.css';
+import '../styles/paper.css';
+import '../styles/glass.css';
+import '../styles/theme.css';
+import '../styles/midnight.css';
 
 const {
   title = config.name,
@@ -26,7 +31,12 @@ const {
 // 这里不要再写一次 —— 否则 "The symbol title has already been declared"，构建会直接失败。
 
 // 当前在哪个板块（用于 body 的属性，个人页整页换浅粉底色）
-const path = Astro.url.pathname;
+// 部署在子路径（如 GitHub Pages 的 /IRinsho_web/）时先剥离 base 前缀，
+// 否则 /IRinsho_web/photos/ 等内页的 view 和 og:type 都会误判成 home/article。
+const rawBase = import.meta.env.BASE_URL || '/';
+const basePrefix = rawBase === '/' ? '' : rawBase.replace(/\/+$/, '');
+const rawPath = Astro.url.pathname;
+const path = (basePrefix && rawPath.startsWith(basePrefix) ? rawPath.slice(basePrefix.length) : rawPath) || '/';
 const view = path === '/' || path === ''
   ? 'home'
   : /^\/atlas/.test(path) ? 'atlas'
@@ -78,11 +88,11 @@ const footerText = footerRaw.includes('{year}')
 /* ---------- SEO / 分享（Open Graph、Twitter Card、canonical） ----------
    绝对地址只在 config.site 填了之后才生成；没填就用相对地址兜底，
    网站照常打开，只是微信 / QQ / Twitter 抓不到预览图。 */
-const site = String(config.site || '').trim().replace(/\/+$/, '');
+const site = String(Astro.site || config.site || '').trim().replace(/\/+$/, '');
 const ogImageSrc = image || config.ogImage || 'media/images/home-hero.jpg';
 const ogTitle = title;
 const ogDescription = description || config.homeMotto || '';
-const ogType = Astro.url.pathname === '/' ? 'website' : 'article';
+const ogType = path === '/' ? 'website' : 'article';
 const canonical = site ? new URL(Astro.url.pathname, site).href : '';
 const ogUrl = site ? new URL(Astro.url.pathname, site).href : '';
 const ogImageUrl = site
@@ -132,9 +142,9 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#0b0d14';
 
         var root = document.documentElement;
         root.setAttribute('data-theme', t);
-        if (t === 'synapse') {
+        if (t === 'synapse' || t === 'paper') {
           var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', '#05070d');
+          if (meta) meta.setAttribute('content', t === 'synapse' ? '#05070d' : '#f5f3ee');
         }
       } catch (e) { /* 隐私模式 / 老浏览器：用默认主题即可 */ }
     })();
@@ -193,19 +203,9 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#0b0d14';
   {ogImageUrl && <meta name="twitter:image" content={ogImageUrl}>}
 
   <link rel="icon" href={asset('favicon.svg')}>
-  {/* CSS 现在通过 Astro import 接入 Vite 打包管线，构建产物自动带 hash 文件名。
-      加载顺序与原来保持一致：style → paper → glass → theme */}
-  <link rel="stylesheet" href={asset('assets/css/style.css')}>
-  <link rel="stylesheet" href={asset('assets/css/paper.css')}>
-  <link rel="stylesheet" href={asset('assets/css/glass.css')}>
   {/* RSS 订阅链接 */}
   <link rel="alternate" type="application/rss+xml" title={`${config.name} · RSS`} href={asset('rss.xml')}>
-  {/* 主题层：切换按钮 + SYNAPSE 皮肤。
-      ⚠ 必须最后加载 —— 它要压过 glass.css 里那些写死玫红的玻璃层。
-      默认主题下它只有顶栏那个切换按钮的样式生效。 */}
-  <link rel="stylesheet" href={asset('assets/css/theme.css')}>
   <ClientRouter />
-  <style is:global>@import '../styles/midnight.css';</style>
   <script>import '../lib/midnight.js';</script>
   <!--
     首屏之前先把存好的「液态浓度」写上去。
@@ -370,7 +370,10 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#0b0d14';
   /* 菜单和导航绑定随页面生命周期清理，首次重复初始化也不会叠加监听。 */
   // Bindings tied to the current page are cancelled before a swap or re-init.
   let pageBindings = new AbortController();
-  document.addEventListener('astro:before-swap', () => pageBindings.abort());
+  document.addEventListener('astro:before-swap', () => {
+    pageBindings.abort();
+    document.body.style.overflow = '';
+  });
 
   function initMenu() {
     const menuBtn = document.getElementById('menuToggle');

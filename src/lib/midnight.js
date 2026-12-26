@@ -52,6 +52,7 @@ document.addEventListener('load',({target})=>{
 document.addEventListener('pointermove', e=>{
   if (!ring || !fine.matches || reduced.matches || e.pointerType!=='mouse') return;
   const el=e.target;
+  if(!(el instanceof Element)) return;
   ring.hidden=!!el.closest('input,textarea,pre,article p,.note-reading,video,[contenteditable=true]');
   if(ring.hidden) return;
   ring.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;

@@ -62,8 +62,8 @@ const linkIcon = '<path d="M10.5 13.5a5 5 0 0 0 7 0l2.5-2.5a5 5 0 0 0-7-7l-1 1"/
           ? asset('me/')
           : (friendExternal ? friendUrl : asset(friendUrl))}
         data-empty={friendEmpty ? '1' : ''}
-        target={friendExternal ? '_blank' : ''}
-        rel="noopener noreferrer"
+        target={friendExternal ? '_blank' : undefined}
+        rel={friendExternal ? 'noopener noreferrer' : undefined}
       >
         <span class="mf-icon">♡</span>
         <span class="mf-text"><i>{friend.label}</i><b>{friend.text}</b></span>
@@ -118,15 +118,18 @@ const linkIcon = '<path d="M10.5 13.5a5 5 0 0 0 7 0l2.5-2.5a5 5 0 0 0-7-7l-1 1"/
   <div class="toast" id="toast" hidden></div>
 
   <script>
-    const friend = document.getElementById('meFriend');
-    const toast = document.getElementById('toast');
-    if (friend && friend.dataset.empty) {
-      friend.addEventListener('click', (e) => {
-        e.preventDefault();
-        toast.textContent = '把 src/data/config.js 里 friend.url 换成你的友链地址';
-        toast.hidden = false;
-        setTimeout(() => { toast.hidden = true; }, 2800);
-      });
-    }
+    document.addEventListener('astro:page-load', () => {
+      const friend = document.getElementById('meFriend');
+      const toast = document.getElementById('toast');
+      if (friend && friend.dataset.empty && !friend.dataset.bound) {
+        friend.dataset.bound = '1';
+        friend.addEventListener('click', (e) => {
+          e.preventDefault();
+          toast.textContent = '把 src/data/config.js 里 friend.url 换成你的友链地址';
+          toast.hidden = false;
+          setTimeout(() => { toast.hidden = true; }, 2800);
+        });
+      }
+    });
   </script>
 </Base>

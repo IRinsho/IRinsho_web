@@ -192,7 +192,7 @@ const sorted = items.slice().sort((a, b) => String(b.date || '').localeCompare(S
   )}
 
   <!-- 播放弹窗 -->
-  <div class="modal" id="videoModal" hidden>
+  <div class="modal" id="videoModal" role="dialog" aria-modal="true" aria-labelledby="vmTitle" hidden>
     <div class="modal-backdrop" data-modal="close"></div>
     <div class="modal-panel">
       <div class="modal-head">
@@ -219,6 +219,7 @@ const sorted = items.slice().sort((a, b) => String(b.date || '').localeCompare(S
       if(preview){preview.pause();preview.remove();preview=null;}
     }
     document.addEventListener('pointerover',e=>{
+      if(!(e.target instanceof Element)) return;
       const card=e.target.closest('.video-card');
       if(!card || card.contains(e.relatedTarget) || e.pointerType!=='mouse') return;
       stopPreview();
@@ -233,10 +234,14 @@ const sorted = items.slice().sort((a, b) => String(b.date || '').localeCompare(S
       },350);
     });
     document.addEventListener('pointerout',e=>{
+      if(!(e.target instanceof Element)) return;
       const card=e.target.closest('.video-card');
       if(card && !card.contains(e.relatedTarget))stopPreview();
     });
-    document.addEventListener('astro:before-swap',stopPreview);
+    document.addEventListener('astro:before-swap', () => {
+      stopPreview();
+      document.body.style.overflow = '';
+    });
     document.addEventListener('keydown',e=>{
       if(e.target.matches('.video-card') && ['Enter',' '].includes(e.key)){e.preventDefault();e.target.click()}
     });
@@ -385,7 +390,9 @@ const sorted = items.slice().sort((a, b) => String(b.date || '').localeCompare(S
           a.href = link || card.dataset.embed;
           a.target = '_blank';
           a.rel = 'noopener noreferrer';
-          a.innerHTML = '<span>▶</span>去' + platform + '观看';
+          const icon = document.createElement('span');
+          icon.textContent = '▶';
+          a.append(icon, '去' + platform + '观看');
           stage.appendChild(a);
         }
 

@@ -48,7 +48,7 @@ const dimAttrs = (p) => (p.w > 0 && p.h > 0 ? { width: p.w, height: p.h } : {});
   <section class="pg" id="gallery">
     {/* 背景里几张虚化的回声：让照片墙有"延伸出去"的错觉（纯装饰） */}
     <div class="pg-field" aria-hidden="true">
-      {[0, 1, 2, 3].map((k) => {
+      {photos.length > 0 && [0, 1, 2, 3].map((k) => {
         const p = photos[k % photos.length];
         return <span class="pg-echo" style={`--k:${k};--src:url(${asset(p.src)})`} />;
       })}
@@ -106,7 +106,7 @@ const dimAttrs = (p) => (p.w > 0 && p.h > 0 ? { width: p.w, height: p.h } : {});
         <strong id="pgTitle"></strong>
         <span id="pgSub"></span>
       </div>
-      <span class="pg-count" id="pgCount">01 / 0{photos.length}</span>
+      <span class="pg-count" id="pgCount">01 / {pad2(photos.length)}</span>
       <button class="pg-btn" type="button" data-pg="next" aria-label="下一张">›</button>
     </div>
 
@@ -141,7 +141,10 @@ const dimAttrs = (p) => (p.w > 0 && p.h > 0 ? { width: p.w, height: p.h } : {});
     if (!box || box.dataset.ready) return;
     box.dataset.ready = '1';
     const life = new AbortController();
-    document.addEventListener('astro:before-swap',()=>life.abort(),{once:true});
+    document.addEventListener('astro:before-swap', () => {
+      life.abort();
+      document.body.style.overflow = '';
+    }, { once: true });
     const strip = document.getElementById('filmstrip');
     const grid = document.getElementById('switchGrid');
     let indexMode = false;
@@ -178,7 +181,7 @@ const dimAttrs = (p) => (p.w > 0 && p.h > 0 ? { width: p.w, height: p.h } : {});
         returnFocus = list[i];
         strip.replaceChildren(...list.map((card,j)=>{
           const b = document.createElement('button');
-          const img = new Image(); img.src = card.dataset.src; img.alt = card.dataset.title;
+          const img = new Image(); img.loading = 'lazy'; img.decoding = 'async'; img.src = card.dataset.src; img.alt = card.dataset.title;
           b.append(img); b.onclick = () => open(j); return b;
         }));
       }

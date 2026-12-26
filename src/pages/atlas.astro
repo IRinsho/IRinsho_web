@@ -4,11 +4,16 @@ import {asset} from '../lib/url.js';
 import {photos} from '../lib/photos.js';
 import {recentNotes} from '../lib/recent-notes.js';
 import videos from '../data/videos.js';
+import {resolveEmbed} from '../lib/embeds.js';
 import {existsSync} from 'node:fs';
 import {join} from 'node:path';
 const items=[
  ...photos.map(p=>({type:'照片',title:p.title,image:asset(p.src),href:asset(p.src)})),
- ...videos.map(v=>({type:'影像',title:v.title,image:v.poster&&existsSync(join('public',v.poster))?asset(v.poster):'',href:v.sourceUrl||asset('videos/')+'#v-'+encodeURIComponent(v.title)})),
+ ...videos.map(v=>{
+   const r = resolveEmbed(v.embed || v.douyin || '');
+   const poster = v.poster && existsSync(join(process.cwd(),'public',v.poster)) ? asset(v.poster) : '';
+   return {type:'影像',title:v.title,image:poster,href:v.link||r.link||asset('videos/')+'#v-'+encodeURIComponent(v.title)};
+ }),
  ...recentNotes().map(n=>({...n,type:'笔记',image:''}))
 ];
 const mix=items.map((item,i)=>({item,i})).sort((a,b)=>(a.i*.618034%1)-(b.i*.618034%1));
@@ -48,7 +53,7 @@ const mix=items.map((item,i)=>({item,i})).sort((a,b)=>(a.i*.618034%1)-(b.i*.6180
      root.querySelectorAll('[data-type]').forEach(n=>n.setAttribute('aria-pressed',String(n===b)));
      const cards=[...map.querySelectorAll('a')];
      cards.forEach(a=>a.hidden=b.dataset.type!=='全部'&&a.dataset.kind!==b.dataset.type);
-     map.style.gridTemplateColumns=`repeat(${Math.min(6,cards.filter(a=>!a.hidden).length)},218px)`;
+     map.style.gridTemplateColumns=`repeat(${Math.max(1,Math.min(6,cards.filter(a=>!a.hidden).length))},218px)`;
      view.scrollTo(0,0);
    });
    view.onpointerdown=e=>{moved=false;if(e.pointerType==='mouse'&&e.button===0)drag=[e.clientX,e.clientY,view.scrollLeft,view.scrollTop]};

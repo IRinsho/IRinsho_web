@@ -45,7 +45,7 @@ export default [
     tags: ['动漫'],
     date: '2025-06-01',
     src: 'media/videos/re0.webm',
-    poster: 'media/covers/re0.svg',
+    poster: 'media/covers/re0.webp',
     duration: '00:26'
   },
   {

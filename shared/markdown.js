@@ -186,7 +186,20 @@ function inline(text, ctx) {
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+&quot;([^&]*)&quot;)?\)/g,
     (_, label, href, title) => {
       const external = /^https?:/i.test(href);
-      return '<a href="' + href + '"' +
+      let resolvedHref = href;
+      if (!external && !/^(?:\/\/|\/|#|mailto:)/i.test(href) && /\.md(?:#.*)?$/i.test(href)) {
+        let decoded = href;
+        try { decoded = decodeURI(href); } catch (e) {}
+        const [mdPath, hash] = decoded.split('#');
+        const name = mdPath.replace(/\\/g, '/').split('/').pop().replace(/\.md$/i, '');
+        const index = (ctx && ctx.linkIndex) || null;
+        const note = index ? (index[normalKey(name)] || index[normalKey(name.replace(/[。，、！？；：,.!?;:]+$/g, ''))]) : null;
+        if (note) {
+          const base = (ctx && ctx.base) || '/notes/';
+          resolvedHref = base + note.id + '/' + (hash ? '#' + hash : '');
+        }
+      }
+      return '<a href="' + resolvedHref + '"' +
         (title ? ' title="' + title + '"' : '') +
         (external ? ' target="_blank" rel="noopener noreferrer"' : '') +
         '>' + label + '</a>';

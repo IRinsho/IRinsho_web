@@ -35,9 +35,9 @@ async function main() {
       return;
     }
 
-    const staticPaths = ['/', '/recent/', '/photos/', '/videos/', '/notes/', '/me/', '/links/'];
+    const staticPaths = ['/', '/recent/', '/photos/', '/videos/', '/notes/', '/me/', '/links/', '/atlas/'];
     const notes = (await import('../src/data/notes.generated.js')).default || [];
-    const notePaths = notes.map((n) => `/notes/${encodeURI(n.id)}/`);
+    const notePaths = notes.map((n) => `/notes/${encodeURIComponent(n.id)}/`);
 
     const urls = staticPaths.concat(notePaths).sort();
     const xml = [
