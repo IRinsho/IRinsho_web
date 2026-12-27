@@ -338,7 +338,10 @@ function mountCapsuleNav(signal) {
 
   let idleTimer = 0;
   let awake = true;
-  const activeId = items[0]?.dataset.target || '';
+  const activeView = document.body.dataset.view || 'home';
+  const activeId = items.some(i => i.dataset.target === activeView)
+    ? activeView
+    : (items[0]?.dataset.target || '');
 
   const setExpanded = id => {
     items.forEach(item => {

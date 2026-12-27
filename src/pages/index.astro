@@ -23,16 +23,6 @@ const readingMinutes = Math.max(1, Math.ceil(String(latestSource?.content || '')
 ---
 <Base title={`${config.name} · 个人档案`} description={config.homeMotto} image={cover?.src} isHome={true}>
   <div class="archive-home" data-home>
-    <div class="capsule-site-nav" data-capsule-nav data-ready="true" data-awake="true" aria-label="主导航">
-      <nav class="capsule-nav">
-        <div class="capsule-item" data-target="home" data-expanded="true"><a class="capsule-link" href="#archive-title"><span class="capsule-dot" aria-hidden="true"></span><span class="capsule-label">首页</span></a></div>
-        <div class="capsule-item" data-target="photos" data-expanded="false"><a class="capsule-link" href={asset('photos/')}><span class="capsule-dot" aria-hidden="true"></span><span class="capsule-label">相册</span></a></div>
-        <div class="capsule-item" data-target="videos" data-expanded="false"><a class="capsule-link" href={asset('videos/')}><span class="capsule-dot" aria-hidden="true"></span><span class="capsule-label">影像</span></a></div>
-        <div class="capsule-item" data-target="notes" data-expanded="false"><a class="capsule-link" href={asset('notes/')}><span class="capsule-dot" aria-hidden="true"></span><span class="capsule-label">笔记</span></a></div>
-        <div class="capsule-item" data-target="me" data-expanded="false"><a class="capsule-link" href={asset('me/')}><span class="capsule-dot" aria-hidden="true"></span><span class="capsule-label">关于</span></a></div>
-        <div class="capsule-item" data-target="atlas" data-expanded="false"><a class="capsule-link" href={asset('atlas/')}><span class="capsule-dot" aria-hidden="true"></span><span class="capsule-label">图谱</span></a></div>
-      </nav>
-    </div>
     <section class="archive-hero" aria-labelledby="archive-title" data-chapter="001">
       <div class="focus-glow" aria-hidden="true"></div>
       <div class="archive-shell">

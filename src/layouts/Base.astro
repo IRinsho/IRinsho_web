@@ -240,34 +240,16 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#0b0d14';
 <body data-view={view}>
 
 
-<header class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href={asset('')}>
-      <span class="brand-mark">◆</span>
-      <span class="brand-text">
-        <b>{nameBefore}{accent && <em>{accent}</em>}{nameAfter}</b>
-        <i class="brand-sub">{viewLabel} / {brandNo}</i>
-      </span>
-    </a>
-
-    <nav class="tabs" id="navTabs" aria-label="主导航">
-      {NAV.filter((item) => !isHome || item.key !== 'home').map((item) => (
-        <a class={'tab' + (item.key === view ? ' active' : '')} aria-current={item.key === view ? "page" : undefined} href={asset(item.href)}>
-          <span class="tab-no">{item.no}</span>
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" set:html={ICONS[item.key]} />
-          {item.label}
-        </a>
-      ))}
-    </nav>
-
-    <div class="topbar-actions">
-      <a class="avatar-btn" href={asset('me/')} title="个人档案">
-        <img src={asset(config.avatar)} alt="头像" onerror="this.classList.add('is-broken')">
-      </a>
-      <button class="icon-btn menu-btn" id="menuToggle" title="菜单" aria-label="菜单">☰</button>
-    </div>
-  </div>
-</header>
+<div class="capsule-site-nav" data-capsule-nav data-ready="true" data-awake="true" aria-label="主导航">
+  <nav class="capsule-nav">
+    <div class="capsule-item" data-target="home" data-expanded={String(view === 'home')}><a class="capsule-link" href={asset('')}><span class="capsule-dot" aria-hidden="true"></span><span class="capsule-label">首页</span></a></div>
+    <div class="capsule-item" data-target="photos" data-expanded={String(view === 'photos')}><a class="capsule-link" href={asset('photos/')}><span class="capsule-dot" aria-hidden="true"></span><span class="capsule-label">相册</span></a></div>
+    <div class="capsule-item" data-target="videos" data-expanded={String(view === 'videos')}><a class="capsule-link" href={asset('videos/')}><span class="capsule-dot" aria-hidden="true"></span><span class="capsule-label">影像</span></a></div>
+    <div class="capsule-item" data-target="notes" data-expanded={String(view === 'notes')}><a class="capsule-link" href={asset('notes/')}><span class="capsule-dot" aria-hidden="true"></span><span class="capsule-label">笔记</span></a></div>
+    <div class="capsule-item" data-target="me" data-expanded={String(view === 'me')}><a class="capsule-link" href={asset('me/')}><span class="capsule-dot" aria-hidden="true"></span><span class="capsule-label">关于</span></a></div>
+    <div class="capsule-item" data-target="atlas" data-expanded={String(view === 'atlas')}><a class="capsule-link" href={asset('atlas/')}><span class="capsule-dot" aria-hidden="true"></span><span class="capsule-label">图谱</span></a></div>
+  </nav>
+</div>
 
 <main id="main">
   {hero && (
@@ -303,27 +285,7 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#0b0d14';
   </a>
 </footer>
 
-{/*
-  自定义右键菜单（对齐参考站 .kisara-context-menu）
-  ---------------------------------------------------------
-  三条刻意的克制，避免变成"网站抢了浏览器的手"：
-    ① 只在「精确指针」设备上启用（触屏 / 电视不拦）
-    ② 在链接、按钮、图片、输入框、视频上**不拦** —— 那些地方
-       用户往往就是要用原生菜单（另存图片、复制链接、检查元素）
-    ③ 按住 Shift + 右键永远出原生菜单
-  菜单本身是普通链接 + 两个按钮，键盘 Tab / Esc 都能用。
-*/}
-<div class="ctxmenu" id="ctxMenu" role="menu" aria-hidden="true" aria-label="快捷菜单">
-  <p class="ctxmenu-head">QUICK ROUTE</p>
-  <a role="menuitem" href={asset('')}><span>首页</span><kbd>01</kbd></a>
-  <a role="menuitem" href={asset('photos/')}><span>相册</span><kbd>02</kbd></a>
-  <a role="menuitem" href={asset('videos/')}><span>影像</span><kbd>03</kbd></a>
-  <a role="menuitem" href={asset('notes/')}><span>笔记</span><kbd>04</kbd></a>
-  <a role="menuitem" href={asset('me/')}><span>个人档案</span><kbd>05</kbd></a>
-  <div class="ctxmenu-sep" role="separator"></div>
-  <button type="button" role="menuitem" data-ctx="top"><span>回到顶部</span><kbd>↑</kbd></button>
-  <button type="button" role="menuitem" data-ctx="copy"><span>复制本页链接</span><kbd>C</kbd></button>
-</div>
+
 
 
 

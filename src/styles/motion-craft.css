@@ -141,11 +141,11 @@ html, body {
   }
 }
 
-/* ---------- 5. 首页只保留顶部居中「圆点胶囊」导航（隐藏原大顶栏 .topbar） ---------- */
-body[data-view='home'] .topbar {
+/* ---------- 5. 全站统一保留顶部居中「圆点胶囊」导航（移除旧大顶栏 .topbar） ---------- */
+.topbar {
   display: none !important;
 }
-body[data-view='home'] {
+:root {
   --nav-h: 0px;
 }
 .capsule-site-nav {
