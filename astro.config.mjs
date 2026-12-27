@@ -50,7 +50,7 @@ export default defineConfig({
   */
   vite: {
     build: {
-      cssCodeSplit: true,
+      cssCodeSplit: false,
       // Three.js 本身就 512KB，调高阈值消掉这个无意义的警告
       chunkSizeWarningLimit: 600,
       rollupOptions: {

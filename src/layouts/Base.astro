@@ -102,6 +102,7 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#0b0d14';
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <style is:inline>html,body{background:#000;color:#f5f5f7;margin:0}</style>
   <title>{title}</title>
   <meta name="author" content={config.author || config.name}>
   {description && <meta name="description" content={description}>}
@@ -253,7 +254,7 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#0b0d14';
       {NAV.filter((item) => !isHome || item.key !== 'home').map((item) => (
         <a class={'tab' + (item.key === view ? ' active' : '')} aria-current={item.key === view ? "page" : undefined} href={asset(item.href)}>
           <span class="tab-no">{item.no}</span>
-          <svg viewBox="0 0 24 24" set:html={ICONS[item.key]} />
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" set:html={ICONS[item.key]} />
           {item.label}
         </a>
       ))}
@@ -324,45 +325,7 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#0b0d14';
   <button type="button" role="menuitem" data-ctx="copy"><span>复制本页链接</span><kbd>C</kbd></button>
 </div>
 
-{/*
-  液态浓度调节面板
-  ---------------------------------------------------------
-  这是给**站主调参**用的，访客平时看不到：
-    · 打开方式一：网址后面加 ?tune=glass
-    · 打开方式二：Ctrl / ⌘ + Shift + G
-  调好后点「复制 --glass 值」，把那一行贴回 glass.css 顶部，
-    就变成了全站的默认浓度（面板里改的只是本机 localStorage）。
-*/}
-<div class="gt" id="glassTuner" role="dialog" aria-label="液态浓度调节" aria-hidden="true">
-  <div class="gt-head">
-    <b>LIQUID GLASS</b>
-    <span id="gtValue">62%</span>
-    <button type="button" class="gt-close" id="gtClose" aria-label="关闭" title="关闭">✕</button>
-  </div>
 
-  <input
-    type="range"
-    id="gtRange"
-    min="0"
-    max="100"
-    step="1"
-    value="62"
-    aria-label="液态浓度"
-  />
-
-  <div class="gt-presets" id="gtPresets">
-    <button type="button" data-g="0">实体</button>
-    <button type="button" data-g="0.35">轻</button>
-    <button type="button" data-g="0.62">标准</button>
-    <button type="button" data-g="0.85">浓</button>
-    <button type="button" data-g="1">极浓</button>
-  </div>
-
-  <button type="button" class="gt-css" id="gtCopy">复制 --glass 值</button>
-  <p class="gt-hint">
-    贴回 <code>glass.css</code> 顶部就是全站默认浓度。当前改动只存在这台浏览器里。
-  </p>
-</div>
 
 <script>
   /* 菜单和导航绑定随页面生命周期清理，首次重复初始化也不会叠加监听。 */
