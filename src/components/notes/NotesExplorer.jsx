@@ -85,7 +85,7 @@ export default function NotesExplorer({ items, categories }) {
       {filtered.length > 0 ? (
         <>
           <div className="notes-shelf">
-            <div className="notes-section-label"><span>漂浮的记录</span><span>悬停停驻 · 点击封面阅读</span></div>
+            <div className="notes-section-label"><span>漂浮的记录</span><span>悬停停驻 · 滚轮滑动该列 · 点击封面阅读</span></div>
             <div className="notes-wall-stage">
               <DriftWall items={filtered} columns={5} tileWidth={200} tileHeight={132} gap={18}
                 tilt={16} turn={-14} perspective={1200} depth={120} speed={42} direction="up"

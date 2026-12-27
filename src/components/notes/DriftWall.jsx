@@ -35,7 +35,7 @@ export default function DriftWall({
   const settingsRef = useRef(null);
   const staticView = !mounted || reduced || small || keyboard;
   settingsRef.current = {
-    disabled: staticView || paused || focused, tilt: finite(tilt, 16, -80, 80), turn: finite(turn, -14, -80, 80),
+    staticView, disabled: staticView || paused || focused, tilt: finite(tilt, 16, -80, 80), turn: finite(turn, -14, -80, 80),
     roll: finite(roll, 0, -180, 180), depth: finite(depth, 120, 0, 1000),
     speed: finite(speed, 42, 0, 400), variance: finite(variance, .45, 0, .95),
     parallax: finite(parallax, .6, 0, 3), direction, pauseOnHover
@@ -76,9 +76,11 @@ export default function DriftWall({
     let raf = 0, last = null, visible = true, alive = true;
     const offsets = meta.map((m, i) => m.copyHeight * ((i * .37) % 1));
     const velocities = meta.map(() => 0);
+    const manualPending = meta.map(() => 0);
     const damped = { x: 0, y: 0 };
     const stop = () => { cancelAnimationFrame(raf); raf = 0; last = null; };
-    const allowed = () => alive && visible && !document.hidden && !settingsRef.current.disabled;
+    const hasManual = () => manualPending.some(v => Math.abs(v) > .1);
+    const allowed = () => alive && visible && !document.hidden && (!settingsRef.current.disabled || hasManual());
     const transform = () => {
       const s = settingsRef.current;
       if (planeRef.current) planeRef.current.style.transform = `translate(-50%, -50%) scale(1.18) rotateX(${s.tilt + damped.y}deg) rotateY(${s.turn + damped.x}deg) rotateZ(${s.roll}deg) translateZ(${-s.depth}px)`;
@@ -90,20 +92,31 @@ export default function DriftWall({
       if (!allowed()) { last = null; return; }
       const dt = last === null ? 0 : clamp((ts - last) / 1000, 0, .05); last = ts;
       const s = settingsRef.current, pointer = pointerRef.current;
-      const targetX = pointer.x * s.parallax * 8, targetY = -pointer.y * s.parallax * 8;
+      const targetX = s.disabled ? 0 : pointer.x * s.parallax * 8;
+      const targetY = s.disabled ? 0 : -pointer.y * s.parallax * 8;
       const damp = 1 - Math.exp(-dt / .12);
       damped.x += (targetX - damped.x) * damp; damped.y += (targetY - damped.y) * damp;
       let moving = Math.abs(targetX - damped.x) + Math.abs(targetY - damped.y) > .002;
+      const manualEase = 1 - Math.exp(-dt / .09);
       meta.forEach((m, c) => {
-        const halted = pointer.over && s.pauseOnHover || pointer.column === c;
-        const target = halted ? 0 : s.speed * columnFactor(c, s.variance) * (s.direction === 'up' ? 1 : -1) * (c % 2 === 0 ? 1 : -1);
-        velocities[c] += (target - velocities[c]) * (1 - Math.exp(-dt / (target === 0 ? .16 : .28)));
-        if (Math.abs(velocities[c]) < .001) velocities[c] = 0;
-        offsets[c] = cycleOffset(offsets[c], velocities[c], dt, m.copyHeight);
-        moving ||= Math.abs(target) > .001 || velocities[c] !== 0;
+        if (Math.abs(manualPending[c]) > .1) {
+          const step = manualPending[c] * manualEase;
+          manualPending[c] -= step;
+          offsets[c] = cycleOffset(offsets[c], step, 1, m.copyHeight);
+          moving = true;
+        } else {
+          manualPending[c] = 0;
+        }
+        if (!s.disabled) {
+          const halted = pointer.over && s.pauseOnHover || pointer.column === c;
+          const target = halted ? 0 : s.speed * columnFactor(c, s.variance) * (s.direction === 'up' ? 1 : -1) * (c % 2 === 0 ? 1 : -1);
+          velocities[c] += (target - velocities[c]) * (1 - Math.exp(-dt / (target === 0 ? .16 : .28)));
+          if (Math.abs(velocities[c]) < .001) velocities[c] = 0;
+          offsets[c] = cycleOffset(offsets[c], velocities[c], dt, m.copyHeight);
+          moving ||= Math.abs(target) > .001 || velocities[c] !== 0;
+        }
       });
       transform();
-      // At rest (including speed=0 or a fully paused wall), no idle RAF loop.
       if (moving) raf = requestAnimationFrame(tick);
       else last = null;
     };
@@ -111,12 +124,34 @@ export default function DriftWall({
       if (!allowed()) { stop(); damped.x = damped.y = 0; transform(); }
       else { transform(); start(); }
     };
+    const onWheel = event => {
+      if (settingsRef.current.staticView || event.ctrlKey || event.metaKey) return;
+      const hit = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-dw-col]');
+      const col = hit && root.contains(hit) ? Number(hit.dataset.dwCol) : pointerRef.current.column;
+      if (col < 0 || col >= meta.length) return;
+      const rawDelta = event.deltaMode === 1 ? event.deltaY * 28 : event.deltaMode === 2 ? event.deltaY * 240 : event.deltaY;
+      if (!rawDelta) return;
+      event.preventDefault();
+      pointerRef.current.column = col;
+      manualPending[col] = clamp(manualPending[col] + rawDelta, -1400, 1400);
+      start();
+      requestAnimationFrame(() => {
+        const nextHit = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-dw-index]');
+        if (nextHit && root.contains(nextHit)) activate(Number(nextHit.dataset.dwIndex));
+      });
+    };
     const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; refresh(); });
     io.observe(root);
     document.addEventListener('visibilitychange', refresh);
+    root.addEventListener('wheel', onWheel, { passive: false });
     engineRef.current = { refresh, wake: start };
     transform(); start();
-    return () => { alive = false; stop(); io.disconnect(); document.removeEventListener('visibilitychange', refresh); engineRef.current = null; };
+    return () => {
+      alive = false; stop(); io.disconnect();
+      document.removeEventListener('visibilitychange', refresh);
+      root.removeEventListener('wheel', onWheel);
+      engineRef.current = null;
+    };
   }, [meta, columnItems]);
   // Re-evaluate scheduling after React has committed pause, motion or focus changes.
   useEffect(() => { engineRef.current?.refresh(); });
