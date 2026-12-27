@@ -120,24 +120,31 @@
   }
 }
 
-/* ---------- 5. 顶部「圆点胶囊」章节导航（避让 .topbar） ---------- */
+/* ---------- 5. 首页只保留顶部居中「圆点胶囊」导航（隐藏原大顶栏 .topbar） ---------- */
+body[data-view='home'] .topbar {
+  display: none !important;
+}
+body[data-view='home'] {
+  --nav-h: 0px;
+}
 .capsule-site-nav {
   position: fixed;
-  inset: calc(var(--nav-h, 62px) + 12px) 0 auto;
-  z-index: 70;
+  inset: 0 0 auto;
+  z-index: 90;
+  height: 72px;
   display: grid;
   place-items: center;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(-8px) scale(0.97);
+  transform: translateY(-6px);
   pointer-events: none;
   transition: opacity 0.35s ease, transform 0.35s var(--settle), visibility 0s 0.35s;
 }
-.capsule-site-nav[data-ready='true'][data-scrolled='true'] {
+.capsule-site-nav[data-ready='true'] {
   visibility: visible;
   transition: opacity 0.35s ease, transform 0.35s ease, visibility 0s;
 }
-.capsule-site-nav[data-ready='true'][data-scrolled='true'][data-awake='true'] {
+.capsule-site-nav[data-ready='true'][data-awake='true'] {
   opacity: 1;
   transform: none;
 }

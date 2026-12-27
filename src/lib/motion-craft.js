@@ -329,60 +329,35 @@ function mountMorphPasses(signal) {
   return () => cleanups.forEach(fn => fn());
 }
 
-/* ---------- 4. 顶部圆点胶囊章节导航 ---------- */
+/* ---------- 4. 顶部圆点胶囊导航 ---------- */
 function mountCapsuleNav(signal) {
   const nav = document.querySelector('[data-capsule-nav]');
   if (!nav) return () => {};
   const items = [...nav.querySelectorAll('.capsule-item')];
-  const sections = [...document.querySelectorAll('[data-chapter]')];
-  if (!items.length || !sections.length) return () => {};
+  if (!items.length) return () => {};
 
   let idleTimer = 0;
   let awake = true;
-  let scrolled = window.scrollY > 140;
-  let activeId = sections[0]?.dataset.chapter || '';
+  const activeId = items[0]?.dataset.target || '';
 
   const setExpanded = id => {
     items.forEach(item => {
-      const match = item.dataset.target === id;
-      item.dataset.expanded = String(match);
+      item.dataset.expanded = String(item.dataset.target === id);
     });
   };
   const clearIdle = () => { clearTimeout(idleTimer); idleTimer = 0; };
   const sleep = () => { clearIdle(); awake = false; nav.dataset.awake = 'false'; };
   const wake = () => { clearIdle(); awake = true; nav.dataset.awake = 'true'; };
   const scheduleSleep = () => {
-    if (!idleTimer && awake && scrolled && !nav.matches(':hover') && !nav.contains(document.activeElement)) {
+    if (!idleTimer && awake && !nav.matches(':hover') && !nav.contains(document.activeElement)) {
       idleTimer = setTimeout(sleep, 3000);
-    }
-  };
-  const syncScroll = () => {
-    scrolled = window.scrollY > 140;
-    nav.dataset.scrolled = String(scrolled);
-    if (!scrolled) {
-      clearIdle();
-      awake = false;
-      nav.dataset.awake = 'false';
-    } else if (!awake && !idleTimer) {
-      wake();
-      scheduleSleep();
     }
   };
 
   nav.dataset.ready = 'true';
-  syncScroll();
+  wake();
   setExpanded(activeId);
-  window.addEventListener('scroll', syncScroll, { passive: true, signal });
-
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        activeId = entry.target.dataset.chapter || activeId;
-        setExpanded(activeId);
-      }
-    });
-  }, { rootMargin: '-35% 0px -45% 0px', threshold: 0 });
-  sections.forEach(sec => io.observe(sec));
+  scheduleSleep();
 
   items.forEach(item => {
     item.addEventListener('pointerenter', () => { wake(); setExpanded(item.dataset.target); }, { signal });
@@ -403,7 +378,6 @@ function mountCapsuleNav(signal) {
 
   return () => {
     clearIdle();
-    io.disconnect();
   };
 }
 
