@@ -922,20 +922,113 @@ footer.footer .outro-wave {
   .os-sticker--bezier { left: 8%; bottom: 16%; width: 58px; }
 }
 
+/* 002 / 最近写下的：纯黑底无框杂志双栏（左大图 + 右缩略图卡列表） */
+.archive-home .os-notes-grid {
   display: grid;
-  padding: 16px 20px;
-  border-radius: 14px;
-  background: #141418;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  transition: transform var(--settle), border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+  grid-template-columns: minmax(0, 1.85fr) minmax(240px, 0.92fr);
+  gap: clamp(24px, 3vw, 40px);
+  align-items: start;
 }
-.archive-home .archive-note-list > li > a:hover {
-  background: #181726;
-  border-color: rgba(156, 140, 255, 0.6);
-  transform: translateX(4px);
-  box-shadow: 0 14px 32px -18px rgba(107, 91, 255, 0.45);
-  transition: transform var(--expand), border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+.archive-home .os-notes-grid.archive-notes--solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+.archive-home .os-note-feature,
+.archive-home .os-note-side-card {
+  display: block;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  text-decoration: none;
+  color: inherit;
+}
+.archive-home .os-note-feature-media,
+.archive-home .os-note-side-media {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #0e0e13;
+  aspect-ratio: 16 / 10;
+}
+.archive-home .os-note-side-media {
+  border-radius: 14px;
+}
+.archive-home .os-note-feature-media img,
+.archive-home .os-note-side-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s cubic-bezier(0.22, 0.8, 0.25, 1);
+}
+.archive-home .os-note-feature:hover .os-note-feature-media img,
+.archive-home .os-note-side-card:hover .os-note-side-media img {
+  transform: scale(1.035);
+}
+.archive-home .os-note-feature-body {
+  padding-top: 20px;
+}
+.archive-home .os-note-feature-body h3 {
+  margin: 0;
+  font-size: clamp(24px, 2.7vw, 38px);
+  line-height: 1.22;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #f5f5f7;
+  transition: color 0.2s ease;
+}
+.archive-home .os-note-feature:hover .os-note-feature-body h3,
+.archive-home .os-note-side-card:hover h3 {
+  color: #a5b4fc;
+}
+.archive-home .os-note-feature-body .archive-meta {
+  margin: 12px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 13px;
+  color: #9d9eb0;
+}
+.archive-home .os-note-feature-body .archive-summary {
+  margin: 12px 0 0;
+  max-width: 68ch;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: #9d9eb0;
+}
+.archive-home .os-note-side-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.archive-home .os-note-side-card h3 {
+  margin: 12px 0 0;
+  font-size: 17px;
+  line-height: 1.38;
+  font-weight: 650;
+  color: #f5f5f7;
+  transition: color 0.2s ease;
+}
+.archive-home .os-note-side-card .archive-meta {
+  margin: 6px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12.5px;
+  color: #8b8da3;
+}
+@media (max-width: 860px) {
+  .archive-home .os-notes-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .archive-home .os-note-side-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+  }
 }
 
 /* 003 / 留住的画面：双蓝紫 / 钴蓝展示台卡片 */
@@ -1003,16 +1096,17 @@ footer.footer .outro-wave {
   .capsule-site-nav, .capsule-item, .capsule-link, .capsule-dot, .capsule-label,
   .os-item > *, .os-item svg, .os-art-frame, .os-art-ghost, .os-demo-frame, .os-demo-frame *,
   .pass-morph, .pass-morph *, .pass-morph > a,
-  .archive-home .archive-note-list > li > a, .archive-home .archive-media-entry,
   .os-sticker, .archive-home .os-hero-cta,
+  .archive-home .os-note-feature-media img, .archive-home .os-note-side-media img,
+  .archive-home .archive-media-entry,
   .archive-home .archive-media-entry .archive-media-caption > span, .archive-home .archive-thumbnails button {
     transition: none !important;
     animation: none !important;
   }
   .has-sheen:hover, .has-sheen:active, .os-demo-frame:hover,
-  .archive-home .archive-feature:hover,
-  .archive-home .archive-note-list > li > a:hover,
   .archive-home .os-hero-cta:hover,
+  .archive-home .os-note-feature:hover .os-note-feature-media img,
+  .archive-home .os-note-side-card:hover .os-note-side-media img,
   .archive-home .archive-media-entry:hover,
   .archive-home .archive-media-entry:hover .archive-media-caption > span,
   .archive-home .archive-thumbnails button:hover { scale: 1 !important; transform: none !important; }

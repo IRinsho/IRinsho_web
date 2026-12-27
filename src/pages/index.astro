@@ -91,29 +91,36 @@ const readingMinutes = Math.max(1, Math.ceil(String(latestSource?.content || '')
     <section class="archive-chapter archive-shell" aria-labelledby="latest-updates" data-chapter="002">
       <header class="archive-section-head" data-home-reveal>
         <div><p class="archive-kicker">002 / FIELD NOTES</p><h2 id="latest-updates" tabindex="-1">最近写下的</h2></div>
-        <a class="archive-link" href={asset('notes/')}>全部笔记 <span aria-hidden="true">↗</span></a>
+        <a class="archive-link swap-btn" href={asset('notes/')}><span class="swap-label">全部笔记</span><span class="swap-label swap-next" aria-hidden="true">全部笔记</span><span class="swap-icon" aria-hidden="true">↗</span><span class="swap-icon swap-next" aria-hidden="true">↗</span></a>
       </header>
-      {latest ? <div class:list={['archive-notes', { 'archive-notes--solo': !otherNotes.length }]} data-home-group>
-        <article data-home-reveal>
-          <a class="archive-feature" href={latest.href}>
-            <div class="archive-note-image"><img data-ambient src={latest.image} alt="" loading="lazy" decoding="async" /></div>
-            <div class="archive-feature-copy">
+      {latest ? <div class:list={['archive-notes', 'os-notes-grid', { 'archive-notes--solo': !otherNotes.length }]} data-home-group>
+        <article class="os-notes-main" data-home-reveal>
+          <a class="os-note-feature" href={latest.href}>
+            <div class="os-note-feature-media">
+              <img data-ambient src={latest.image} alt="" loading="lazy" decoding="async" />
+            </div>
+            <div class="os-note-feature-body">
+              <h3>{latest.title}</h3>
               <p class="archive-meta"><span>{latest.category}</span>{latest.date && <time datetime={latest.date}>{latest.dateLabel}</time>}<span>约 {readingMinutes} 分钟阅读</span></p>
-              <h3>{latest.title}<span aria-hidden="true">↗</span></h3>
               {latest.summary && <p class="archive-summary">{latest.summary}</p>}
             </div>
           </a>
         </article>
-        {otherNotes.length > 0 && <div class="archive-chronology" data-home-reveal>
-          <p class="archive-kicker">按时间，慢慢翻阅</p>
-          <ol class="archive-note-list">
-            {otherNotes.map(note => <li><a href={note.href}>
-              <p class="archive-meta">{note.date && <time datetime={note.date}>{note.dateLabel}</time>}<span>{note.category}</span></p>
-              <h3>{note.title}</h3><span class="archive-arrow" aria-hidden="true">↗</span>
-            </a></li>)}
+        {otherNotes.length > 0 && <aside class="os-notes-side" data-home-reveal>
+          <ol class="os-note-side-list">
+            {otherNotes.slice(0, 3).map(note => (
+              <li>
+                <a class="os-note-side-card" href={note.href}>
+                  <div class="os-note-side-media">
+                    <img src={note.image} alt="" loading="lazy" decoding="async" />
+                  </div>
+                  <h3>{note.title}</h3>
+                  <p class="archive-meta"><span>{note.category}</span>{note.date && <time datetime={note.date}>{note.dateLabel}</time>}</p>
+                </a>
+              </li>
+            ))}
           </ol>
-          <a class="archive-link archive-recent-link swap-btn" href={asset('notes/')}><span class="swap-label">翻阅全部笔记</span><span class="swap-label swap-next" aria-hidden="true">翻阅全部笔记</span><span class="swap-icon" aria-hidden="true">↗</span><span class="swap-icon swap-next" aria-hidden="true">↗</span></a>
-        </div>}
+        </aside>}
       </div> : <p class="archive-summary">还没有公开笔记。</p>}
       {!otherNotes.length && <a class="archive-link" href={asset('notes/')}>翻阅全部笔记 <span aria-hidden="true">↗</span></a>}
     </section>
