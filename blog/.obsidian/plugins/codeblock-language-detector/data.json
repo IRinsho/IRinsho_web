@@ -1,0 +1,181 @@
+{
+  "version": 2,
+  "triggerBehavior": "auto-on-edit",
+  "confidenceThreshold": 55,
+  "detectorConfigurations": {
+    "vscode-ml": {
+      "enabled": true,
+      "confidenceThreshold": 10,
+      "order": 0,
+      "config": {}
+    },
+    "highlight-js": {
+      "enabled": true,
+      "confidenceThreshold": 70,
+      "order": 1,
+      "config": {}
+    },
+    "pattern-matching": {
+      "enabled": true,
+      "confidenceThreshold": 70,
+      "order": 2,
+      "config": {
+        "enabledLanguages": [
+          "javascript",
+          "typescript",
+          "python",
+          "java",
+          "cpp",
+          "bash"
+        ]
+      }
+    }
+  },
+  "enableHistory": true,
+  "maxHistoryEntries": 100,
+  "showNotifications": true,
+  "enabledPatternLanguages": [
+    "javascript",
+    "typescript",
+    "python",
+    "java",
+    "cpp",
+    "bash"
+  ],
+  "processingScope": "entire-vault",
+  "historyData": [
+    {
+      "fileName": "共用体例题.md",
+      "filePath": "c++或c/共用体例题.md",
+      "codeBlock": {
+        "content": "111 1 90 90 90\n222 3 80 80 80 80\n333 2 70 90",
+        "startLine": 356,
+        "endLine": 361,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "basic",
+      "confidence": 70,
+      "method": "highlight-js",
+      "applied": true,
+      "id": "1798016230125-pz38r64ie",
+      "timestamp": 1798016230125
+    },
+    {
+      "fileName": "共用体例题.md",
+      "filePath": "c++或c/共用体例题.md",
+      "codeBlock": {
+        "content": "111 1 270\n222 3 320\n333 2 160",
+        "startLine": 364,
+        "endLine": 368,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "basic",
+      "confidence": 70,
+      "method": "highlight-js",
+      "applied": true,
+      "id": "1798016230125-fpe813ra8",
+      "timestamp": 1798016230125
+    },
+    {
+      "fileName": "矩阵转置.md",
+      "filePath": "c语言学习/矩阵转置.md",
+      "codeBlock": {
+        "content": "// P * A，等价于行置换\nout[i][j] = A[perm[i]][j];\n// A * P，等价于列置换\nout[i][j] = A[i][perm[j]];",
+        "startLine": 134,
+        "endLine": 139,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 12,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1798016229895-4i8hi2f0s",
+      "timestamp": 1798016229895
+    },
+    {
+      "fileName": "_怎么用.md",
+      "filePath": "_怎么用.md",
+      "codeBlock": {
+        "content": "blog/\n├─ 技术开发/\n│   └─ TCP 三次握手.md         → 分类「技术开发」\n├─ 日常记录/\n│   └─ 今天做了什么.md          → 分类「日常记录」\n└─ 随手写.md                    → 分类「未分类」",
+        "startLine": 59,
+        "endLine": 66,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 48,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1798016229830-elrmj18lu",
+      "timestamp": 1798016229830
+    },
+    {
+      "fileName": "AI实现AE输入法自动切换.md",
+      "filePath": "AI实现AE输入法自动切换.md",
+      "codeBlock": {
+        "content": "dist\\AE输入法助手-安装程序.exe      （约 66 MB，自包含，对方不需要装 .NET）",
+        "startLine": 45,
+        "endLine": 49,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 31,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1797599581213-pop6b9l8k",
+      "timestamp": 1797599581213
+    },
+    {
+      "fileName": "AI实现AE输入法自动切换.md",
+      "filePath": "AI实现AE输入法自动切换.md",
+      "codeBlock": {
+        "content": "┌──────────────────────────┐\n\n         │  焦点变了（每 120ms 探测） │\n\n         └────────────┬─────────────┘\n\n                      ▼\n\n   ┌──────────────────────────────────────────┐\n\n   │ 判定优先级                                │\n\n   │  1. 用户一键记忆的控件规则                 │\n\n   │  2. 焦点是原生 Edit 控件 → 英文（搜索框）   │\n\n   │  3. 用户框选的区域规则（单击 / 双击）       │\n\n   │  4. 宿主内默认策略（默认英文）              │\n\n   └──────────────────┬───────────────────────┘\n\n                      ▼\n\n   ┌──────────────────────────────────────────┐\n\n   │ 写输入法状态                              │\n\n   │  ① IME 影子窗口 WM_IME_CONTROL            │\n\n   │  ② AttachThreadInput + ImmSetConversionStatus │\n\n   │  每次写完都回读校验，失败自动换下一种       │\n\n   └──────────────────────────────────────────┘",
+        "startLine": 235,
+        "endLine": 273,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 50,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1797599581213-8ex7w7zvd",
+      "timestamp": 1797599581213
+    },
+    {
+      "fileName": "AI实现AE输入法自动切换.md",
+      "filePath": "AI实现AE输入法自动切换.md",
+      "codeBlock": {
+        "content": "AES_Rtools/\n\n├─ src/\n\n│  ├─ AesImeSwitch.Core/          核心库（无 UI）\n\n│  │  ├─ Native/                  Win32 / IMM32 / DPI / 热键 P/Invoke\n\n│  │  ├─ Ime/                     输入法状态读写（带回读校验与策略降级）\n\n│  │  ├─ Detect/                  焦点探测、窗口树、UIA 导出、输入模拟\n\n│  │  └─ Hooks/                   全局键鼠钩子\n\n│  ├─ AesImeSwitch.App/           托盘程序 + 安装/卸载（WinForms）\n\n│  │  ├─ SwitchEngine.cs          判定引擎\n\n│  │  ├─ AppConfig.cs             配置与规则模型\n\n│  │  ├─ AppRuntime.cs            开机自启 / 命令文件 / 命令行参数\n\n│  │  ├─ Installer/               安装布局、CEP 资源内嵌、安装与卸载动作\n\n│  │  └─ UI/                      安装向导、设置窗口、区域框选、热键宿主\n\n│  └─ AesImeSwitch.Probe/         诊断命令行工具\n\n├─ cep/com.aesrtools.imeswitch/   AE 内嵌面板（打包时会被编进 exe）\n\n├─ install/\n\n│  ├─ install.ps1                 打包脚本\n\n│  └─ uninstall.ps1               命令行卸载\n\n├─ tools/                         探测脚本与验证截图\n\n├─ build/single/                  打包中间产物\n\n└─ dist/AE输入法助手-安装程序.exe   发布的文件",
+        "startLine": 459,
+        "endLine": 503,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 50,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1797599581213-t8nlyqht5",
+      "timestamp": 1797599581213
+    },
+    {
+      "fileName": "AI实现AE输入法自动切换.md",
+      "filePath": "AI实现AE输入法自动切换.md",
+      "codeBlock": {
+        "content": "aesime-probe env                显示 DPI 感知级别、屏幕尺寸\n\naesime-probe ime                打印前台窗口的输入法现场\n\naesime-probe ime-set en|zh      强制切换（不经过引擎）\n\naesime-probe hwnds --proc AfterFX   打印 AE 的原生窗口树\n\naesime-probe gtinfo             显示当前焦点窗口与类名链\n\naesime-probe hit [x y]          命中测试：某坐标下最深的是哪个 HWND\n\naesime-probe focus [秒]         实时监听焦点变化",
+        "startLine": 517,
+        "endLine": 533,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 50,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1797599581213-6m8je77w5",
+      "timestamp": 1797599581213
+    }
+  ],
+  "uiState": {
+    "expandedDetectorCards": {
+      "vscode-ml": false
+    }
+  }
+}

@@ -42,7 +42,7 @@ category: AE插件
 
   
 
-```
+```ini
 
 dist\AE输入法助手-安装程序.exe      （约 66 MB，自包含，对方不需要装 .NET）
 
@@ -232,7 +232,7 @@ powershell -ExecutionPolicy Bypass -File install\install.ps1 -Install   # 打�
 
   
 
-```
+```ini
 
          ┌──────────────────────────┐
 
@@ -456,7 +456,7 @@ powershell -ExecutionPolicy Bypass -File install\uninstall.ps1
 
   
 
-```
+```ini
 
 AES_Rtools/
 
@@ -514,7 +514,7 @@ AES_Rtools/
 
   
 
-```
+```ini
 
 aesime-probe env                显示 DPI 感知级别、屏幕尺寸
 

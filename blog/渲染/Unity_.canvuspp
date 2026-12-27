@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "diag-1797606775413-1hhgs",
+  "diagramType": "general",
+  "title": "未命名图表",
+  "nodes": [
+    {
+      "id": "node-1797606787205-oqkuc",
+      "kind": "generic.rectangle",
+      "position": {
+        "x": -138,
+        "y": 441
+      },
+      "size": {
+        "width": 140,
+        "height": 80
+      },
+      "ports": [],
+      "labels": [
+        {
+          "id": "label-node-1797606787205-oqkuc-0",
+          "text": "Unity_Shader",
+          "anchor": "node",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "style": {}
+        }
+      ],
+      "metadata": {}
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1797606897270-wah4n",
+      "kind": "uml.association",
+      "fromNodeId": "node-1797606787205-oqkuc",
+      "fromPortId": "node-1797606787205-oqkuc-port-right",
+      "fromSide": "right",
+      "toNodeId": "",
+      "toPoint": {
+        "x": 169.41732083429528,
+        "y": 479.9745210968254
+      },
+      "routing": "orthogonal",
+      "labels": []
+    }
+  ],
+  "layers": [],
+  "groups": [],
+  "editPermissions": {
+    "default": "both",
+    "overrides": {}
+  }
+}

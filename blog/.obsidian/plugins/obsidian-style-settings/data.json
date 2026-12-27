@@ -195,5 +195,10 @@
   "phycat-headings@@h5-light-color": "#000000",
   "phycat-headings@@h6-light-color": "#000000",
   "phycat-layout@@rainbow-folders": true,
-  "phycat-colors@@manual-accent-contrast": false
+  "phycat-colors@@manual-accent-contrast": false,
+  "phycat-spacing@@editor-code-header-padding": 0,
+  "phycat-spacing@@editor-code-first-line-gap": 0,
+  "phycat-layout@@bg-mix-percent": 70,
+  "phycat-spacing@@code-line-height": 1,
+  "phycat-spacing@@line-height-customize": 2
 }

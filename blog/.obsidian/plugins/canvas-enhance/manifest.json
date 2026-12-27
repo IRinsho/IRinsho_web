@@ -1,0 +1,10 @@
+{
+  "id": "canvas-enhance",
+  "name": "Canvas Enhance",
+  "version": "1.0.14",
+  "minAppVersion": "1.13.0",
+  "description": "Supercharge your canvas experience! Overview mode, mindmaps, flowcharts and more!",
+  "author": "joeytoday",
+  "authorUrl": "https://github.com/joeytoday",
+  "isDesktopOnly": false
+}

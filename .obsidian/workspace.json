@@ -11,24 +11,17 @@
             "id": "26bb572852d2999d",
             "type": "leaf",
             "state": {
-              "type": "markdown",
+              "type": "canvas",
               "state": {
-                "file": "blog/_怎么用.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": true,
-                "backlinkOpts": {
-                  "collapseAll": false,
-                  "extraContext": false,
-                  "sortOrder": "alphabetical",
-                  "showSearch": false,
-                  "searchQuery": "",
-                  "backlinkCollapsed": false,
-                  "unlinkedCollapsed": true
+                "file": "blog/渲染/Shader(Unity).canvas",
+                "viewState": {
+                  "x": 0,
+                  "y": 0,
+                  "zoom": 0
                 }
               },
-              "icon": "lucide-file",
-              "title": "_怎么用"
+              "icon": "lucide-layout-dashboard",
+              "title": "Shader(Unity)"
             }
           }
         ]
@@ -169,7 +162,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "blog/_怎么用.md",
+                "file": "blog/渲染/Shader(Unity).canvas",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -200,10 +193,10 @@
   },
   "active": "26bb572852d2999d",
   "lastOpenFiles": [
+    "blog/_怎么用.md",
     "blog/未命名.md",
     "blog/_模板.md",
     "blog/attachments/README.md",
-    "blog/_怎么用.md",
     "img/119178066_p1.jpg",
     "img/119178066_p0.jpg",
     "如何输出字符串位数.md",
