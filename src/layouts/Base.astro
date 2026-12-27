@@ -12,6 +12,7 @@ import '../styles/paper.css';
 import '../styles/glass.css';
 import '../styles/theme.css';
 import '../styles/midnight.css';
+import '../styles/motion-craft.css';
 
 const {
   title = config.name,
@@ -207,6 +208,7 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#0b0d14';
   <link rel="alternate" type="application/rss+xml" title={`${config.name} · RSS`} href={asset('rss.xml')}>
   <ClientRouter />
   <script>import '../lib/midnight.js';</script>
+  <script>import '../lib/motion-craft.js';</script>
   <!--
     首屏之前先把存好的「液态浓度」写上去。
     ⚠ 必须放在这里（同步、不 defer）：
@@ -297,9 +299,26 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#0b0d14';
   <slot />
 </main>
 
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none">
+  <filter id="sticker-outline" color-interpolation-filters="sRGB">
+    <feMorphology in="SourceAlpha" operator="dilate" radius="3" result="border" />
+    <feFlood flood-color="white" result="white" />
+    <feComposite in="white" in2="border" operator="in" />
+    <feMerge>
+      <feMergeNode />
+      <feMergeNode in="SourceGraphic" />
+    </feMerge>
+  </filter>
+</svg>
 <footer class="footer">
+  <canvas class="outro-wave" aria-hidden="true"></canvas>
   <span>{footerText}</span>
-  <a class="atlas-route" href={asset('atlas/')}>探索档案 ↗</a>
+  <a class="atlas-route swap-btn" href={asset('atlas/')}>
+    <span class="swap-label">探索档案</span>
+    <span class="swap-label swap-next" aria-hidden="true">探索档案</span>
+    <span class="swap-icon" aria-hidden="true">↗</span>
+    <span class="swap-icon swap-next" aria-hidden="true">↗</span>
+  </a>
   {/* 液态浓度入口：点开调参面板（等价于 ?tune=glass / Ctrl+Shift+G） */}
   <button type="button" class="glass-open" id="glassOpen" title="调节液态玻璃浓度">液态浓度</button>
 </footer>

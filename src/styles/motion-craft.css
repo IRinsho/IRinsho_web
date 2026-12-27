@@ -1,0 +1,423 @@
+/* =========================================================
+ *  motion-craft.css —— 借鉴 OnlyScripts (misayos.xyz) 的动效语言
+ *  ---------------------------------------------------------
+ *  核心：非对称双缓动（展开脆弹、收起柔和）+ 错位延迟 + 胶囊变形展开
+ *        + 模糊交换按钮 + 圆点胶囊导航 + 页脚点阵波浪 + 实时贴纸白描边
+ * ======================================================= */
+
+:root {
+  --expand: 0.42s cubic-bezier(0.21, 1.45, 0.42, 1);
+  --settle: 0.45s cubic-bezier(0.22, 0.8, 0.25, 1);
+  --pop: 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---------- 1. 实时 SVG 贴纸白描边 ---------- */
+.sticker-outline {
+  filter: url(#sticker-outline);
+}
+
+/* ---------- 2. 按钮斜切高光扫过 (.sheen) ---------- */
+.has-sheen {
+  position: relative;
+  overflow: visible;
+  transition: scale var(--pop), background 0.3s ease, border-color 0.3s ease, box-shadow 0.35s ease;
+}
+.has-sheen .sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.has-sheen .sheen::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -50%;
+  width: 34%;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ink, #fff) 18%, transparent), transparent);
+  transform: skew(-20deg);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .has-sheen:hover {
+    scale: 1.04;
+    transition: scale var(--pop), background 0.3s ease, border-color 0.3s ease;
+  }
+  .has-sheen:hover .sheen::before {
+    transform: translateX(520%) skew(-20deg);
+    transition: transform 0.9s ease-out;
+  }
+  .has-sheen:active {
+    scale: 0.96;
+    transition-duration: 0.1s;
+  }
+}
+
+/* ---------- 3. 四角星芒粒子 Canvas ---------- */
+.magic-sparkles {
+  position: absolute;
+  inset: -40px;
+  width: calc(100% + 80px);
+  height: calc(100% + 80px);
+  aspect-ratio: auto;
+  pointer-events: none;
+  z-index: 2;
+}
+[data-sparkles] > :not(.magic-sparkles):not(.sheen) {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- 4. 文字 / 箭头「模糊交换」按钮 (.swap-btn) ---------- */
+.swap-btn {
+  --swap: 0;
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.swap-btn > span {
+  --hidden: var(--swap);
+  grid-area: 1 / 1;
+  opacity: calc(1 - var(--hidden));
+  filter: blur(calc(1px * var(--hidden)));
+  transform: translateY(calc(-10px * var(--hidden)));
+  transition: opacity 0.12s ease, transform 0.14s ease-out, filter 0.12s ease;
+  transition-delay: calc(0.08s * (1 - var(--hidden)));
+}
+.swap-btn .swap-next {
+  --hidden: calc(1 - var(--swap));
+}
+.swap-btn .swap-label.swap-next {
+  transform: translateY(calc(10px * var(--hidden)));
+}
+.swap-btn .swap-icon {
+  grid-column: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(calc(45deg * var(--hidden)));
+}
+.swap-btn .swap-icon.swap-next {
+  transform: rotate(calc(-45deg * var(--hidden)));
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .swap-btn:hover,
+  .swap-btn:focus-visible {
+    --swap: 1;
+  }
+}
+
+/* ---------- 5. 顶部「圆点胶囊」章节导航 ---------- */
+.capsule-site-nav {
+  position: fixed;
+  inset: 14px 0 auto;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease, visibility 0s 0.35s;
+}
+.capsule-site-nav[data-ready='true'] {
+  visibility: visible;
+  transition: opacity 0.35s ease, transform 0.35s ease, visibility 0s;
+}
+.capsule-site-nav[data-ready='true'][data-awake='true'] {
+  opacity: 1;
+  transform: none;
+}
+.capsule-nav {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 5px 8px;
+  pointer-events: auto;
+  border-radius: 24px;
+  border: 1px solid color-mix(in srgb, var(--line, #ffffff22) 80%, transparent);
+  background: color-mix(in srgb, var(--panel, #141418) 82%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px -12px #00000080;
+  transition: background 0.25s ease, opacity 0.25s ease;
+}
+.capsule-site-nav[data-awake='false'] .capsule-nav {
+  pointer-events: none;
+}
+.capsule-item {
+  position: relative;
+  width: 20px;
+  height: 32px;
+  margin-right: 0;
+  transition: width 0.28s cubic-bezier(0.2, 0.75, 0.2, 1), margin-right 0.28s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+.capsule-item[data-expanded='true'] {
+  width: 108px;
+  margin-right: 4px;
+}
+.capsule-link {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 32px;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--ink, #f4f4f8);
+  text-decoration: none;
+  outline-offset: 4px;
+  transition: background 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.capsule-item[data-expanded='true'] .capsule-link {
+  background: color-mix(in srgb, var(--ink, #fff) 14%, transparent);
+  animation: capsule-resolve 0.3s ease both;
+}
+.capsule-dot {
+  position: absolute;
+  left: 3px;
+  top: 9px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ink-2, #989cb5);
+  transition: left 0.28s ease, top 0.28s ease, width 0.28s ease, height 0.28s ease, background 0.2s ease;
+}
+.capsule-item[data-expanded='true'] .capsule-dot {
+  left: 9px;
+  top: 9px;
+  width: 14px;
+  height: 14px;
+  background: var(--rose-2, #f2749a);
+}
+.capsule-label {
+  position: absolute;
+  left: 30px;
+  right: 12px;
+  top: 0;
+  line-height: 32px;
+  text-align: center;
+  white-space: nowrap;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0s 0.25s;
+}
+.capsule-item[data-expanded='true'] .capsule-label {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.22s 0.04s ease, visibility 0s;
+}
+@keyframes capsule-resolve {
+  0% { opacity: 0.65; }
+  100% { opacity: 1; }
+}
+@media (max-width: 700px) {
+  .capsule-site-nav { display: none; }
+}
+
+/* ---------- 6. 「胶囊 → 大卡片」变形展开 (.pass-morph) ---------- */
+.pass-morphs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  place-items: center;
+  grid-auto-rows: 204px;
+  width: min(100%, 740px);
+  margin: 44px auto 0;
+  gap: 20px;
+}
+.pass-morph {
+  --pm-ink: var(--rose-2, #ff99b8);
+  --morph: var(--settle);
+  position: relative;
+  width: min(100%, 268px);
+  height: 64px;
+  border-radius: 32px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--panel, #1e1e24) 94%, #fff 6%), color-mix(in srgb, var(--bg, #0d0d10) 92%, var(--panel, #141418)));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink, #fff) 16%, transparent), 0 12px 32px -16px #00000070;
+  overflow: hidden;
+  transition: width var(--morph), height var(--morph), border-radius var(--morph), box-shadow 0.35s ease;
+}
+.pass-morph[data-accent='lime'] {
+  --pm-ink: #ddfa93;
+}
+.pass-morph[data-accent='cyan'] {
+  --pm-ink: #8ce4ff;
+}
+.pass-morph > button {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 64px;
+  border: 0;
+  background: transparent;
+  color: var(--ink, #fff);
+  cursor: pointer;
+  text-align: left;
+  transition: height var(--morph);
+}
+.pass-morph .pm-art,
+.pass-morph .pm-label,
+.pass-morph .pm-value {
+  position: absolute;
+  transition: top var(--morph), left var(--morph), width var(--morph), height var(--morph), font-size var(--morph), rotate var(--morph);
+}
+.pass-morph .pm-art {
+  left: 15px;
+  top: 15px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--pm-ink) 20%, transparent);
+  color: var(--pm-ink);
+  font: 600 15px/1 var(--font-mono, monospace);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pm-ink) 38%, transparent);
+  rotate: -9deg;
+}
+.pass-morph[data-accent='lime'] .pm-art,
+.pass-morph[data-accent='cyan'] .pm-art {
+  rotate: 8deg;
+}
+.pass-morph .pm-label {
+  left: 62px;
+  top: 21px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--ink-2, #a8acc2);
+}
+.pass-morph .pm-value {
+  right: 22px;
+  left: auto;
+  top: 21px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+  color: var(--ink, #fff);
+  font-variant-numeric: tabular-nums;
+}
+.pass-morph > a {
+  position: absolute;
+  inset: auto 20px 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  border-radius: 26px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #101014;
+  background: var(--pm-ink);
+  text-decoration: none;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.14s ease, transform var(--settle);
+  pointer-events: none;
+  overflow: visible;
+}
+.pass-morph[data-open='true'] {
+  --morph: var(--expand);
+  width: min(100%, 348px);
+  height: 204px;
+  border-radius: 34px;
+  overflow: visible;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pm-ink) 38%, transparent), 0 24px 60px -22px #00000090;
+}
+.pass-morph[data-open='true'] > button {
+  height: 126px;
+}
+.pass-morph[data-open='true'] .pm-art {
+  left: 24px;
+  top: 26px;
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  font-size: 26px;
+  rotate: 0deg;
+}
+.pass-morph[data-open='true'] .pm-label {
+  left: 116px;
+  top: 32px;
+  font-size: 15px;
+}
+.pass-morph[data-open='true'] .pm-value {
+  left: 116px;
+  right: auto;
+  top: 66px;
+  font-size: 28px;
+}
+.pass-morph[data-open='true'] > a {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.14s;
+  pointer-events: auto;
+}
+@media (max-width: 700px) {
+  .pass-morphs {
+    grid-template-columns: 1fr;
+    grid-auto-rows: auto;
+    min-height: 204px;
+    gap: 16px;
+  }
+}
+
+/* ---------- 7. 页脚点阵波浪层 ---------- */
+footer.footer {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+footer.footer > :not(.outro-wave) {
+  position: relative;
+  z-index: 1;
+}
+footer.footer .outro-wave {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 100%;
+  min-height: 110px;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+/* ---------- 8. 跨页 View Transition 轻微淡出 ---------- */
+@keyframes page-wave-out {
+  0% { opacity: 0.92; }
+  100% { opacity: 0; }
+}
+::view-transition-old(root) {
+  mix-blend-mode: normal;
+  animation: page-wave-out 0.16s ease-out both;
+}
+
+/* ---------- 9. 无障碍：减少动态效果 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .has-sheen,
+  .has-sheen .sheen::before,
+  .swap-btn > span,
+  .capsule-site-nav,
+  .capsule-item,
+  .capsule-link,
+  .capsule-dot,
+  .capsule-label,
+  .pass-morph,
+  .pass-morph *,
+  .pass-morph > a {
+    transition: none !important;
+    animation: none !important;
+  }
+  .has-sheen:hover,
+  .has-sheen:active {
+    scale: 1 !important;
+  }
+  ::view-transition-old(root) {
+    animation: none !important;
+  }
+}
