@@ -23,31 +23,68 @@ const readingMinutes = Math.max(1, Math.ceil(String(latestSource?.content || '')
 ---
 <Base title={`${config.name} · 个人档案`} description={config.homeMotto} image={cover?.src} isHome={true}>
   <div class="archive-home" data-home>
-    <section class="archive-hero" aria-labelledby="archive-title" data-chapter="001">
-      <div class="focus-glow" aria-hidden="true"></div>
-      <div class="archive-shell">
-        <p class="archive-eyebrow" data-home-reveal><span>PERSONAL ARCHIVE — ISSUE 2026</span><span>IMAGE · WORD · MOTION</span></p>
-        <div class="archive-hero-split" data-home-group>
-          <div class="archive-intro" data-home-reveal>
-            <p class="archive-kicker">一些记录，一些喜欢。</p>
-            <h1 id="archive-title">{config.homeTitle || config.name}<span aria-hidden="true">.</span></h1>
-            <p class="archive-motto">{config.homeMotto}</p>
-            <div class="archive-actions">
-              <a class="archive-primary has-sheen" data-sparkles="rose" href="#latest-updates"><span class="sheen" aria-hidden="true"></span><span>看最近更新</span> <span aria-hidden="true">↓</span></a>
-              <a class="archive-link swap-btn" href={asset('photos/')}><span class="swap-label">去相册</span><span class="swap-label swap-next" aria-hidden="true">去相册</span><span class="swap-icon" aria-hidden="true">↗</span><span class="swap-icon swap-next" aria-hidden="true">↗</span></a>
-            </div>
+    <section class="archive-hero os-hero-stage" aria-labelledby="archive-title" data-chapter="001">
+      <div class="os-hero-dots" aria-hidden="true"></div>
+      <div class="os-hero-stickers" aria-hidden="true">
+        {cover && (
+          <div class="os-sticker os-sticker--photo-tl sticker-outline">
+            <img src={asset(cover.src)} alt="" loading="eager" decoding="async" />
           </div>
-          {cover && <figure class="archive-cover" data-home-reveal data-magnetic data-ambient>
-            <div class="archive-cover-mat">
-              <img data-ambient src={asset(cover.src)} alt={cover.desc || cover.title} width={cover.w || undefined} height={cover.h || undefined} fetchpriority="high" decoding="async" />
-            </div>
-            <figcaption><span>FIG 01 <span class="archive-caption-title">{cover.title}</span></span><span>{cover.album}</span></figcaption>
-          </figure>}
+        )}
+        <svg class="os-sticker os-sticker--squiggle sticker-outline" viewBox="0 0 80 80" fill="none">
+          <path d="M12 52C22 24 30 62 40 34C50 10 58 54 68 24" stroke="#8b5cf6" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <svg class="os-sticker os-sticker--clapper sticker-outline" viewBox="0 0 100 100" fill="none">
+          <rect x="14" y="34" width="72" height="50" rx="10" fill="#a3e635" />
+          <path d="M14 34L86 16L88 30L16 48L14 34Z" fill="#18181b" />
+          <path d="M26 31L36 28.5L38 42.5L28 45L26 31ZM50 25L60 22.5L62 36.5L52 39L50 25ZM74 19L84 16.5L86 30.5L76 33L74 19Z" fill="#f8fafc" />
+          <circle cx="24" cy="40" r="2.2" fill="#facc15" />
+        </svg>
+        <svg class="os-sticker os-sticker--disk sticker-outline" viewBox="0 0 96 96" fill="none">
+          <rect x="14" y="12" width="68" height="72" rx="8" fill="#be123c" />
+          <rect x="26" y="12" width="44" height="24" rx="3" fill="#e2e8f0" />
+          <rect x="52" y="16" width="11" height="15" rx="2" fill="#475569" />
+          <rect x="22" y="48" width="52" height="28" rx="4" fill="#f8fafc" />
+        </svg>
+        <svg class="os-sticker os-sticker--scissors sticker-outline" viewBox="0 0 96 96" fill="none">
+          <circle cx="28" cy="64" r="13" stroke="#ef4444" stroke-width="8" />
+          <circle cx="62" cy="68" r="13" stroke="#ef4444" stroke-width="8" />
+          <path d="M36 53L68 18M54 57L32 18" stroke="#f43f5e" stroke-width="8" stroke-linecap="round" />
+        </svg>
+        <svg class="os-sticker os-sticker--bezier sticker-outline" viewBox="0 0 96 96" fill="none">
+          <path d="M18 76C26 30 70 66 78 20" stroke="#f97316" stroke-width="9" stroke-linecap="round" />
+          <circle cx="26" cy="28" r="7" fill="#fb923c" />
+          <circle cx="72" cy="70" r="7" fill="#fb923c" />
+          <path d="M19 28H33M26 21V35M65 70H79M72 63V77" stroke="#fff7ed" stroke-width="2.5" stroke-linecap="round" />
+        </svg>
+        {galleryPhotos[0] && (
+          <div class="os-hero-peek os-hero-peek--left">
+            <img src={asset(galleryPhotos[0].src)} alt="" loading="eager" decoding="async" />
+          </div>
+        )}
+        {galleryPhotos[1] && (
+          <div class="os-hero-peek os-hero-peek--right">
+            <img src={asset(galleryPhotos[1].src)} alt="" loading="eager" decoding="async" />
+          </div>
+        )}
+      </div>
+
+      <div class="archive-shell os-hero-center">
+        <p class="archive-kicker os-hero-kicker" data-home-reveal>PERSONAL ARCHIVE — ISSUE 2026</p>
+        <h1 id="archive-title" class="os-hero-title" data-home-reveal>{config.homeTitle || config.name}<span aria-hidden="true">.</span></h1>
+        <p class="archive-motto os-hero-motto" data-home-reveal>{config.homeMotto}</p>
+        <div class="archive-actions os-hero-actions" data-home-reveal>
+          <a class="archive-primary os-hero-cta has-sheen" data-sparkles="rose" href="#latest-updates">
+            <span class="sheen" aria-hidden="true"></span>
+            <span>开始探索</span>
+            <span aria-hidden="true">↓</span>
+          </a>
         </div>
-        <div class="archive-hero-foot" data-home-reveal>
-          <div class="archive-stats"><span><strong>{photos.length}</strong> 张图</span><span><strong>{notes.length}</strong> 篇笔记</span></div>
-          <a class="archive-scroll" href="#latest-updates">SCROLL TO EXPLORE <span aria-hidden="true">↓</span></a>
-        </div>
+      </div>
+
+      <div class="archive-shell archive-hero-foot os-hero-foot" data-home-reveal>
+        <div class="archive-stats"><span><strong>{photos.length}</strong> 张图</span><span><strong>{notes.length}</strong> 篇笔记</span></div>
+        <a class="archive-link swap-btn" href={asset('photos/')}><span class="swap-label">去相册</span><span class="swap-label swap-next" aria-hidden="true">去相册</span><span class="swap-icon" aria-hidden="true">↗</span><span class="swap-icon swap-next" aria-hidden="true">↗</span></a>
       </div>
     </section>
 
