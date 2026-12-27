@@ -709,217 +709,198 @@ footer.footer .outro-wave {
   mix-blend-mode: normal;
   animation: page-wave-out 0.16s ease-out both;
 }
-/* ---------- 12. 首页 Hero（OnlyScripts 半调点阵+贴纸舞台）& 002（无框杂志图卡流） ---------- */
-.archive-home .os-hero-stage {
+/* ---------- 12. 首页 Hero（IRinsho 暗夜胶片档案舞台）& 002（无框杂志图卡流） ---------- */
+.archive-home .ir-hero {
   position: relative;
-  min-height: clamp(640px, 92vh, 860px);
+  min-height: 100svh;
+  max-height: 920px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: clamp(92px, 12vh, 132px) 0 28px;
   overflow: hidden;
   isolation: isolate;
   background:
-    radial-gradient(62% 58% at 50% 42%, rgba(92, 86, 232, 0.92), rgba(52, 46, 158, 0.94) 55%, rgba(16, 16, 56, 0.98) 84%, #000000 100%),
-    #000000;
+    radial-gradient(54% 48% at 50% 38%, rgba(88, 72, 224, 0.38), rgba(28, 22, 72, 0.28) 52%, transparent 82%),
+    radial-gradient(38% 36% at 84% 72%, rgba(56, 112, 255, 0.16), transparent 72%),
+    #030308;
 }
-.archive-home .os-hero-stage::after {
+.archive-home .ir-hero::after {
   content: '';
   position: absolute;
   inset: auto 0 0;
-  height: 220px;
+  height: 160px;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.72) 60%, #000000 100%);
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0), #000000 92%);
 }
-.os-hero-dots {
+.ir-hero-dots {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.42;
-  background-image: radial-gradient(rgba(196, 206, 255, 0.65) 1.35px, transparent 1.45px);
-  background-size: 9px 9px;
-  -webkit-mask-image: radial-gradient(72% 68% at 50% 40%, #000 35%, transparent 96%);
-  mask-image: radial-gradient(72% 68% at 50% 40%, #000 35%, transparent 96%);
+  opacity: 0.24;
+  background-image: radial-gradient(rgba(182, 186, 255, 0.55) 1px, transparent 1.15px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(70% 62% at 50% 42%, #000 20%, transparent 94%);
+  mask-image: radial-gradient(70% 62% at 50% 42%, #000 20%, transparent 94%);
 }
-.os-hero-stickers {
+.ir-hero-frames {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
   overflow: hidden;
 }
-@keyframes os-sticker-float {
-  0%, 100% { transform: translateY(0) rotate(var(--stk-rot, 0deg)); }
-  50% { transform: translateY(-10px) rotate(calc(var(--stk-rot, 0deg) + 2deg)); }
+@keyframes ir-frame-float {
+  0%, 100% { transform: translateY(0) rotate(var(--fr-rot, 0deg)); }
+  50% { transform: translateY(-8px) rotate(calc(var(--fr-rot, 0deg) + 1deg)); }
 }
-.os-sticker {
+.ir-frame {
   position: absolute;
-  animation: os-sticker-float var(--stk-dur, 7s) ease-in-out infinite;
-  animation-delay: var(--stk-delay, 0s);
-  will-change: transform;
+  margin: 0;
+  padding: 8px 8px 24px;
+  border-radius: 14px;
+  background: rgba(14, 14, 22, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 28px 64px -24px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+  animation: ir-frame-float var(--fr-dur, 9s) ease-in-out infinite;
+  animation-delay: var(--fr-delay, 0s);
+  opacity: 0.76;
 }
-.os-sticker--photo-tl {
-  top: -18px;
-  left: -24px;
-  width: clamp(160px, 21vw, 290px);
-  aspect-ratio: 4 / 3;
-  --stk-rot: 162deg;
-  --stk-dur: 9s;
-  opacity: 0.46;
-}
-.os-sticker--photo-tl img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 22px;
+.ir-frame img {
   display: block;
-}
-.os-sticker--squiggle {
-  top: 15%;
-  left: 30%;
-  width: clamp(54px, 5.2vw, 76px);
-  --stk-rot: -14deg;
-  --stk-dur: 6.4s;
-  --stk-delay: -1.2s;
-}
-.os-sticker--clapper {
-  top: 10%;
-  right: 22%;
-  width: clamp(92px, 10vw, 138px);
-  --stk-rot: 16deg;
-  --stk-dur: 7.8s;
-  --stk-delay: -2.4s;
-}
-.os-sticker--disk {
-  top: 44%;
-  left: 5%;
-  width: clamp(86px, 9.5vw, 132px);
-  --stk-rot: -18deg;
-  --stk-dur: 8.2s;
-  --stk-delay: -0.6s;
-}
-.os-sticker--scissors {
-  top: 44%;
-  right: 7%;
-  width: clamp(68px, 6.8vw, 96px);
-  --stk-rot: 18deg;
-  --stk-dur: 7.2s;
-  --stk-delay: -3.1s;
-}
-.os-sticker--bezier {
-  bottom: 18%;
-  left: 16%;
-  width: clamp(72px, 7.6vw, 108px);
-  --stk-rot: -8deg;
-  --stk-dur: 6.8s;
-  --stk-delay: -1.9s;
-}
-.os-hero-peek {
-  position: absolute;
-  bottom: -48px;
-  width: clamp(200px, 23vw, 320px);
+  width: 100%;
   aspect-ratio: 16 / 10;
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
-  opacity: 0.72;
-}
-.os-hero-peek img {
-  width: 100%;
-  height: 100%;
   object-fit: cover;
-  display: block;
+  border-radius: 8px;
 }
-.os-hero-peek--left {
-  left: clamp(12px, 16vw, 240px);
-  transform: rotate(-7deg);
+.ir-frame figcaption {
+  margin-top: 8px;
+  padding-left: 2px;
+  font: 10px/1 var(--font-mono, monospace);
+  letter-spacing: 0.16em;
+  color: rgba(206, 210, 240, 0.62);
 }
-.os-hero-peek--right {
-  right: clamp(12px, 14vw, 210px);
-  transform: rotate(9deg);
+.ir-frame--1 {
+  top: clamp(92px, 14vh, 136px);
+  left: clamp(-40px, 3vw, 48px);
+  width: clamp(190px, 17vw, 256px);
+  --fr-rot: -7deg;
+  --fr-dur: 9.2s;
 }
-
-.os-hero-center {
+.ir-frame--2 {
+  top: clamp(110px, 18vh, 168px);
+  right: clamp(-36px, 3.5vw, 56px);
+  width: clamp(180px, 16vw, 242px);
+  --fr-rot: 6deg;
+  --fr-dur: 10.4s;
+  --fr-delay: -2.2s;
+}
+.ir-frame--3 {
+  bottom: clamp(78px, 12vh, 118px);
+  right: clamp(20px, 11vw, 180px);
+  width: clamp(150px, 13vw, 198px);
+  --fr-rot: -4deg;
+  --fr-dur: 8.6s;
+  --fr-delay: -4s;
+  opacity: 0.56;
+}
+.archive-home .ir-hero > .archive-shell.ir-hero-inner {
   position: relative;
   z-index: 2;
-  margin: auto;
+  flex: 1;
+  min-height: 100svh;
+  max-height: 920px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: clamp(88px, 11vh, 116px);
+  padding-bottom: 24px;
+}
+.ir-hero-center {
+  margin: auto 0;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: clamp(28px, 6vh, 64px) 0 clamp(44px, 8vh, 88px);
+  padding: 24px 0;
 }
-.os-hero-kicker {
-  color: rgba(226, 232, 255, 0.78);
-  letter-spacing: 0.2em;
+.ir-hero-kicker {
+  color: rgba(188, 194, 255, 0.72);
+  letter-spacing: 0.22em;
+  font-size: 11px;
   margin-bottom: 18px;
 }
-.os-hero-title {
+.ir-hero-title {
   margin: 0;
-  font-size: clamp(56px, 9.2vw, 128px);
+  font-size: clamp(54px, 8.8vw, 118px);
   line-height: 0.96;
   font-weight: 700;
   letter-spacing: -0.04em;
-  color: #ffffff;
-  text-shadow: 0 8px 36px rgba(15, 23, 42, 0.45);
+  color: #f5f5f7;
+  text-shadow: 0 12px 44px rgba(107, 91, 255, 0.28);
 }
-.os-hero-title span {
-  color: #93c5fd;
+.ir-hero-title span {
+  color: #8b7bff;
+  text-shadow: 0 0 28px rgba(139, 123, 255, 0.65);
 }
-.os-hero-motto {
-  margin: 22px auto 0;
-  max-width: 560px;
-  font-size: clamp(15px, 1.35vw, 18px);
-  line-height: 1.7;
-  color: rgba(235, 239, 255, 0.88);
+.ir-hero-motto {
+  margin: 20px auto 0;
+  max-width: 520px;
+  font-size: clamp(15px, 1.3vw, 17px);
+  line-height: 1.72;
+  color: rgba(214, 218, 238, 0.8);
 }
-.os-hero-actions {
-  margin-top: 34px;
+.ir-hero-actions {
+  margin-top: 32px;
+  display: flex;
+  align-items: center;
   justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
 }
-.archive-home .os-hero-cta {
+.archive-home a.ir-hero-cta {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  height: 54px;
-  padding: 0 36px;
+  height: 48px;
+  padding: 0 30px;
   border-radius: 999px;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   color: #ffffff;
-  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 56%, #1d4ed8 100%);
-  border: 1px solid rgba(147, 197, 253, 0.55);
+  text-decoration: none;
+  background: linear-gradient(145deg, #5b4bff 0%, #6b5bff 55%, #4338ca 100%);
+  border: 1px solid rgba(176, 164, 255, 0.55);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    0 12px 34px -6px rgba(37, 99, 235, 0.78),
-    0 0 0 1px rgba(59, 130, 246, 0.25);
-  transition: transform var(--settle), box-shadow 0.24s ease, filter 0.24s ease;
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    0 12px 34px -8px rgba(107, 91, 255, 0.72);
+  transition: transform var(--settle), box-shadow 0.24s ease;
 }
-.archive-home .os-hero-cta:hover {
-  transform: translateY(-2px) scale(1.04);
+.archive-home a.ir-hero-cta:hover {
+  transform: translateY(-2px) scale(1.035);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    0 18px 44px -6px rgba(59, 130, 246, 0.92),
-    0 0 0 4px rgba(59, 130, 246, 0.22);
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    0 18px 42px -6px rgba(107, 91, 255, 0.88),
+    0 0 0 4px rgba(107, 91, 255, 0.18);
   transition: transform var(--expand), box-shadow 0.24s ease;
 }
-.os-hero-foot {
+.ir-hero-foot {
   position: relative;
   z-index: 2;
   padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
-@media (max-width: 780px) {
-  .os-sticker--photo-tl, .os-hero-peek { display: none; }
-  .os-sticker--disk { left: -14px; top: 56%; width: 72px; }
-  .os-sticker--scissors { right: -10px; top: 58%; width: 58px; }
-  .os-sticker--clapper { right: 8%; top: 12%; width: 76px; }
-  .os-sticker--squiggle { left: 10%; top: 18%; width: 46px; }
-  .os-sticker--bezier { left: 8%; bottom: 16%; width: 58px; }
+@media (max-width: 960px) {
+  .ir-frame--3 { display: none; }
+  .ir-frame--1 { width: 150px; left: -36px; opacity: 0.5; }
+  .ir-frame--2 { width: 145px; right: -32px; opacity: 0.5; }
+}
+@media (max-width: 680px) {
+  .ir-hero-frames { display: none; }
+  .archive-home .ir-hero, .archive-home .ir-hero > .archive-shell.ir-hero-inner { max-height: none; min-height: 86svh; }
 }
 
 /* 002 / 最近写下的：纯黑底无框杂志双栏（左大图 + 右缩略图卡列表） */
@@ -1096,7 +1077,7 @@ footer.footer .outro-wave {
   .capsule-site-nav, .capsule-item, .capsule-link, .capsule-dot, .capsule-label,
   .os-item > *, .os-item svg, .os-art-frame, .os-art-ghost, .os-demo-frame, .os-demo-frame *,
   .pass-morph, .pass-morph *, .pass-morph > a,
-  .os-sticker, .archive-home .os-hero-cta,
+  .ir-frame, .archive-home a.ir-hero-cta,
   .archive-home .os-note-feature-media img, .archive-home .os-note-side-media img,
   .archive-home .archive-media-entry,
   .archive-home .archive-media-entry .archive-media-caption > span, .archive-home .archive-thumbnails button {
@@ -1104,7 +1085,7 @@ footer.footer .outro-wave {
     animation: none !important;
   }
   .has-sheen:hover, .has-sheen:active, .os-demo-frame:hover,
-  .archive-home .os-hero-cta:hover,
+  .archive-home a.ir-hero-cta:hover,
   .archive-home .os-note-feature:hover .os-note-feature-media img,
   .archive-home .os-note-side-card:hover .os-note-side-media img,
   .archive-home .archive-media-entry:hover,
