@@ -85,10 +85,10 @@ const readingMinutes = Math.max(1, Math.ceil(String(latestSource?.content || '')
               <h3>{note.title}</h3><span class="archive-arrow" aria-hidden="true">↗</span>
             </a></li>)}
           </ol>
-          <a class="archive-link archive-recent-link" href={asset('recent/')}>翻阅最近笔记 <span aria-hidden="true">↗</span></a>
+          <a class="archive-link archive-recent-link swap-btn" href={asset('notes/')}><span class="swap-label">翻阅全部笔记</span><span class="swap-label swap-next" aria-hidden="true">翻阅全部笔记</span><span class="swap-icon" aria-hidden="true">↗</span><span class="swap-icon swap-next" aria-hidden="true">↗</span></a>
         </div>}
       </div> : <p class="archive-summary">还没有公开笔记。</p>}
-      {!otherNotes.length && <a class="archive-link" href={asset('recent/')}>翻阅最近笔记 <span aria-hidden="true">↗</span></a>}
+      {!otherNotes.length && <a class="archive-link" href={asset('notes/')}>翻阅全部笔记 <span aria-hidden="true">↗</span></a>}
     </section>
 
     <section class="archive-chapter archive-shell" aria-labelledby="archive-media-title" data-chapter="003">

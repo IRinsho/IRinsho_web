@@ -16,9 +16,30 @@
  * ======================================================= */
 
 :root {
+  /* 统一 OnlyScripts 纯黑暗场 + 靛蓝紫光点缀 */
+  --bg: #000000;
+  --bg-2: #09090d;
+  --panel: #141418;
+  --ink: #f5f5f7;
+  --ink-2: #9d9eb0;
+  --ink-3: #6c6d80;
+  --line: rgba(255, 255, 255, 0.12);
+  --rose: #6b5bff;
+  --rose-2: #9c8cff;
+
   --expand: 0.42s cubic-bezier(0.21, 1.45, 0.42, 1);
   --settle: 0.45s cubic-bezier(0.22, 0.8, 0.25, 1);
   --pop: 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+html, body {
+  background: #000000 !important;
+  color: #f5f5f7 !important;
+}
+.topbar {
+  background: rgba(10, 10, 14, 0.78) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
 }
 
 /* ---------- 1. 实时 SVG 贴纸白描边 ---------- */

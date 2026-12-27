@@ -8,10 +8,6 @@ import { ClientRouter } from 'astro:transitions';
 // 内页共用的首屏舞台（各页通过 hero / heroKicker / heroSub 传内容）
 import Gate from '../components/Gate.astro';
 import '../styles/style.css';
-import '../styles/paper.css';
-import '../styles/glass.css';
-import '../styles/theme.css';
-import '../styles/midnight.css';
 import '../styles/motion-craft.css';
 
 const {
@@ -207,7 +203,6 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#0b0d14';
   {/* RSS 订阅链接 */}
   <link rel="alternate" type="application/rss+xml" title={`${config.name} · RSS`} href={asset('rss.xml')}>
   <ClientRouter />
-  <script>import '../lib/midnight.js';</script>
   <script>import '../lib/motion-craft.js';</script>
   <!--
     首屏之前先把存好的「液态浓度」写上去。
@@ -265,20 +260,6 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#0b0d14';
     </nav>
 
     <div class="topbar-actions">
-      {/* 视觉主题切换：KISARA（现在的深蓝玫红）⇄ SYNAPSE（深空青紫）。
-          文字写的是「点下去会切到哪」，状态由 <html data-theme> 决定，
-          选择存在 localStorage，刷新 / 换页都保持。 */}
-      <button
-        type="button"
-        class="theme-btn"
-        id="themeToggle"
-        aria-label="切换视觉主题"
-        title="切换视觉主题"
-      >
-        <span class="theme-glyph" aria-hidden="true">◈</span>
-        <span class="theme-label">PAPER</span>
-      </button>
-
       <a class="avatar-btn" href={asset('me/')} title="个人档案">
         <img src={asset(config.avatar)} alt="头像" onerror="this.classList.add('is-broken')">
       </a>
@@ -319,8 +300,6 @@ const themeColor = view === 'me' ? '#f8ebf0' : '#0b0d14';
     <span class="swap-icon" aria-hidden="true">↗</span>
     <span class="swap-icon swap-next" aria-hidden="true">↗</span>
   </a>
-  {/* 液态浓度入口：点开调参面板（等价于 ?tune=glass / Ctrl+Shift+G） */}
-  <button type="button" class="glass-open" id="glassOpen" title="调节液态玻璃浓度">液态浓度</button>
 </footer>
 
 {/*
