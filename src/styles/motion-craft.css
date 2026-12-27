@@ -426,12 +426,14 @@ body[data-view='me'] .focus-glow {
 .os-art-text {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 15% 30% 24% 10%;
   color: #fff;
-  font: 500 clamp(14px, 1.5vw, 22px)/1.2 var(--font-mono, monospace);
-  letter-spacing: 0.08em;
-  background: radial-gradient(circle at 50% 50%, #05050a40, #05050acc 78%);
+  font: 500 clamp(14px, 1.5vw, 22px)/1.3 var(--font-mono, monospace);
+  letter-spacing: 0.06em;
+  background: radial-gradient(circle at 38% 36%, #05050a30, #05050acc 78%);
   text-shadow: 0 0 24px #9e8bff90;
 }
 
@@ -707,14 +709,178 @@ footer.footer .outro-wave {
   mix-blend-mode: normal;
   animation: page-wave-out 0.16s ease-out both;
 }
+/* ---------- 12. 首页区块对齐 OnlyScripts 蓝紫展示卡质感 ---------- */
+/* Hero：主按钮靛紫发光胶囊 + 右侧封面蓝紫展示框 */
+.archive-home .archive-primary {
+  background: linear-gradient(145deg, #4f46e5, #6b5bff 58%, #4338ca);
+  border: 1px solid rgba(156, 140, 255, 0.55);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 14px 36px -12px rgba(107, 91, 255, 0.68);
+}
+.archive-home .archive-primary:hover {
+  border-color: rgba(196, 184, 255, 0.85);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.44), 0 18px 44px -10px rgba(107, 91, 255, 0.82);
+}
+.archive-home .archive-cover-mat {
+  position: relative;
+  padding: 16px;
+  border-radius: 22px;
+  background:
+    radial-gradient(115% 110% at 18% 8%, rgba(107, 91, 255, 0.62), transparent 56%),
+    radial-gradient(100% 100% at 88% 92%, rgba(56, 112, 255, 0.38), transparent 60%),
+    #100f1d;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 28px 68px -28px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+  transition: transform var(--settle), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.archive-home .archive-cover-mat img {
+  display: block;
+  width: 100%;
+  border-radius: 14px;
+  box-shadow: 0 14px 34px -16px rgba(0, 0, 0, 0.8);
+}
+.archive-home .archive-cover:hover .archive-cover-mat {
+  transform: translateY(-4px);
+  border-color: rgba(156, 140, 255, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 32px 76px -26px rgba(79, 70, 229, 0.45);
+  transition: transform var(--expand), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* 002 / 最近写下的：左侧蓝紫主卡 + 右侧深灰独立圆角卡 */
+.archive-home .archive-feature {
+  display: block;
+  padding: 18px;
+  border-radius: 22px;
+  background:
+    radial-gradient(110% 100% at 15% 5%, rgba(107, 91, 255, 0.44), transparent 55%),
+    radial-gradient(95% 95% at 88% 95%, rgba(56, 98, 255, 0.26), transparent 60%),
+    #11101d;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 24px 60px -30px rgba(0, 0, 0, 0.85);
+  transition: transform var(--settle), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.archive-home .archive-feature .archive-note-image {
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.82);
+}
+.archive-home .archive-feature .archive-feature-copy {
+  padding: 18px 6px 4px;
+}
+.archive-home .archive-feature:hover {
+  transform: translateY(-4px);
+  border-color: rgba(156, 140, 255, 0.56);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 28px 68px -26px rgba(107, 91, 255, 0.36);
+  transition: transform var(--expand), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.archive-home .archive-note-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 0;
+  padding-top: 0;
+}
+.archive-home .archive-note-list > li {
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  margin: 0;
+  padding: 0;
+}
+.archive-home .archive-note-list > li > a {
+  display: grid;
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: #141418;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: transform var(--settle), border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+}
+.archive-home .archive-note-list > li > a:hover {
+  background: #181726;
+  border-color: rgba(156, 140, 255, 0.6);
+  transform: translateX(4px);
+  box-shadow: 0 14px 32px -18px rgba(107, 91, 255, 0.45);
+  transition: transform var(--expand), border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+/* 003 / 留住的画面：双蓝紫 / 钴蓝展示台卡片 */
+.archive-home .archive-media-entry {
+  display: block;
+  padding: 18px;
+  border-radius: 22px;
+  background:
+    radial-gradient(110% 100% at 16% 8%, rgba(107, 91, 255, 0.5), transparent 56%),
+    radial-gradient(95% 95% at 88% 92%, rgba(56, 112, 255, 0.28), transparent 60%),
+    #100f1d;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 24px 60px -30px rgba(0, 0, 0, 0.85);
+  transition: transform var(--settle), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.archive-home .archive-video .archive-media-entry {
+  background:
+    radial-gradient(110% 100% at 84% 8%, rgba(56, 140, 255, 0.48), transparent 56%),
+    radial-gradient(95% 95% at 16% 92%, rgba(92, 68, 255, 0.34), transparent 60%),
+    #0e1120;
+}
+.archive-home .archive-media-entry .archive-media-image {
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 14px 34px -18px rgba(0, 0, 0, 0.85);
+}
+.archive-home .archive-media-entry .archive-media-caption {
+  padding: 16px 6px 2px;
+}
+.archive-home .archive-media-entry .archive-media-caption > span {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: rgba(107, 91, 255, 0.22);
+  border: 1px solid rgba(156, 140, 255, 0.45);
+  color: #fff;
+  transition: transform var(--settle), background-color 0.22s ease, border-color 0.22s ease;
+}
+.archive-home .archive-media-entry:hover {
+  transform: translateY(-4px);
+  border-color: rgba(156, 140, 255, 0.58);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 30px 72px -26px rgba(107, 91, 255, 0.42);
+  transition: transform var(--expand), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.archive-home .archive-media-entry:hover .archive-media-caption > span {
+  background: #6b5bff;
+  border-color: #9c8cff;
+  transform: rotate(-10deg) scale(1.06);
+  transition: transform var(--expand), background-color 0.22s ease, border-color 0.22s ease;
+}
+.archive-home .archive-thumbnails button {
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  transition: border-color 0.2s ease, transform var(--settle);
+}
+.archive-home .archive-thumbnails button[aria-pressed='true'],
+.archive-home .archive-thumbnails button:hover {
+  border-color: rgba(156, 140, 255, 0.85);
+  transform: translateY(-2px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .has-sheen, .has-sheen .sheen::before, .swap-btn > span,
   .capsule-site-nav, .capsule-item, .capsule-link, .capsule-dot, .capsule-label,
   .os-item > *, .os-item svg, .os-art-frame, .os-art-ghost, .os-demo-frame, .os-demo-frame *,
-  .pass-morph, .pass-morph *, .pass-morph > a {
+  .pass-morph, .pass-morph *, .pass-morph > a,
+  .archive-home .archive-cover-mat, .archive-home .archive-feature,
+  .archive-home .archive-note-list > li > a, .archive-home .archive-media-entry,
+  .archive-home .archive-media-entry .archive-media-caption > span, .archive-home .archive-thumbnails button {
     transition: none !important;
     animation: none !important;
   }
-  .has-sheen:hover, .has-sheen:active, .os-demo-frame:hover { scale: 1 !important; transform: none !important; }
+  .has-sheen:hover, .has-sheen:active, .os-demo-frame:hover,
+  .archive-home .archive-cover:hover .archive-cover-mat,
+  .archive-home .archive-feature:hover,
+  .archive-home .archive-note-list > li > a:hover,
+  .archive-home .archive-media-entry:hover,
+  .archive-home .archive-media-entry:hover .archive-media-caption > span,
+  .archive-home .archive-thumbnails button:hover { scale: 1 !important; transform: none !important; }
   ::view-transition-old(root) { animation: none !important; }
 }
