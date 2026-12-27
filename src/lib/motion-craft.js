@@ -339,6 +339,7 @@ function mountCapsuleNav(signal) {
 
   let idleTimer = 0;
   let awake = true;
+  let scrolled = window.scrollY > 140;
   let activeId = sections[0]?.dataset.chapter || '';
 
   const setExpanded = id => {
@@ -351,15 +352,27 @@ function mountCapsuleNav(signal) {
   const sleep = () => { clearIdle(); awake = false; nav.dataset.awake = 'false'; };
   const wake = () => { clearIdle(); awake = true; nav.dataset.awake = 'true'; };
   const scheduleSleep = () => {
-    if (!idleTimer && awake && !nav.matches(':hover') && !nav.contains(document.activeElement)) {
+    if (!idleTimer && awake && scrolled && !nav.matches(':hover') && !nav.contains(document.activeElement)) {
       idleTimer = setTimeout(sleep, 3000);
+    }
+  };
+  const syncScroll = () => {
+    scrolled = window.scrollY > 140;
+    nav.dataset.scrolled = String(scrolled);
+    if (!scrolled) {
+      clearIdle();
+      awake = false;
+      nav.dataset.awake = 'false';
+    } else if (!awake && !idleTimer) {
+      wake();
+      scheduleSleep();
     }
   };
 
   nav.dataset.ready = 'true';
-  wake();
+  syncScroll();
   setExpanded(activeId);
-  scheduleSleep();
+  window.addEventListener('scroll', syncScroll, { passive: true, signal });
 
   const io = new IntersectionObserver(entries => {
     entries.forEach(entry => {
