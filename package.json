@@ -14,6 +14,7 @@
     "sync:blog": "node tools/build-blog.mjs",
     "sync:canvas": "node tools/build-canvas.mjs",
     "sync:sitemap": "node tools/build-sitemap.mjs",
+    "export:archive": "node tools/export-archive.mjs",
     "cover": "node tools/set-cover.mjs"
   },
   "dependencies": {
